@@ -22,7 +22,7 @@ export function RatingBadge({ rating, className }: { rating: number; className?:
 
 export function ResultPill({ result }: { result: "W" | "D" | "L" }) {
   const styles = {
-    W: "bg-success text-success-foreground",
+    W: "bg-success text-background",
     D: "bg-muted text-foreground",
     L: "bg-destructive text-destructive-foreground",
   } as const;
