@@ -1,5 +1,6 @@
 import type { TeamMember } from "@/lib/mock-data";
 import { PositionBadge, StatusDot } from "./PositionBadge";
+import { RatingBadge } from "./RatingBadge";
 
 export function MembersTable({ members }: { members: TeamMember[] }) {
   return (
@@ -12,6 +13,8 @@ export function MembersTable({ members }: { members: TeamMember[] }) {
               <th className="px-3 py-2.5 text-left font-medium">Player</th>
               <th className="px-3 py-2.5 text-left font-medium">Pos</th>
               <th className="hidden px-3 py-2.5 text-left font-medium sm:table-cell">Nat</th>
+              <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">Min</th>
+              <th className="px-3 py-2.5 text-right font-medium">Rating</th>
               <th className="px-3 py-2.5 text-right font-medium">Status</th>
             </tr>
           </thead>
@@ -38,6 +41,12 @@ export function MembersTable({ members }: { members: TeamMember[] }) {
                 </td>
                 <td className="hidden px-3 py-3 font-mono text-xs text-muted-foreground sm:table-cell">
                   {m.nationality}
+                </td>
+                <td className="hidden px-3 py-3 text-right font-mono text-xs tabular-nums text-muted-foreground md:table-cell">
+                  {m.minutes.toLocaleString("en-US")}'
+                </td>
+                <td className="px-3 py-3 text-right">
+                  <RatingBadge rating={m.rating} />
                 </td>
                 <td className="px-3 py-3 text-right">
                   <StatusDot status={m.status} />

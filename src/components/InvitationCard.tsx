@@ -1,17 +1,20 @@
-import { Check, X, Calendar, User } from "lucide-react";
+import { Check, X, Calendar, User, Eye } from "lucide-react";
 import type { Invitation } from "@/lib/mock-data";
 import { Button } from "@/components/ui/button";
 import { TeamCrest } from "./TeamCrest";
 import { InvitationBadge } from "./PositionBadge";
+import { formatMatchDate } from "@/lib/format";
 
 export function InvitationCard({
   invitation,
   onAccept,
   onReject,
+  onViewTeam,
 }: {
   invitation: Invitation;
   onAccept?: (id: string) => void;
   onReject?: (id: string) => void;
+  onViewTeam?: (id: string) => void;
 }) {
   const isPending = invitation.status === "Pending";
 
@@ -40,11 +43,7 @@ export function InvitationCard({
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="h-3.5 w-3.5" />
-              {new Date(invitation.date).toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-              })}
+              {formatMatchDate(invitation.date)}
             </span>
           </div>
 
@@ -54,27 +53,38 @@ export function InvitationCard({
             </p>
           )}
 
-          {isPending && (
-            <div className="mt-4 flex items-center gap-2">
-              <Button
-                size="sm"
-                onClick={() => onAccept?.(invitation.id)}
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
-              >
-                <Check className="mr-1 h-4 w-4" />
-                Accept
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => onReject?.(invitation.id)}
-                className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
-              >
-                <X className="mr-1 h-4 w-4" />
-                Reject
-              </Button>
-            </div>
-          )}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {isPending && (
+              <>
+                <Button
+                  size="sm"
+                  onClick={() => onAccept?.(invitation.id)}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                >
+                  <Check className="mr-1 h-4 w-4" />
+                  Accept
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onReject?.(invitation.id)}
+                  className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <X className="mr-1 h-4 w-4" />
+                  Reject
+                </Button>
+              </>
+            )}
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => onViewTeam?.(invitation.id)}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <Eye className="mr-1 h-4 w-4" />
+              View team
+            </Button>
+          </div>
         </div>
       </div>
     </div>
