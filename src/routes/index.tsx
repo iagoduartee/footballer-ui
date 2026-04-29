@@ -1,40 +1,50 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, Inbox, Users, TrendingUp, Calendar } from "lucide-react";
-import { currentTeam, currentPlayer, invitations as initialInvitations } from "@/lib/mock-data";
-import { TeamCrest } from "@/components/TeamCrest";
-import { MembersTable } from "@/components/MembersTable";
+import { ArrowRight, Calendar, Target, Trophy, Star } from "lucide-react";
+import {
+  currentTeam,
+  currentPlayer,
+  invitations as initialInvitations,
+  recentMatches,
+} from "@/lib/mock-data";
 import { InvitationCard } from "@/components/InvitationCard";
+import { MatchHistoryTable } from "@/components/MatchHistoryTable";
+import { RatingBadge } from "@/components/RatingBadge";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Dashboard — Pitch11" },
-      { name: "description", content: "Your football dashboard: team overview and pending invitations." },
+      {
+        name: "description",
+        content: "Recent matches, performance summary, and pending invitations.",
+      },
     ],
   }),
   component: Dashboard,
 });
 
-function StatCard({
+function PerfStat({
   label,
   value,
   icon: Icon,
   hint,
 }: {
   label: string;
-  value: string | number;
+  value: React.ReactNode;
   icon: React.ComponentType<{ className?: string }>;
   hint?: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <div className="flex items-center justify-between">
-        <span className="text-xs uppercase tracking-wider text-muted-foreground">{label}</span>
-        <Icon className="h-4 w-4 text-primary" />
+    <div className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
+      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary/15 text-primary">
+        <Icon className="h-4 w-4" />
       </div>
-      <div className="mt-2 font-display text-2xl font-bold">{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>}
+      <div className="min-w-0">
+        <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</div>
+        <div className="font-display text-lg font-bold leading-none">{value}</div>
+        {hint && <div className="mt-0.5 text-[10px] text-muted-foreground">{hint}</div>}
+      </div>
     </div>
   );
 }
@@ -48,74 +58,70 @@ function Dashboard() {
   const handleReject = (id: string) =>
     setInvites((arr) => arr.map((i) => (i.id === id ? { ...i, status: "Rejected" } : i)));
 
+  const last5 = recentMatches.slice(0, 5);
+  const avgRating = (last5.reduce((s, m) => s + m.rating, 0) / last5.length).toFixed(1);
+  const goals = last5.reduce((s, m) => s + m.goals, 0);
+  const assists = last5.reduce((s, m) => s + m.assists, 0);
+  const form = last5.map((m) => m.result).reverse().join("-");
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       {/* Greeting */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Dashboard</p>
           <h1 className="font-display text-3xl font-bold">
-            Welcome back, {currentPlayer.name.split(" ")[0]}
+            {currentPlayer.name}
+            <span className="ml-2 text-sm font-medium text-muted-foreground">
+              · {currentPlayer.position} · {currentTeam.name}
+            </span>
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {currentPlayer.position} · {currentPlayer.nationality} · Age {currentPlayer.age}
-          </p>
+        </div>
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs">
+          <span className="text-muted-foreground">Form (L5)</span>
+          <span className="font-mono font-bold tracking-wider">{form}</span>
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard label="Current Team" value={currentTeam.shortName} icon={Users} hint={currentTeam.league} />
-        <StatCard label="Squad Size" value={currentTeam.members.length} icon={Users} hint="Active roster" />
-        <StatCard label="Pending Invites" value={pending.length} icon={Inbox} hint="Awaiting reply" />
-        <StatCard label="Match Form" value="W-W-D" icon={TrendingUp} hint="Last 3 fixtures" />
-      </div>
-
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* My Team */}
-        <section className="lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold uppercase tracking-wider">My Team</h2>
-            <Link
-              to="/team"
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-            >
-              View team <ArrowRight className="h-3 w-3" />
-            </Link>
+        {/* Left: Recent matches + perf summary */}
+        <section className="space-y-5 lg:col-span-2">
+          {/* Performance Summary */}
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                Performance Summary · Last 5
+              </h2>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <PerfStat label="Avg Rating" value={<RatingBadge rating={Number(avgRating)} />} icon={Star} />
+              <PerfStat label="Goals" value={goals} icon={Target} />
+              <PerfStat label="Assists" value={assists} icon={Trophy} />
+              <PerfStat label="Matches" value={last5.length} icon={Calendar} hint="Last 5 played" />
+            </div>
           </div>
 
-          {currentTeam ? (
-            <>
-              <div className="mb-3 overflow-hidden rounded-xl border border-border bg-card">
-                <div className="pitch-stripes h-2 w-full opacity-60" />
-                <div className="flex items-center gap-4 p-4">
-                  <TeamCrest short={currentTeam.shortName} size="lg" />
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-xl font-bold leading-tight">{currentTeam.name}</h3>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                      <span>{currentTeam.league}</span>
-                      <span className="h-1 w-1 rounded-full bg-muted-foreground/50" />
-                      <span>Coach: {currentTeam.coach}</span>
-                      <span className="h-1 w-1 rounded-full bg-muted-foreground/50" />
-                      <span>Est. {currentTeam.founded}</span>
-                    </div>
-                    <div className="mt-2 inline-flex items-center rounded-md bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
-                      Your role: {currentTeam.role}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <MembersTable members={currentTeam.members.slice(0, 6)} />
-            </>
-          ) : (
-            <EmptyTeam />
-          )}
+          {/* Recent matches */}
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                Recent Matches
+              </h2>
+              <Link
+                to="/profile"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
+                Full history <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
+            <MatchHistoryTable matches={recentMatches.slice(0, 6)} showCompetition />
+          </div>
         </section>
 
-        {/* Pending invitations */}
+        {/* Right: Pending invitations */}
         <aside>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold uppercase tracking-wider">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Pending Invitations
             </h2>
             <Link
@@ -146,18 +152,6 @@ function Dashboard() {
           </div>
         </aside>
       </div>
-    </div>
-  );
-}
-
-function EmptyTeam() {
-  return (
-    <div className="rounded-xl border border-dashed border-border bg-card/50 p-10 text-center">
-      <Users className="mx-auto h-10 w-10 text-muted-foreground" />
-      <h3 className="mt-3 font-display text-lg font-semibold">You are not part of a team yet</h3>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Accept an invitation to join your first squad.
-      </p>
     </div>
   );
 }
