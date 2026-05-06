@@ -1,7 +1,7 @@
-import type { Match } from "@/lib/mock-data";
+import type { Match } from "@/shared/types";
 import { PositionBadge } from "./PositionBadge";
 import { RatingBadge, ResultPill } from "./RatingBadge";
-import { formatMatchDate } from "@/lib/format";
+import { formatMatchDate } from "@/shared/utils";
 
 export function MatchHistoryTable({
   matches,
@@ -16,18 +16,18 @@ export function MatchHistoryTable({
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
             <tr>
-              <th className="px-3 py-2.5 text-left font-medium">Date</th>
-              <th className="px-3 py-2.5 text-left font-medium">Opponent</th>
+              <th className="px-3 py-2.5 text-left font-medium">Data</th>
+              <th className="px-3 py-2.5 text-left font-medium">Adversario</th>
               {showCompetition && (
-                <th className="hidden px-3 py-2.5 text-left font-medium md:table-cell">Comp.</th>
+                <th className="hidden px-3 py-2.5 text-left font-medium md:table-cell">Compet.</th>
               )}
-              <th className="px-3 py-2.5 text-center font-medium">Res</th>
-              <th className="px-3 py-2.5 text-center font-medium">Score</th>
-              <th className="hidden px-3 py-2.5 text-center font-medium sm:table-cell">Pos</th>
-              <th className="hidden px-3 py-2.5 text-center font-medium sm:table-cell">Min</th>
+              <th className="px-3 py-2.5 text-center font-medium">Resultado</th>
+              <th className="px-3 py-2.5 text-center font-medium">Placar</th>
+              <th className="hidden px-3 py-2.5 text-center font-medium sm:table-cell">Pos.</th>
+              <th className="hidden px-3 py-2.5 text-center font-medium sm:table-cell">Min.</th>
               <th className="hidden px-3 py-2.5 text-center font-medium md:table-cell">G</th>
               <th className="hidden px-3 py-2.5 text-center font-medium md:table-cell">A</th>
-              <th className="px-3 py-2.5 text-right font-medium">Rating</th>
+              <th className="px-3 py-2.5 text-right font-medium">Nota</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

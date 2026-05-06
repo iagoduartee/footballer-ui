@@ -1,18 +1,19 @@
-import type { Position, MemberStatus, InvitationStatus } from "@/lib/mock-data";
-import { cn } from "@/lib/utils";
+import type { InviteStatus, MemberStatus, Position } from "@/shared/types";
+import { cn } from "@/shared/utils";
 
 const positionStyles: Record<Position, string> = {
-  GK: "bg-warning/15 text-warning border-warning/30",
-  DEF: "bg-info/15 text-info border-info/30",
-  MID: "bg-primary/15 text-primary border-primary/30",
-  FWD: "bg-destructive/15 text-destructive border-destructive/30",
+  Goleiro: "bg-warning/15 text-warning border-warning/30",
+  Fixo: "bg-info/15 text-info border-info/30",
+  "Ala Esquerda": "bg-primary/15 text-primary border-primary/30",
+  "Ala Direita": "bg-secondary/25 text-secondary-foreground border-secondary/40",
+  Pivo: "bg-destructive/15 text-destructive border-destructive/30",
 };
 
 export function PositionBadge({ position }: { position: Position }) {
   return (
     <span
       className={cn(
-        "inline-flex h-6 min-w-9 items-center justify-center rounded-md border px-1.5 font-mono text-[11px] font-semibold tracking-wider",
+        "inline-flex h-6 items-center justify-center rounded-md border px-2 text-[11px] font-semibold",
         positionStyles[position],
       )}
     >
@@ -29,6 +30,13 @@ const statusStyles: Record<MemberStatus, string> = {
 };
 
 export function StatusDot({ status }: { status: MemberStatus }) {
+  const statusLabel: Record<MemberStatus, string> = {
+    Active: "Ativo",
+    Injured: "Lesionado",
+    Suspended: "Suspenso",
+    Reserve: "Reserva",
+  };
+
   return (
     <span
       className={cn(
@@ -37,18 +45,24 @@ export function StatusDot({ status }: { status: MemberStatus }) {
       )}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
-      {status}
+      {statusLabel[status]}
     </span>
   );
 }
 
-const invitationStyles: Record<InvitationStatus, string> = {
-  Pending: "bg-warning/15 text-warning border-warning/30",
-  Accepted: "bg-success/15 text-success border-success/30",
-  Rejected: "bg-destructive/15 text-destructive border-destructive/30",
+const invitationStyles: Record<InviteStatus, string> = {
+  PENDING: "bg-warning/15 text-warning border-warning/30",
+  ACCEPTED: "bg-success/15 text-success border-success/30",
+  REJECTED: "bg-destructive/15 text-destructive border-destructive/30",
 };
 
-export function InvitationBadge({ status }: { status: InvitationStatus }) {
+export function InvitationBadge({ status }: { status: InviteStatus }) {
+  const statusLabel: Record<InviteStatus, string> = {
+    PENDING: "Pendente",
+    ACCEPTED: "Aceito",
+    REJECTED: "Recusado",
+  };
+
   return (
     <span
       className={cn(
@@ -56,7 +70,7 @@ export function InvitationBadge({ status }: { status: InvitationStatus }) {
         invitationStyles[status],
       )}
     >
-      {status}
+      {statusLabel[status]}
     </span>
   );
 }

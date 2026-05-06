@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useLocation } from "react-router-dom";
 import { LayoutDashboard, Users, Mail, UserCircle2, Trophy } from "lucide-react";
 import {
   Sidebar,
@@ -11,22 +11,41 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarFooter,
-} from "@/components/ui/sidebar";
-import { invitations, currentPlayer } from "@/lib/mock-data";
+} from "@/shared/components/ui/sidebar";
+import { useAuth } from "@/core/auth/AuthContext";
+import { invitations } from "@/shared/lib/mock-data";
 
 const items = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "My Team", url: "/team", icon: Users },
-  { title: "Invitations", url: "/invitations", icon: Mail },
-  { title: "Profile", url: "/profile", icon: UserCircle2 },
+  { title: "Meu Time", url: "/team", icon: Users },
+  { title: "Convites", url: "/invitations", icon: Mail },
+  { title: "Perfil", url: "/profile", icon: UserCircle2 },
 ];
 
 export function AppSidebar() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { user, role } = useAuth();
+  const location = useLocation();
+  const pathname = location.pathname;
   const pendingCount = invitations.filter((i) => i.status === "Pending").length;
+  const displayName = user?.name ?? "Usuario";
+  const roleLabel =
+    role === "coach"
+      ? "Tecnico"
+      : role === "player"
+        ? "Jogador"
+        : role === "team"
+          ? "Equipe"
+          : role === "organization"
+            ? "Organizacao"
+            : "Usuario";
+  const avatarInitials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
 
-  const isActive = (url: string) =>
-    url === "/" ? pathname === "/" : pathname.startsWith(url);
+  const isActive = (url: string) => (url === "/" ? pathname === "/" : pathname.startsWith(url));
 
   return (
     <Sidebar collapsible="icon">
@@ -37,10 +56,10 @@ export function AppSidebar() {
           </div>
           <div className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
             <span className="font-display text-base font-semibold tracking-wide">
-              PITCH<span className="text-primary">11</span>
+              Footballer<span className="text-primary">+</span>
             </span>
             <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              Football Network
+              Rede de Futebol
             </span>
           </div>
         </div>
@@ -48,7 +67,7 @@ export function AppSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel>Navegação</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
@@ -57,7 +76,7 @@ export function AppSidebar() {
                     <Link to={item.url} className="flex items-center gap-2">
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
-                      {item.title === "Invitations" && pendingCount > 0 && (
+                      {item.title === "Convites" && pendingCount > 0 && (
                         <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground group-data-[collapsible=icon]:hidden">
                           {pendingCount}
                         </span>
@@ -74,11 +93,11 @@ export function AppSidebar() {
       <SidebarFooter className="border-t border-sidebar-border">
         <div className="flex items-center gap-3 px-2 py-2">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold">
-            JS
+            {avatarInitials || "U"}
           </div>
           <div className="flex min-w-0 flex-col leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="truncate text-sm font-medium">{currentPlayer.name}</span>
-            <span className="truncate text-xs text-muted-foreground">{currentPlayer.position}</span>
+            <span className="truncate text-sm font-medium">{displayName}</span>
+            <span className="truncate text-xs text-muted-foreground">{roleLabel}</span>
           </div>
         </div>
       </SidebarFooter>

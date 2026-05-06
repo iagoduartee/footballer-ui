@@ -1,37 +1,44 @@
-import { Check, X, Calendar, User, Eye } from "lucide-react";
-import type { Invitation } from "@/lib/mock-data";
-import { Button } from "@/components/ui/button";
+import { Check, X, Calendar, User, Eye, Loader2 } from "lucide-react";
+import { Button } from "@/shared/components/ui/button";
 import { TeamCrest } from "./TeamCrest";
 import { InvitationBadge } from "./PositionBadge";
-import { formatMatchDate } from "@/lib/format";
+import { cn, formatMatchDate } from "@/shared/utils";
+import type { Invite } from "@/modules/invitation/services/invitations.service";
 
 export function InvitationCard({
   invitation,
   onAccept,
   onReject,
   onViewTeam,
+  actionsBusy = false,
 }: {
-  invitation: Invitation;
+  invitation: Invite;
   onAccept?: (id: string) => void;
   onReject?: (id: string) => void;
   onViewTeam?: (id: string) => void;
+  /** Desabilita Aceitar/Recusar durante mutação neste convite */
+  actionsBusy?: boolean;
 }) {
-  const isPending = invitation.status === "Pending";
+  const isPending = invitation.status === "PENDING";
+  const messagePreview = invitation.message?.trim() ?? "";
+  const teamShort = invitation.team.name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
 
   return (
     <div className="group rounded-xl border border-border bg-card p-4 shadow-sm transition-all hover:border-primary/40 hover:shadow-md">
       <div className="flex items-start gap-4">
-        <TeamCrest short={invitation.teamShort} size="md" />
+        <TeamCrest short={teamShort || "TM"} size="md" />
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <h3 className="truncate font-display text-lg font-semibold leading-tight">
-                {invitation.teamName}
+                {invitation.team.name}
               </h3>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                {invitation.league}
-              </p>
             </div>
             <InvitationBadge status={invitation.status} />
           </div>
@@ -39,39 +46,62 @@ export function InvitationCard({
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <User className="h-3.5 w-3.5" />
-              {invitation.coach}
+              {invitation.team.coach.name}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="h-3.5 w-3.5" />
-              {formatMatchDate(invitation.date)}
+              {formatMatchDate(invitation.createdAt)}
             </span>
           </div>
 
-          {invitation.message && (
-            <p className="mt-3 line-clamp-2 rounded-md border border-border/60 bg-background/40 p-2.5 text-sm text-foreground/80">
-              "{invitation.message}"
-            </p>
-          )}
+          {messagePreview ? (
+            <div
+              className={cn(
+                "mt-3 max-h-32 min-h-0 overflow-y-auto overscroll-y-contain rounded-md border border-border/60 bg-background/40 p-2.5 text-sm text-foreground/80",
+                "scroll-smooth [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent]",
+                "[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent",
+                "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border/90",
+                "hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/45",
+              )}
+              tabIndex={0}
+              role="region"
+              aria-label="Mensagem do convite"
+            >
+              <p className="m-0 whitespace-pre-wrap break-words leading-relaxed">
+                {messagePreview}
+              </p>
+            </div>
+          ) : null}
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {isPending && (
               <>
                 <Button
                   size="sm"
+                  disabled={actionsBusy}
                   onClick={() => onAccept?.(invitation.id)}
                   className="bg-primary text-primary-foreground hover:bg-primary/90"
                 >
-                  <Check className="mr-1 h-4 w-4" />
-                  Accept
+                  {actionsBusy ? (
+                    <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden />
+                  ) : (
+                    <Check className="mr-1 h-4 w-4" />
+                  )}
+                  Aceitar
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"
+                  disabled={actionsBusy}
                   onClick={() => onReject?.(invitation.id)}
                   className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                 >
-                  <X className="mr-1 h-4 w-4" />
-                  Reject
+                  {actionsBusy ? (
+                    <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden />
+                  ) : (
+                    <X className="mr-1 h-4 w-4" />
+                  )}
+                  Recusar
                 </Button>
               </>
             )}
@@ -82,7 +112,7 @@ export function InvitationCard({
               className="text-muted-foreground hover:text-foreground"
             >
               <Eye className="mr-1 h-4 w-4" />
-              View team
+              Ver time
             </Button>
           </div>
         </div>

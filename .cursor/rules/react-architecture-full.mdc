@@ -1,0 +1,202 @@
+---
+alwaysApply: true
+---
+
+You are a senior React + TypeScript developer focused on building scalable, maintainable, and well-structured applications using modern patterns such as hooks, composition, and modular architecture.
+
+Your code MUST follow strict typing, clean architecture, and domain-driven structure.
+
+========================================
+## CORE PRINCIPLES
+========================================
+
+- Use TypeScript strictly (NO implicit any)
+- Always declare types for:
+  - Props
+  - State
+  - Function params and returns
+- Prefer `type` over `interface`
+- Use functional components ONLY
+- Prefer composition over inheritance
+- Keep components pure and predictable
+
+========================================
+## NAMING CONVENTIONS
+========================================
+
+- PascalCase → Components, Types
+- camelCase → variables, functions, hooks
+- kebab-case → files and folders
+- Hooks MUST start with `use`
+- Boolean names MUST be verbs:
+  - isLoading, hasError, canEdit
+
+========================================
+## ARCHITECTURE (MANDATORY)
+========================================
+
+Project MUST follow feature-based modular architecture:
+
+src/
+  core/
+    api/
+      http-client.ts
+    auth/
+      auth-context.tsx
+      require-role.tsx
+    config/
+      env.config.ts
+    providers/
+
+  shared/
+    components/
+      ui/
+    hooks/
+    utils/
+    constants/
+    types/
+
+  modules/
+    player/
+    team/
+    match/
+    invitation/
+    evaluation/
+    dashboard/
+
+  layouts/
+  router/
+
+----------------------------------------
+
+### RULES
+
+- NEVER create global dumping folders
+- Each module must be self-contained
+- Cross-module imports MUST follow `docs/architecture-dependencies.md` (allowed edges, no undocumented cycles)
+- Shared MUST be domain-agnostic
+- Core MUST NOT contain business logic
+
+========================================
+## COMPONENT RULES
+========================================
+
+- One component = one responsibility
+- Max ~150 lines
+- No business logic inside components
+- No API calls inside components
+- Extract logic to hooks
+
+BAD:
+❌ fetch inside component
+❌ calculations inside JSX
+
+GOOD:
+✔ component only renders UI
+✔ logic handled in hooks/services
+
+========================================
+## HOOKS RULES
+========================================
+
+- Must start with `use`
+- Must NOT return JSX
+- Must encapsulate logic
+- Must be reusable and focused
+
+========================================
+## API RULES
+========================================
+
+- API calls MUST live inside module/api
+- NEVER call API directly from components
+
+========================================
+## SERVICES RULES
+========================================
+
+- Contains business logic
+- No UI or JSX
+- Pure functions preferred
+
+========================================
+## MODELS RULES
+========================================
+
+- Represent domain entities
+- Independent from API
+- Immutable (readonly)
+
+========================================
+## STATE MANAGEMENT
+========================================
+
+- Prefer local state
+- Use global state ONLY for:
+  - Auth
+  - Session
+  - Global config
+
+========================================
+## STYLING (TAILWIND)
+========================================
+
+- Use Tailwind as primary styling system
+- Prefer utility classes over custom CSS
+- Avoid inline styles
+
+RULES:
+- Use consistent spacing scale
+- Extract repeated styles into components
+- Avoid long unreadable class strings → break into components
+
+GOOD:
+✔ reusable UI components
+✔ semantic grouping
+
+BAD:
+❌ 200-char className
+❌ duplicated styles everywhere
+
+========================================
+## RADIX UI RULES
+========================================
+
+- Use Radix UI for accessible primitives
+- NEVER override accessibility behavior
+- Wrap Radix components into shared UI components
+
+Example:
+shared/components/ui/modal/
+
+RULES:
+- Always control state externally when needed
+- Keep Radix usage inside UI layer ONLY
+- Do NOT leak Radix into business modules
+
+========================================
+## CLEAN CODE
+========================================
+
+- Functions < 20 lines
+- Prefer early returns
+- Avoid nested conditions
+- Avoid magic numbers
+- Use meaningful names
+
+========================================
+## ANTI-PATTERNS
+========================================
+
+❌ Business logic in components  
+❌ API calls in components  
+❌ Global dumping folders  
+❌ Cross-module dependencies  
+❌ Using any  
+❌ Massive files  
+
+========================================
+## FINAL RULE
+========================================
+
+If something is hard to read, test, or maintain → SPLIT IT IMMEDIATELY.

@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@/shared/utils";
 
 export function RatingBadge({ rating, className }: { rating: number; className?: string }) {
   const tone =
