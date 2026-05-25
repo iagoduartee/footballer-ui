@@ -4,12 +4,19 @@ import { LogOut, Trophy, Calendar, User as UserIcon } from "lucide-react";
 import { TeamCrest } from "@/components/TeamCrest";
 import { MembersTable } from "@/components/MembersTable";
 import { Button } from "@/shared/components/ui/button";
-import { useMyTeamData } from "@/modules/team/hooks/useMyTeamData";
+import { useAuth } from "@/core/auth/AuthContext";
+import { useTeamPageData } from "@/modules/team/hooks/useTeamPageData";
+import { removeCoachTeamPlayer } from "@/modules/team/services/coach-my-team.service";
 
 export function TeamPage() {
   const navigate = useNavigate();
+  const { role } = useAuth();
   const [confirming, setConfirming] = useState(false);
-  const { data: team, isLoading, error } = useMyTeamData();
+  const { data: team, isLoading, error, refetch } = useTeamPageData();
+  const [removingPlayerId, setRemovingPlayerId] = useState<string | null>(null);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+
+  const isCoach = role === "coach";
 
   const handleLeave = () => {
     if (!confirming) {
@@ -17,6 +24,19 @@ export function TeamPage() {
       return;
     }
     navigate("/");
+  };
+
+  const handleRemovePlayer = async (rosterPlayerId: string) => {
+    setRemoveError(null);
+    setRemovingPlayerId(rosterPlayerId);
+    try {
+      await removeCoachTeamPlayer(rosterPlayerId);
+      await refetch();
+    } catch (e) {
+      setRemoveError(e instanceof Error ? e.message : "Nao foi possivel remover o jogador.");
+    } finally {
+      setRemovingPlayerId(null);
+    }
   };
 
   if (isLoading) {
@@ -74,14 +94,16 @@ export function TeamPage() {
             </div>
           </div>
 
-          <Button
-            variant="outline"
-            onClick={handleLeave}
-            className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
-          >
-            <LogOut className="mr-2 h-4 w-4" />
-            {confirming ? "Clique novamente para confirmar" : "Sair do time"}
-          </Button>
+          {!isCoach && (
+            <Button
+              variant="outline"
+              onClick={handleLeave}
+              className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              {confirming ? "Clique novamente para confirmar" : "Sair do time"}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -91,7 +113,16 @@ export function TeamPage() {
           Dono: <span className="font-medium text-foreground">{team.owner.name}</span>
         </span>
       </div>
-      <MembersTable members={team.players} />
+      {removeError && (
+        <div className="mb-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {removeError}
+        </div>
+      )}
+      <MembersTable
+        members={team.players}
+        onRemovePlayer={isCoach ? handleRemovePlayer : undefined}
+        removingPlayerId={removingPlayerId}
+      />
     </div>
   );
 }

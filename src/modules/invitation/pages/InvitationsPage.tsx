@@ -1,9 +1,11 @@
 import { Inbox, Loader2 } from "lucide-react";
 import type { InviteStatus } from "@/shared/types";
+import { useAuth } from "@/core/auth/AuthContext";
 import { FeedbackBox } from "@/shared/components/FeedbackBox";
 import { InvitationCard } from "@/components/InvitationCard";
 import { cn } from "@/shared/utils";
 import { useInvitations } from "@/modules/invitation/hooks/useInvitations";
+import { CoachTeamInvitationsView } from "@/modules/invitation/pages/CoachTeamInvitationsView";
 
 const tabs: { key: InviteStatus; label: string }[] = [
   { key: "PENDING", label: "Pendentes" },
@@ -12,6 +14,16 @@ const tabs: { key: InviteStatus; label: string }[] = [
 ];
 
 export function InvitationsPage() {
+  const { role } = useAuth();
+
+  if (role === "coach") {
+    return <CoachTeamInvitationsView />;
+  }
+
+  return <PlayerInvitationsPage />;
+}
+
+function PlayerInvitationsPage() {
   const {
     active,
     setActive,
@@ -56,6 +68,7 @@ export function InvitationsPage() {
         {tabs.map((t) => (
           <button
             key={t.key}
+            type="button"
             onClick={() => setActive(t.key)}
             className={cn(
               "flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors",

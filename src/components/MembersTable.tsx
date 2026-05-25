@@ -1,9 +1,32 @@
+import { useState } from "react";
+import { UserMinus } from "lucide-react";
 import { PositionBadge } from "./PositionBadge";
-import type { MyTeamResponse } from "@/modules/team/services/myTeam.service";
+import { Button } from "@/shared/components/ui/button";
+import type { TeamPageRosterPlayer } from "@/modules/team/types/team-page.types";
 
-type TeamPlayer = MyTeamResponse["players"][number];
+type MembersTableProps = {
+  members: TeamPageRosterPlayer[];
+  onRemovePlayer?: (rosterPlayerId: string) => void | Promise<void>;
+  removingPlayerId?: string | null;
+};
 
-export function MembersTable({ members }: { members: TeamPlayer[] }) {
+export function MembersTable({ members, onRemovePlayer, removingPlayerId }: MembersTableProps) {
+  const [confirmingRemoveId, setConfirmingRemoveId] = useState<string | null>(null);
+
+  const handleRemoveClick = async (rosterPlayerId: string) => {
+    if (!onRemovePlayer) return;
+
+    if (confirmingRemoveId !== rosterPlayerId) {
+      setConfirmingRemoveId(rosterPlayerId);
+      return;
+    }
+
+    setConfirmingRemoveId(null);
+    await onRemovePlayer(rosterPlayerId);
+  };
+
+  const showActions = Boolean(onRemovePlayer);
+
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="overflow-x-auto">
@@ -15,6 +38,11 @@ export function MembersTable({ members }: { members: TeamPlayer[] }) {
               <th className="px-3 py-2.5 text-left font-medium">Pos</th>
               <th className="hidden px-3 py-2.5 text-left font-medium sm:table-cell">Pe</th>
               <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">Altura</th>
+              {showActions && (
+                <th className="w-[1%] whitespace-nowrap px-3 py-2.5 text-right font-medium">
+                  Acoes
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -44,6 +72,21 @@ export function MembersTable({ members }: { members: TeamPlayer[] }) {
                 <td className="hidden px-3 py-3 text-right font-mono text-xs tabular-nums text-muted-foreground md:table-cell">
                   {m.height} cm
                 </td>
+                {showActions && onRemovePlayer && (
+                  <td className="px-3 py-3 text-right">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={Boolean(removingPlayerId)}
+                      onClick={() => void handleRemoveClick(m.id)}
+                      className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <UserMinus className="mr-1.5 h-3.5 w-3.5" />
+                      {confirmingRemoveId === m.id ? "Confirmar?" : "Remover"}
+                    </Button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

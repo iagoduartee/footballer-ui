@@ -8,8 +8,8 @@ export const APP_ROUTE_PATHS: Record<AppRouteKey, string> = {
 };
 
 export const ROUTE_ALLOWED_ROLES: Record<AppRouteKey, UserRole[]> = {
-  dashboard: ["player"],
-  team: ["player"],
+  dashboard: ["player", "coach"],
+  team: ["player", "coach"],
   profile: ["player", "coach", "team", "organization"],
-  invitations: ["player"],
+  invitations: ["player", "coach"],
 };

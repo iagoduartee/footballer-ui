@@ -22,6 +22,46 @@ export function PositionBadge({ position }: { position: Position }) {
   );
 }
 
+const FUTSAL_POSITIONS = new Set<string>([
+  "Goleiro",
+  "Fixo",
+  "Ala Esquerda",
+  "Ala Direita",
+  "Pivo",
+]);
+
+export function parseFutsalPosition(value: string): Position | null {
+  const t = value.trim();
+  return FUTSAL_POSITIONS.has(t) ? (t as Position) : null;
+}
+
+/** `PositionBadge` quando o texto coincide com uma posicao de futsal da app; senao pill neutra (ou em dash). */
+export function FutsalPositionBadge({ value }: { value: string }) {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === "N/A") {
+    return (
+      <span
+        className="inline-flex h-6 min-w-[1.75rem] shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 px-1.5 text-[10px] font-medium text-muted-foreground"
+        title="Posicao desconhecida"
+      >
+        —
+      </span>
+    );
+  }
+  const pos = parseFutsalPosition(trimmed);
+  if (pos) {
+    return <PositionBadge position={pos} />;
+  }
+  return (
+    <span
+      className="inline-flex h-6 max-w-[6rem] shrink-0 items-center justify-center truncate rounded-md border border-border bg-muted/50 px-1.5 text-[10px] font-semibold text-muted-foreground"
+      title={trimmed}
+    >
+      {trimmed}
+    </span>
+  );
+}
+
 const statusStyles: Record<MemberStatus, string> = {
   Active: "bg-success/15 text-success",
   Injured: "bg-destructive/15 text-destructive",

@@ -25,6 +25,10 @@ function buildRoleHeaders(role: UserRole | null, profileId: string | null) {
     return { "x-player-profile-id": profileId };
   }
 
+  if (role === "coach") {
+    return { "x-coach-profile-id": profileId };
+  }
+
   // Future-proof extension point for role-specific profile headers.
   return {};
 }

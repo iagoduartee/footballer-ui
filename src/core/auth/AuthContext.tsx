@@ -11,16 +11,23 @@ type AuthContextValue = {
 };
 
 const defaultUser: AuthUser = {
-  userId: "d4157ccb-59ff-46b5-8387-7afb3f4e0ec1",
-  profileId: "964bc7a2-9ba1-4522-95c2-31c3924d8c0d",
-  name: "Iago Duarte",
+  userId: "0c14c48f-f430-4aa9-8d50-010a0c2c6e18",
+  profileId: "2044f947-aaf1-4646-ae88-93829dbcc70e",
+  name: "Pygor Dias",
   role: "player",
+};
+
+const defaultCoach: AuthUser = {
+  userId: "18f9e46c-215b-4e0f-a535-9df178cff2c1",
+  profileId: "7dbd576d-250f-4176-92c2-e61fd45dc4f8",
+  name: "André Vilas-Boas",
+  role: "coach",
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const user = defaultUser;
+  const user = defaultCoach;
 
   const value = useMemo<AuthContextValue>(() => {
     const role = user?.role ?? null;
