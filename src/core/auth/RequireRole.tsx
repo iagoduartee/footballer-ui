@@ -9,9 +9,17 @@ type RequireRoleProps = {
 };
 
 export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
-  const { isAuthenticated, hasRole } = useAuth();
+  const { isAuthenticated, requiresOnboarding, hasRole } = useAuth();
 
-  if (!isAuthenticated || !hasRole(allowedRoles)) {
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (requiresOnboarding) {
+    return <Navigate to="/onboarding" replace />;
+  }
+
+  if (!hasRole(allowedRoles)) {
     return <Navigate to="/" replace />;
   }
 

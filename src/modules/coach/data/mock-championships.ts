@@ -1,0 +1,16 @@
+export const BR_STATES = [
+  "SP",
+  "RJ",
+  "MG",
+  "RS",
+  "PR",
+  "SC",
+  "BA",
+  "PE",
+  "CE",
+  "DF",
+  "GO",
+  "ES",
+  "PA",
+  "AM",
+] as const;

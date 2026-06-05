@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ApiError } from "@/core/api/errors";
 import {
   getCoachDashboardHome,
-  type CoachDashboardHomeResponse,
+  type CoachDashboardHome,
 } from "@/modules/dashboard/services/dashboard.service";
 
 type UseCoachDashboardHomeState = {
-  data: CoachDashboardHomeResponse | null;
+  data: CoachDashboardHome | null;
   isLoading: boolean;
   error: string | null;
 };
@@ -32,6 +33,10 @@ export function useCoachDashboardHome() {
         setState({ data, isLoading: false, error: null });
       } catch (error) {
         if (!mountedRef.current) return;
+        if (error instanceof ApiError && error.status === 404) {
+          setState({ data: null, isLoading: false, error: null });
+          return;
+        }
         setState({
           data: null,
           isLoading: false,

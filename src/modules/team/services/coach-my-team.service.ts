@@ -14,6 +14,9 @@ type TeamApiUser = {
 export type CoachMyTeamResponse = {
   id: string;
   name: string;
+  city: string;
+  state: string;
+  about?: string | null;
   owner: TeamApiUser;
   coach: {
     id: string;
@@ -40,6 +43,9 @@ export function coachMyTeamToTeamPageTeam(api: CoachMyTeamResponse): TeamPageTea
   return {
     id: api.id,
     name: api.name,
+    city: api.city,
+    state: api.state,
+    about: api.about ?? null,
     owner: {
       id: api.owner.id,
       name: api.owner.name,
@@ -73,7 +79,7 @@ export function coachMyTeamToTeamPageTeam(api: CoachMyTeamResponse): TeamPageTea
 
 /**
  * Quando o backend estiver pronto, defina como `true` e confirme o path do DELETE.
- * Ex.: `DELETE /coaches/me/team/players/:rosterPlayerId` com header `x-coach-profile-id` (automatico).
+ * Ex.: `DELETE /coaches/me/team/players/:rosterPlayerId` autenticado pelo token.
  */
 export const COACH_TEAM_PLAYER_REMOVAL_ENABLED = false;
 

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import {
   getPlayerDashboardHome,
-  type PlayerDashboardHomeResponse,
+  type PlayerDashboardHome,
 } from "@/modules/dashboard/services/dashboard.service";
 
 type UseDashboardHomeState = {
-  data: PlayerDashboardHomeResponse | null;
+  data: PlayerDashboardHome | null;
   isLoading: boolean;
   error: string | null;
 };

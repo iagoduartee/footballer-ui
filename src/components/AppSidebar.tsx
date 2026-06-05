@@ -1,5 +1,5 @@
-import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, Users, Mail, UserCircle2, Trophy } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { LayoutDashboard, Users, Mail, UserCircle2, Trophy, LogOut, Medal, Sparkles } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -12,6 +12,7 @@ import {
   SidebarMenuItem,
   SidebarFooter,
 } from "@/shared/components/ui/sidebar";
+import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
 import { useAuth } from "@/core/auth/AuthContext";
 import type { UserRole } from "@/core/auth/types";
 import { invitations } from "@/shared/lib/mock-data";
@@ -30,6 +31,14 @@ const items: NavItem[] = [
     icon: LayoutDashboard,
     roles: ["player", "coach", "team", "organization"],
   },
+  { title: "Campeonatos", url: "/tournaments", icon: Trophy, roles: ["organization"] },
+  { title: "Campeonatos", url: "/championships", icon: Medal, roles: ["coach"] },
+  {
+    title: "Descobrir",
+    url: APP_ROUTE_PATHS.discover,
+    icon: Sparkles,
+    roles: ["player", "coach", "organization"],
+  },
   { title: "Meu Time", url: "/team", icon: Users, roles: ["player", "coach"] },
   { title: "Convites", url: "/invitations", icon: Mail, roles: ["player", "coach"] },
   {
@@ -41,8 +50,9 @@ const items: NavItem[] = [
 ];
 
 export function AppSidebar() {
-  const { user, role } = useAuth();
+  const { user, role, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const pathname = location.pathname;
   const pendingCount = invitations.filter((i) => i.status === "Pending").length;
   const displayName = user?.name ?? "Usuario";
@@ -54,7 +64,7 @@ export function AppSidebar() {
         : role === "team"
           ? "Equipe"
           : role === "organization"
-            ? "Organizacao"
+            ? "Organizador"
             : "Usuario";
   const avatarInitials = displayName
     .split(" ")
@@ -66,6 +76,10 @@ export function AppSidebar() {
   const isActive = (url: string) => (url === "/" ? pathname === "/" : pathname.startsWith(url));
 
   const visibleItems = role == null ? items : items.filter((item) => item.roles.includes(role));
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -115,10 +129,20 @@ export function AppSidebar() {
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold">
             {avatarInitials || "U"}
           </div>
-          <div className="flex min-w-0 flex-col leading-tight group-data-[collapsible=icon]:hidden">
+          <div className="flex min-w-0 flex-1 flex-col leading-tight group-data-[collapsible=icon]:hidden">
             <span className="truncate text-sm font-medium">{displayName}</span>
-            <span className="truncate text-xs text-muted-foreground">{roleLabel}</span>
+            <span className="truncate text-xs text-muted-foreground">
+              {user?.email ?? roleLabel}
+            </span>
           </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="Sair"
+            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground group-data-[collapsible=icon]:hidden"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </SidebarFooter>
     </Sidebar>

@@ -1,0 +1,207 @@
+import type { ReactNode } from "react";
+import { Calendar, Mail, MapPin, Trophy } from "lucide-react";
+import { MatchHistoryTable } from "@/components/MatchHistoryTable";
+import { RatingBadge } from "@/components/RatingBadge";
+import { TeamCrest } from "@/components/TeamCrest";
+import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
+import { CoachEvaluationAveragesSection } from "@/modules/profile/components/coach-evaluation-averages-section";
+import { PlayerProfileAchievementsSection } from "@/modules/profile/components/player-profile-achievements-section";
+import type { PlayerProfile } from "@/modules/profile/services/profile.service";
+import { toOpponentShort } from "@/shared/utils";
+
+function initialsFromName(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function getAgeFromBirthdate(birthdate: string | null): number | null {
+  if (!birthdate) return null;
+
+  const date = new Date(birthdate);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const now = new Date();
+  let age = now.getFullYear() - date.getFullYear();
+  const monthDiff = now.getMonth() - date.getMonth();
+  const beforeBirthday = monthDiff < 0 || (monthDiff === 0 && now.getDate() < date.getDate());
+  if (beforeBirthday) age -= 1;
+
+  return age >= 0 ? age : null;
+}
+
+function formatLocation(city: string | null | undefined, state: string | null | undefined): string {
+  const cityTrimmed = city?.trim() ?? "";
+  const stateTrimmed = state?.trim() ?? "";
+  if (cityTrimmed && stateTrimmed) {
+    return `${cityTrimmed}, ${stateTrimmed}`;
+  }
+  if (cityTrimmed) return cityTrimmed;
+  if (stateTrimmed) return stateTrimmed;
+  return "Localizacao nao informada";
+}
+
+function StatBlock({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-3 text-center">
+      <div className="font-display text-2xl font-bold tabular-nums">{value}</div>
+      <div className="mt-0.5 text-[10px] uppercase tracking-widest text-muted-foreground">
+        {label}
+      </div>
+    </div>
+  );
+}
+
+export function PlayerProfileViewSkeleton() {
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+        Carregando perfil...
+      </div>
+    </div>
+  );
+}
+
+type PlayerProfileViewProps = {
+  readonly data: PlayerProfile;
+  readonly headerActions?: ReactNode;
+  readonly showCoachEvaluationAverages?: boolean;
+};
+
+export function PlayerProfileView({
+  data,
+  headerActions,
+  showCoachEvaluationAverages = false,
+}: PlayerProfileViewProps) {
+  const { player, team, stats, matchHistory, achievementTotals } = data;
+  const user = player.user;
+
+  const displayName = user.name;
+  const avatarInitials = initialsFromName(displayName);
+  const usernameLabel = user.username?.trim() || "@sem-username";
+  const age = getAgeFromBirthdate(user.birthdate);
+  const ageLabel = age !== null ? `${age} anos` : "Idade nao informada";
+  const offersLabel = player.isAvailableForOffers
+    ? "Disponivel para propostas"
+    : "Indisponivel para propostas";
+  const locationLabel = formatLocation(user.city, user.state);
+  const locationIsMissing = locationLabel === "Localizacao nao informada";
+  const aboutText = user.about?.trim();
+  const avgRating = stats.averageRating > 0 ? stats.averageRating : null;
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="pitch-stripes h-24 w-full opacity-60" />
+        <div className="flex flex-wrap items-end justify-between gap-4 px-5 pb-5">
+          <div className="flex min-w-0 flex-1 flex-wrap items-end gap-4">
+            <div className="-mt-12 flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-card bg-accent font-display text-3xl font-bold">
+              {avatarInitials}
+            </div>
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display text-3xl font-bold">{displayName}</h1>
+              <p className="text-sm text-muted-foreground">{usernameLabel}</p>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 text-foreground">
+                  <Trophy className="h-3.5 w-3.5 shrink-0" /> {player.position}
+                </span>
+                <span
+                  className={
+                    locationIsMissing
+                      ? "inline-flex items-center gap-1.5"
+                      : "inline-flex items-center gap-1.5 text-foreground"
+                  }
+                >
+                  <MapPin className="h-3.5 w-3.5 shrink-0" />
+                  {locationLabel}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 shrink-0" />
+                  {ageLabel}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5 shrink-0" />
+                  {offersLabel}
+                </span>
+              </div>
+            </div>
+          </div>
+          {headerActions ? (
+            <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:pb-1">
+              {headerActions}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatBlock label="Partidas Jogadas" value={stats.matchesPlayed} />
+        <StatBlock label="Gols" value={stats.totalGoals} />
+        <StatBlock label="Assistencias" value={stats.totalAssists} />
+        <StatBlock
+          label="Nota Media"
+          value={avgRating != null ? <RatingBadge rating={avgRating} /> : "-"}
+        />
+      </div>
+
+      <PlayerProfileAchievementsSection achievementTotals={achievementTotals} />
+
+      {showCoachEvaluationAverages ? (
+        <CoachEvaluationAveragesSection averages={data.coachEvaluationAverages} />
+      ) : null}
+
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <section className="rounded-xl border border-border bg-card p-5 lg:col-span-1">
+          <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Clube Atual
+          </h2>
+          <div className="mt-3 flex items-center gap-3">
+            {team ? <TeamCrest short={toOpponentShort(team.name)} size="lg" /> : null}
+            <div>
+              {team ? (
+                <>
+                  <div className="font-display text-lg font-semibold">{team.name}</div>
+                  <div className="mt-0.5 text-sm text-foreground">Treinador: {team.coach.name}</div>
+                </>
+              ) : (
+                <div className="text-sm text-muted-foreground">Sem clube associado</div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
+          <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Sobre
+          </h2>
+          {aboutText ? (
+            <p className="mt-3 text-sm leading-relaxed">{aboutText}</p>
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">Nenhuma biografia informada.</p>
+          )}
+        </section>
+      </div>
+
+      <div className="mt-6">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Historico de Partidas
+          </h2>
+          <span className="text-xs text-muted-foreground">{matchHistory.length} partidas</span>
+        </div>
+        {matchHistory.length > 0 ? (
+          <MatchHistoryTable
+            matches={matchHistory}
+            showCompetition
+            getMatchHref={(match) => `${APP_ROUTE_PATHS.matches}/${match.id}`}
+          />
+        ) : (
+          <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+            Nenhuma partida registrada no historico.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

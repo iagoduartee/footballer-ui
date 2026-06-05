@@ -1,0 +1,164 @@
+export type TournamentStatus = "Draft" | "Upcoming" | "In Progress" | "Finished";
+
+export type MatchStatus = "Scheduled" | "Live" | "Finished" | "Postponed";
+
+export type RegistrationStatus = "Pending" | "Approved" | "Rejected";
+
+export type TeamRegistration = {
+  readonly id: string;
+  readonly tournamentId: string;
+  readonly teamName: string;
+  readonly coachName: string;
+  readonly city: string;
+  readonly state: string;
+  readonly requestedAt: string;
+  readonly status: RegistrationStatus;
+};
+
+export type OrganizerMatch = {
+  readonly id: string;
+  readonly tournamentId: string;
+  readonly teamA: string;
+  readonly teamB: string;
+  readonly date: string;
+  readonly location: string;
+  readonly status: MatchStatus;
+  readonly scoreA?: number;
+  readonly scoreB?: number;
+};
+
+export type OrganizerRosterPlayer = {
+  readonly id: string;
+  readonly name: string;
+  readonly position: import("@/shared/types").Position;
+  readonly number: number;
+};
+
+export type OrganizerPlayerStats = {
+  readonly played: boolean;
+  readonly goals: number;
+  readonly assists: number;
+  readonly yellow: number;
+  readonly red: number;
+};
+
+export type OrganizerMvpSelection = {
+  readonly side: "A" | "B";
+  readonly playerId: string;
+};
+
+export type OrganizerMatchStatisticsDraft = {
+  readonly scoreA: number;
+  readonly scoreB: number;
+  readonly statsA: Record<string, OrganizerPlayerStats>;
+  readonly statsB: Record<string, OrganizerPlayerStats>;
+  readonly mvp: OrganizerMvpSelection | null;
+  readonly finalized: boolean;
+};
+
+export type FinalizeOrganizerMatchPlayerStatInput = {
+  readonly playerId: string;
+  readonly didPlay: boolean;
+  readonly goals: number;
+  readonly assists: number;
+  readonly yellowCards: number;
+  readonly redCards: number;
+  readonly isMvp: boolean;
+};
+
+export type FinalizeOrganizerMatchInput = {
+  readonly teamAScore: number;
+  readonly teamBScore: number;
+  readonly playerStats: readonly FinalizeOrganizerMatchPlayerStatInput[];
+};
+
+export type OrganizerTeamFinalizationContext = {
+  readonly id: string;
+  readonly name: string;
+  readonly coach: {
+    readonly id: string;
+    readonly name: string;
+  };
+  readonly players: readonly OrganizerRosterPlayer[];
+};
+
+export type OrganizerMatchFinalizationContext = {
+  readonly match: OrganizerMatch;
+  readonly teamA: OrganizerTeamFinalizationContext;
+  readonly teamB: OrganizerTeamFinalizationContext;
+};
+
+export type ParticipatingTeam = {
+  readonly id: string;
+  readonly name: string;
+  readonly coach: {
+    readonly id: string;
+    readonly name: string;
+  };
+};
+
+export type Tournament = {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly city: string;
+  readonly state: string;
+  readonly status: TournamentStatus;
+  readonly createdAt: string;
+  readonly startDate?: string | null;
+  readonly endDate?: string | null;
+  readonly teams: readonly string[];
+  readonly participatingTeams: readonly ParticipatingTeam[];
+  readonly totalMatches: number;
+  readonly approvedTeams: number;
+};
+
+export type OrganizerProfile = {
+  readonly name: string;
+  readonly role: string;
+  readonly organization: string;
+};
+
+export type OrganizerHomeOrganizer = {
+  readonly id: string;
+  readonly name: string;
+  readonly ownerUserId: string;
+};
+
+export type CreateTournamentInput = {
+  readonly name: string;
+  readonly description: string;
+  readonly city: string;
+  readonly state: string;
+  readonly startDate: string;
+  readonly endDate: string;
+};
+
+export type ScheduleOrganizerMatchInput = {
+  readonly tournamentId: string;
+  readonly teamAId: string;
+  readonly teamBId: string;
+  readonly matchDate?: string;
+  readonly location?: string;
+  readonly participatingTeams: readonly ParticipatingTeam[];
+};
+
+export type OrganizerHomeData = {
+  readonly organizer: OrganizerHomeOrganizer;
+  readonly tournaments: readonly Tournament[];
+  readonly activeTournament: Tournament | null;
+  readonly upcomingMatches: readonly OrganizerMatch[];
+  readonly recentMatches: readonly OrganizerMatch[];
+};
+
+export type OrganizerTournamentData = {
+  readonly tournament: Tournament;
+  readonly matches: readonly OrganizerMatch[];
+};
+
+export type OrganizerProfileStats = {
+  readonly tournamentsCount: number;
+  readonly matchesCount: number;
+  readonly activeCount: number;
+  readonly finishedCount: number;
+};

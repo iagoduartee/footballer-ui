@@ -131,11 +131,14 @@ GOOD:
 ## STATE MANAGEMENT
 ========================================
 
-- Prefer local state
-- Use global state ONLY for:
+- Prefer local state for UI-only concerns (dialogs, tabs, form drafts)
+- **Server state** (API data shared across routes): TanStack Query via `core/query` + `modules/<x>/queries/`
+- Use global manual state ONLY for:
   - Auth
   - Session
   - Global config
+  - Complex client-only UI state (prefer module-scoped store if needed)
+- Do NOT use Redux or a global store solely to cache API responses
 
 ========================================
 ## STYLING (TAILWIND)

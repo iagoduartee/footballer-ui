@@ -1,7 +1,7 @@
 import { differenceInYears, parseISO } from "date-fns";
 import { Loader2, Search, UserPlus } from "lucide-react";
 import { PositionBadge } from "@/components/PositionBadge";
-import type { PlayerProfileSearchApiItem } from "@/modules/player/services/player-profile-search.service";
+import type { PlayerProfileSearchApiItem } from "@/modules/discover/services/discover-player-search.service";
 import { cn } from "@/shared/utils";
 import type { Position } from "@/shared/types";
 

@@ -20,6 +20,7 @@ export function InvitationCard({
   actionsBusy?: boolean;
 }) {
   const isPending = invitation.status === "PENDING";
+  const canRespond = Boolean(onAccept && onReject);
   const messagePreview = invitation.message?.trim() ?? "";
   const teamShort = invitation.team.name
     .split(" ")
@@ -74,7 +75,7 @@ export function InvitationCard({
           ) : null}
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            {isPending && (
+            {isPending && canRespond && (
               <>
                 <Button
                   size="sm"

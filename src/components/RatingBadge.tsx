@@ -1,12 +1,7 @@
-import { cn } from "@/shared/utils";
+import { cn, getRatingToneClasses } from "@/shared/utils";
 
 export function RatingBadge({ rating, className }: { rating: number; className?: string }) {
-  const tone =
-    rating >= 7.5
-      ? "bg-success/15 text-success border-success/30"
-      : rating >= 6.8
-        ? "bg-primary/15 text-primary border-primary/30"
-        : "bg-destructive/15 text-destructive border-destructive/30";
+  const tone = getRatingToneClasses(rating);
   return (
     <span
       className={cn(

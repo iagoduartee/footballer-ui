@@ -1,0 +1,206 @@
+import { useState, type FormEvent } from "react";
+import { Button } from "@/shared/components/ui/button";
+import { DatePickerField } from "@/shared/components/DatePickerField";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
+import { Input } from "@/shared/components/ui/input";
+import { Textarea } from "@/shared/components/ui/textarea";
+import type { CreateTournamentInput, Tournament } from "@/modules/organizer/types/organizer.types";
+
+type CreateTournamentDialogProps = {
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly onCreate: (input: CreateTournamentInput) => Promise<Tournament>;
+  readonly onCreated?: (tournament: Tournament) => void;
+  readonly isSubmitting?: boolean;
+};
+
+export function CreateTournamentDialog({
+  open,
+  onOpenChange,
+  onCreate,
+  onCreated,
+  isSubmitting = false,
+}: CreateTournamentDialogProps) {
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [state, setState] = useState("");
+  const [city, setCity] = useState("");
+  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
+  const [endDate, setEndDate] = useState<Date | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+
+  const reset = () => {
+    setName("");
+    setDescription("");
+    setState("");
+    setCity("");
+    setStartDate(undefined);
+    setEndDate(undefined);
+    setError(null);
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!name.trim()) {
+      setError("O nome do campeonato e obrigatorio.");
+      return;
+    }
+
+    if (!state.trim()) {
+      setError("O estado (UF) e obrigatorio.");
+      return;
+    }
+
+    if (!city.trim()) {
+      setError("A cidade e obrigatoria.");
+      return;
+    }
+
+    if (!startDate || !endDate) {
+      setError("Preencha a data de inicio e termino.");
+      return;
+    }
+
+    try {
+      const startDateTime = new Date(startDate).toISOString();
+      const endDateTime = new Date(endDate).toISOString();
+
+      if (new Date(endDateTime).getTime() < new Date(startDateTime).getTime()) {
+        setError("A data de termino deve ser maior ou igual ao inicio.");
+        return;
+      }
+
+      const tournament = await onCreate({
+        name,
+        description,
+        state: state.trim().toUpperCase(),
+        city: city.trim(),
+        startDate: startDateTime,
+        endDate: endDateTime,
+      });
+      onCreated?.(tournament);
+      reset();
+      onOpenChange(false);
+    } catch {
+      setError("Nao foi possivel criar o campeonato. Tente novamente.");
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) reset();
+        onOpenChange(nextOpen);
+      }}
+    >
+      <DialogContent>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <DialogHeader>
+            <DialogTitle className="font-display">Criar campeonato</DialogTitle>
+            <DialogDescription>
+              Defina os dados do campeonato. Partidas e equipas podem ser adicionadas depois.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div>
+            <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              Nome do campeonato
+            </label>
+            <Input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Ex.: Copa de Inverno 2026"
+              autoFocus
+              disabled={isSubmitting}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              Descricao
+            </label>
+            <Textarea
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="Formato, periodo, clubes participantes..."
+              className="min-h-[90px] resize-none"
+              disabled={isSubmitting}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                Estado (UF)
+              </label>
+              <Input
+                value={state}
+                onChange={(event) => setState(event.target.value.toUpperCase())}
+                placeholder="Ex.: RS"
+                maxLength={2}
+                disabled={isSubmitting}
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                Cidade
+              </label>
+              <Input
+                value={city}
+                onChange={(event) => setCity(event.target.value)}
+                placeholder="Ex.: Charqueadas"
+                disabled={isSubmitting}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <DatePickerField
+              label="Data de inicio"
+              value={startDate}
+              disabled={isSubmitting}
+              onChange={(date) => {
+                setStartDate(date);
+                if (date && endDate && date.getTime() > endDate.getTime()) {
+                  setEndDate(date);
+                }
+              }}
+            />
+            <DatePickerField
+              label="Data de termino"
+              value={endDate}
+              disabled={isSubmitting}
+              onChange={setEndDate}
+              disableDate={(date) => (startDate ? date < startDate : false)}
+            />
+          </div>
+
+          {error && <p className="text-xs text-destructive">{error}</p>}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={isSubmitting}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Criando..." : "Criar campeonato"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

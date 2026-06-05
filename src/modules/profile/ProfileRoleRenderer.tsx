@@ -3,13 +3,13 @@ import type { UserRole } from "@/core/auth/types";
 import { PlayerProfile } from "@/modules/profile/player/PlayerProfile";
 import { CoachProfileComingSoon } from "@/modules/profile/coach/CoachProfileComingSoon";
 import { TeamProfileComingSoon } from "@/modules/profile/team/TeamProfileComingSoon";
-import { OrganizationProfileComingSoon } from "@/modules/profile/organization/OrganizationProfileComingSoon";
+import { OrganizerProfile } from "@/modules/profile/organization/OrganizerProfile";
 
 const profileByRole: Record<UserRole, React.ComponentType> = {
   player: PlayerProfile,
   coach: CoachProfileComingSoon,
   team: TeamProfileComingSoon,
-  organization: OrganizationProfileComingSoon,
+  organization: OrganizerProfile,
 };
 
 export function ProfileRoleRenderer() {

@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { UserMinus } from "lucide-react";
 import { PositionBadge } from "./PositionBadge";
 import { Button } from "@/shared/components/ui/button";
+import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
 import type { TeamPageRosterPlayer } from "@/modules/team/types/team-page.types";
+import { cn } from "@/shared/utils";
 
 type MembersTableProps = {
   members: TeamPageRosterPlayer[];
@@ -11,9 +14,15 @@ type MembersTableProps = {
 };
 
 export function MembersTable({ members, onRemovePlayer, removingPlayerId }: MembersTableProps) {
+  const navigate = useNavigate();
   const [confirmingRemoveId, setConfirmingRemoveId] = useState<string | null>(null);
 
-  const handleRemoveClick = async (rosterPlayerId: string) => {
+  const handleRemoveClick = async (
+    event: MouseEvent<HTMLButtonElement>,
+    rosterPlayerId: string,
+  ) => {
+    event.stopPropagation();
+
     if (!onRemovePlayer) return;
 
     if (confirmingRemoveId !== rosterPlayerId) {
@@ -23,6 +32,17 @@ export function MembersTable({ members, onRemovePlayer, removingPlayerId }: Memb
 
     setConfirmingRemoveId(null);
     await onRemovePlayer(rosterPlayerId);
+  };
+
+  const handleRowClick = (playerId: string) => {
+    navigate(`${APP_ROUTE_PATHS.playerPublicProfile}/${playerId}`);
+  };
+
+  const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, playerId: string) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handleRowClick(playerId);
+    }
   };
 
   const showActions = Boolean(onRemovePlayer);
@@ -47,7 +67,17 @@ export function MembersTable({ members, onRemovePlayer, removingPlayerId }: Memb
           </thead>
           <tbody className="divide-y divide-border">
             {members.map((m) => (
-              <tr key={m.id} className="transition-colors hover:bg-accent/40">
+              <tr
+                key={m.id}
+                role="link"
+                tabIndex={0}
+                aria-label={`Ver perfil de ${m.user.name}`}
+                onClick={() => handleRowClick(m.id)}
+                onKeyDown={(event) => handleRowKeyDown(event, m.id)}
+                className={cn(
+                  "cursor-pointer transition-colors hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
+                )}
+              >
                 <td className="px-3 py-3 font-mono text-sm font-semibold text-muted-foreground">
                   {m.id.slice(0, 2).toUpperCase()}
                 </td>
@@ -79,7 +109,7 @@ export function MembersTable({ members, onRemovePlayer, removingPlayerId }: Memb
                       variant="outline"
                       size="sm"
                       disabled={Boolean(removingPlayerId)}
-                      onClick={() => void handleRemoveClick(m.id)}
+                      onClick={(event) => void handleRemoveClick(event, m.id)}
                       className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                     >
                       <UserMinus className="mr-1.5 h-3.5 w-3.5" />

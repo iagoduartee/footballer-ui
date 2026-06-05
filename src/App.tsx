@@ -1,17 +1,63 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import {
+  PublicOnlyRoute,
+  RequireAuthenticated,
+  RequireOnboarding,
+} from "@/core/auth/AuthRouteGuards";
 import { RequireRole } from "@/core/auth/RequireRole";
 import { APP_ROUTE_PATHS, ROUTE_ALLOWED_ROLES } from "@/core/auth/role-config";
 import { AppLayout } from "@/layouts/AppLayout";
+import { LoginPage } from "@/modules/auth/pages/LoginPage";
+import { OnboardingPage } from "@/modules/auth/pages/OnboardingPage";
+import { RegisterPage } from "@/modules/auth/pages/RegisterPage";
 import { DashboardPage } from "@/modules/dashboard/pages/DashboardPage";
 import { TeamPage } from "@/modules/team/pages/TeamPage";
+import { PlayerPublicProfilePage } from "@/modules/profile/pages/PlayerPublicProfilePage";
 import { ProfilePage } from "@/modules/profile/pages/ProfilePage";
 import { InvitationsPage } from "@/modules/invitation/pages/InvitationsPage";
+import { OrganizerMatchDetailsPage } from "@/modules/organizer/pages/OrganizerMatchDetailsPage";
+import { TournamentDetailsPage } from "@/modules/organizer/pages/TournamentDetailsPage";
+import { TournamentsPage } from "@/modules/organizer/pages/TournamentsPage";
+import { CoachChampionshipsPage } from "@/modules/coach/pages/CoachChampionshipsPage";
+import { CoachMatchEvaluationPage } from "@/modules/evaluation/pages/CoachMatchEvaluationPage";
+import { MatchDetailsPage } from "@/modules/match/pages/MatchDetailsPage";
+import { DiscoverPage } from "@/modules/discover/pages/DiscoverPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 
 export function App() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
+      <Route
+        path="/login"
+        element={
+          <PublicOnlyRoute>
+            <LoginPage />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <PublicOnlyRoute>
+            <RegisterPage />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/onboarding"
+        element={
+          <RequireOnboarding>
+            <OnboardingPage />
+          </RequireOnboarding>
+        }
+      />
+      <Route
+        element={
+          <RequireAuthenticated>
+            <AppLayout />
+          </RequireAuthenticated>
+        }
+      >
         <Route
           index
           element={
@@ -37,10 +83,82 @@ export function App() {
           }
         />
         <Route
+          path={`${APP_ROUTE_PATHS.playerPublicProfile}/:playerId`}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.playerPublicProfile}>
+              <PlayerPublicProfilePage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={APP_ROUTE_PATHS.discover}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.discover}>
+              <DiscoverPage />
+            </RequireRole>
+          }
+        />
+        <Route
           path={APP_ROUTE_PATHS.invitations}
           element={
             <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.invitations}>
               <InvitationsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={APP_ROUTE_PATHS.tournaments}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.tournaments}>
+              <TournamentsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={APP_ROUTE_PATHS.championships}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.championships}>
+              <CoachChampionshipsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={`${APP_ROUTE_PATHS.evaluations}/:evaluationId`}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.evaluations}>
+              <CoachMatchEvaluationPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={`${APP_ROUTE_PATHS.matches}/:matchId`}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.matches}>
+              <MatchDetailsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={`${APP_ROUTE_PATHS.tournaments}/:tournamentId`}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.tournaments}>
+              <TournamentDetailsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={`${APP_ROUTE_PATHS.tournaments}/:tournamentId/matches/:matchId`}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.tournaments}>
+              <OrganizerMatchDetailsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={`${APP_ROUTE_PATHS.tournaments}/match-stats-preview`}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.tournaments}>
+              <OrganizerMatchDetailsPage />
             </RequireRole>
           }
         />

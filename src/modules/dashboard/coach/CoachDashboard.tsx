@@ -1,6 +1,16 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Send, ClipboardCheck, Calendar, Mail, ArrowRight, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
+import {
+  Send,
+  ClipboardCheck,
+  Calendar,
+  Mail,
+  ArrowRight,
+  Loader2,
+  Shield,
+  Sparkles,
+} from "lucide-react";
 import { useAuth } from "@/core/auth/AuthContext";
 import { ApiError } from "@/core/api/errors";
 import { Button } from "@/shared/components/ui/button";
@@ -8,80 +18,26 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { FeedbackBox, type FeedbackVariant } from "@/shared/components/FeedbackBox";
 import { FutsalPositionBadge, InvitationBadge } from "@/components/PositionBadge";
 import { PlayerSearchResults } from "@/components/PlayerSearchResults";
+import { CoachOnboardingModal } from "@/modules/dashboard/coach/CoachOnboardingModal";
+import { useCreateCoachTeamMutation } from "@/modules/dashboard/coach/queries/useCreateCoachTeamMutation";
+import type { CreateCoachTeamSetupInput } from "@/modules/dashboard/coach/types/coach-team-setup.types";
 import { DashboardShell } from "@/modules/dashboard/DashboardShell";
 import { useCoachDashboardHome } from "@/modules/dashboard/hooks/useCoachDashboardHome";
 import { createCoachTeamInvitation } from "@/modules/dashboard/services/coach-team-invitations.service";
 import {
   searchPlayerProfiles,
   type PlayerProfileSearchApiItem,
-} from "@/modules/player/services/player-profile-search.service";
+} from "@/modules/discover/services/discover-player-search.service";
 import { formatMatchDate } from "@/shared/utils";
-import type { InviteStatus } from "@/shared/types";
 
-type SentInvitation = {
-  id: string;
-  playerName: string;
-  position: string;
-  status: InviteStatus;
-  date: string;
-};
-
-type EvaluationMatch = {
-  id: string;
-  teamA: string;
-  teamB: string;
-  competition: string;
-  date: string;
-  status: "PENDING_EVALUATION" | "EVALUATED";
-};
-
-const currentTeam = {
-  name: "ACESA Futsal",
-  membersCount: 16,
-};
-
-const initialSent: SentInvitation[] = [
-  {
-    id: "si-1",
-    playerName: "Lucas Moreira",
-    position: "Fixo",
-    status: "PENDING",
-    date: "2026-05-05",
-  },
-  {
-    id: "si-2",
-    playerName: "Rafael Costa",
-    position: "Ala Direita",
-    status: "ACCEPTED",
-    date: "2026-05-02",
-  },
-  {
-    id: "si-3",
-    playerName: "Joao Pedro",
-    position: "Pivo",
-    status: "PENDING",
-    date: "2026-05-01",
-  },
-];
-
-const initialEval: EvaluationMatch[] = [
-  {
-    id: "ev-1",
-    teamA: "ACESA",
-    teamB: "Gremio",
-    competition: "Copa RS",
-    date: "2026-05-03",
-    status: "PENDING_EVALUATION",
-  },
-  {
-    id: "ev-2",
-    teamA: "ACESA",
-    teamB: "Arena Sul",
-    competition: "Liga Metropolitana",
-    date: "2026-04-27",
-    status: "EVALUATED",
-  },
-];
+function formatMatchStatusLabel(status: string): string {
+  const normalized = status.trim().toUpperCase().replace(/\s+/g, "_");
+  if (normalized === "FINISHED") return "Finalizada";
+  if (normalized === "SCHEDULED") return "Agendada";
+  if (normalized === "LIVE" || normalized === "IN_PROGRESS") return "Ao vivo";
+  if (normalized === "POSTPONED") return "Adiada";
+  return status;
+}
 
 function SectionHeader({
   icon: Icon,
@@ -111,10 +67,12 @@ function SectionHeader({
 }
 
 export function CoachDashboard() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { data, isLoading, error, refetch } = useCoachDashboardHome();
-  const [sent] = useState<SentInvitation[]>(initialSent);
-  const [evals, setEvals] = useState<EvaluationMatch[]>(initialEval);
+  const createTeamMutation = useCreateCoachTeamMutation();
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [onboardingDismissed, setOnboardingDismissed] = useState(false);
   const [playerInput, setPlayerInput] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
@@ -130,25 +88,41 @@ export function CoachDashboard() {
   } | null>(null);
   const [isSubmittingInvite, setIsSubmittingInvite] = useState(false);
 
+  const hasTeam = Boolean(data?.team);
   const coachName = data?.coach.user.name ?? user?.name ?? "Tecnico";
-  const teamName = data?.team.name ?? currentTeam.name;
-  const apiPendingInvites = data?.team.pendingInvites ?? [];
-  const pendingEvals = evals.filter((e) => e.status === "PENDING_EVALUATION");
-  const pendingInvitesCount =
-    apiPendingInvites.length > 0
-      ? apiPendingInvites.length
-      : sent.filter((s) => s.status === "PENDING").length;
-  const pendingSent = sent.filter((s) => s.status === "PENDING").slice(0, 3);
-  const recentInvites: SentInvitation[] =
-    apiPendingInvites.length > 0
-      ? apiPendingInvites.map((invite) => ({
-          id: invite.id,
-          playerName: invite.playerName,
-          position: invite.playerPosition?.trim() || invite.position?.trim() || "N/A",
-          status: invite.status,
-          date: invite.createdAt,
-        }))
-      : pendingSent;
+  const teamName = data?.team?.name ?? "Meu clube";
+  const apiPendingInvites = data?.team?.pendingInvites ?? [];
+
+  const handleCreateTeam = async (input: CreateCoachTeamSetupInput) => {
+    await createTeamMutation.mutateAsync(input);
+    await refetch();
+  };
+
+  useEffect(() => {
+    if (!isLoading && !hasTeam && !error && !onboardingDismissed) {
+      setOnboardingOpen(true);
+    }
+  }, [isLoading, hasTeam, error, onboardingDismissed]);
+
+  useEffect(() => {
+    if (hasTeam) {
+      setOnboardingOpen(false);
+    }
+  }, [hasTeam]);
+
+  const handleOnboardingOpenChange = (open: boolean) => {
+    setOnboardingOpen(open);
+    if (!open) {
+      setOnboardingDismissed(true);
+    }
+  };
+  const matchEvaluations = useMemo(
+    () => data?.matchEvaluations ?? [],
+    [data?.matchEvaluations],
+  );
+  const pendingEvals = matchEvaluations.filter((evaluation) => !evaluation.isSubmitted);
+  const pendingInvitesCount = apiPendingInvites.length;
+  const recentInvites = useMemo(() => apiPendingInvites.slice(0, 3), [apiPendingInvites]);
 
   const trimmedPlayerInput = playerInput.trim();
   const isDebouncing = trimmedPlayerInput !== debouncedQuery;
@@ -227,6 +201,65 @@ export function CoachDashboard() {
     );
   }
 
+  if (!hasTeam) {
+    return (
+      <>
+        <DashboardShell>
+          <div className="mx-auto max-w-3xl">
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 sm:p-10">
+              <div className="pointer-events-none absolute inset-0">
+                <div className="absolute -left-16 -top-16 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
+                <div className="absolute -right-12 bottom-0 h-48 w-48 rounded-full bg-emerald-500/15 blur-3xl" />
+                <div className="pitch-stripes absolute inset-x-0 top-0 h-1.5 opacity-60" />
+              </div>
+              <div className="relative">
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-primary/30 bg-gradient-to-br from-primary/30 to-emerald-600/20 shadow-[0_0_30px_-6px_hsl(var(--primary)/0.6)]">
+                  <Shield className="h-7 w-7 text-primary" aria-hidden />
+                </div>
+                <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+                  Dashboard do tecnico
+                </p>
+                <h1 className="mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">
+                  Voce precisa de um clube antes de entrar em campo.
+                </h1>
+                <p className="mt-3 max-w-lg text-sm text-muted-foreground">
+                  Campeonatos, convites de jogadores e avaliacoes de partida comecam pelo seu
+                  clube. Crie o seu em menos de um minuto e comece a gerenciar o elenco.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="h-12 px-6 text-base font-semibold"
+                    onClick={() => setOnboardingOpen(true)}
+                  >
+                    <Sparkles className="mr-2 h-4 w-4" aria-hidden />
+                    Criar clube
+                  </Button>
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="outline"
+                    className="h-12 px-6"
+                    onClick={() => setOnboardingOpen(true)}
+                  >
+                    Saiba mais
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </DashboardShell>
+        <CoachOnboardingModal
+          open={onboardingOpen}
+          onOpenChange={handleOnboardingOpenChange}
+          onCreateTeam={handleCreateTeam}
+          isSubmitting={createTeamMutation.isPending}
+        />
+      </>
+    );
+  }
+
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPlayer) {
@@ -280,15 +313,14 @@ export function CoachDashboard() {
     setSearchFocused(false);
   };
 
-  const handleEvaluate = (id: string) => {
-    setEvals((arr) =>
-      arr.map((item) => (item.id === id ? { ...item, status: "EVALUATED" } : item)),
-    );
-    setFeedback({ variant: "success", title: "Partida marcada como avaliada" });
-  };
-
   return (
     <DashboardShell>
+      <CoachOnboardingModal
+        open={onboardingOpen}
+        onOpenChange={handleOnboardingOpenChange}
+        onCreateTeam={handleCreateTeam}
+        isSubmitting={createTeamMutation.isPending}
+      />
       <div className="mb-6">
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Coach Dashboard</p>
@@ -297,15 +329,9 @@ export function CoachDashboard() {
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs">
-              <span className="text-muted-foreground">Squad</span>
+              <span className="text-muted-foreground">Convites</span>
               <span className="font-mono font-bold tracking-wider">
-                {currentTeam.membersCount} players
-              </span>
-            </div>
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs">
-              <span className="text-muted-foreground">Invites</span>
-              <span className="font-mono font-bold tracking-wider">
-                {pendingInvitesCount} pending
+                {pendingInvitesCount} pendentes
               </span>
             </div>
           </div>
@@ -338,48 +364,76 @@ export function CoachDashboard() {
                     <tr>
                       <th className="px-3 py-2.5 text-left font-medium">Partida</th>
                       <th className="hidden px-3 py-2.5 text-left font-medium md:table-cell">
-                        Competicao
+                        Status
                       </th>
                       <th className="px-3 py-2.5 text-left font-medium">Data</th>
-                      <th className="px-3 py-2.5 text-left font-medium">Status</th>
+                      <th className="px-3 py-2.5 text-left font-medium">Avaliacao</th>
                       <th className="px-3 py-2.5 text-right font-medium">Acao</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {evals.map((e) => (
-                      <tr key={e.id} className="transition-colors hover:bg-accent/40">
-                        <td className="px-3 py-2.5 font-medium">
-                          {e.teamA} <span className="text-muted-foreground">vs</span> {e.teamB}
-                        </td>
-                        <td className="hidden px-3 py-2.5 text-xs text-muted-foreground md:table-cell">
-                          {e.competition}
-                        </td>
-                        <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
-                          {formatMatchDate(e.date)}
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <span
-                            className={
-                              e.status === "EVALUATED"
-                                ? "inline-flex items-center rounded-md bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary"
-                                : "inline-flex items-center rounded-md bg-yellow-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-yellow-500"
-                            }
-                          >
-                            {e.status === "EVALUATED" ? "Avaliada" : "Pendente"}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2.5 text-right">
-                          <Button
-                            size="sm"
-                            variant={e.status === "EVALUATED" ? "outline" : "default"}
-                            disabled={e.status === "EVALUATED"}
-                            onClick={() => handleEvaluate(e.id)}
-                          >
-                            {e.status === "EVALUATED" ? "Concluida" : "Avaliar"}
-                          </Button>
+                    {matchEvaluations.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          className="px-3 py-8 text-center text-sm text-muted-foreground"
+                        >
+                          Nenhuma partida para avaliar no momento.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      matchEvaluations.map((evaluation) => (
+                        <tr key={evaluation.id} className="transition-colors hover:bg-accent/40">
+                          <td className="px-3 py-2.5 font-medium">
+                            {evaluation.teamA}{" "}
+                            <span className="text-muted-foreground">vs</span> {evaluation.teamB}
+                          </td>
+                          <td className="hidden px-3 py-2.5 text-xs text-muted-foreground md:table-cell">
+                            {formatMatchStatusLabel(evaluation.matchStatus)}
+                          </td>
+                          <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
+                            {formatMatchDate(evaluation.date)}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <span
+                              className={
+                                evaluation.isSubmitted
+                                  ? "inline-flex items-center rounded-md bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary"
+                                  : "inline-flex items-center rounded-md bg-yellow-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-yellow-500"
+                              }
+                            >
+                              {evaluation.isSubmitted ? "Avaliada" : "Pendente"}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2.5 text-right">
+                            {evaluation.isSubmitted ? (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  void navigate(
+                                    `${APP_ROUTE_PATHS.evaluations}/${evaluation.id}`,
+                                  );
+                                }}
+                              >
+                                Ver
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                onClick={() => {
+                                  void navigate(
+                                    `${APP_ROUTE_PATHS.evaluations}/${evaluation.id}`,
+                                  );
+                                }}
+                              >
+                                Avaliar
+                              </Button>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -485,31 +539,35 @@ export function CoachDashboard() {
                 </div>
               ) : (
                 <ul className="divide-y divide-border">
-                  {recentInvites.map((s) => (
-                    <li
-                      key={s.id}
-                      className="flex items-center gap-3 px-3 py-2.5 text-sm transition-colors hover:bg-accent/40"
-                    >
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold">
-                        {s.playerName
-                          .split(" ")
-                          .map((part) => part[0])
-                          .slice(0, 2)
-                          .join("")}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate font-medium">{s.playerName}</span>
-                          <FutsalPositionBadge value={s.position} />
+                  {recentInvites.map((invite) => {
+                    const position =
+                      invite.playerPosition?.trim() || invite.position?.trim() || "N/A";
+                    return (
+                      <li
+                        key={invite.id}
+                        className="flex items-center gap-3 px-3 py-2.5 text-sm transition-colors hover:bg-accent/40"
+                      >
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold">
+                          {invite.playerName
+                            .split(" ")
+                            .map((part) => part[0])
+                            .slice(0, 2)
+                            .join("")}
                         </div>
-                        <div className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                          <Calendar className="h-3 w-3" />
-                          {formatMatchDate(s.date)}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate font-medium">{invite.playerName}</span>
+                            <FutsalPositionBadge value={position} />
+                          </div>
+                          <div className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                            <Calendar className="h-3 w-3" />
+                            {formatMatchDate(invite.createdAt)}
+                          </div>
                         </div>
-                      </div>
-                      <InvitationBadge status={s.status} />
-                    </li>
-                  ))}
+                        <InvitationBadge status={invite.status} />
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>

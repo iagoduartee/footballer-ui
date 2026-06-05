@@ -9,13 +9,25 @@ const positionStyles: Record<Position, string> = {
   Pivo: "bg-destructive/15 text-destructive border-destructive/30",
 };
 
-export function PositionBadge({ position }: { position: Position }) {
+type PositionBadgeProps = {
+  readonly position: Position;
+  readonly size?: "default" | "compact";
+};
+
+const positionSizeStyles = {
+  default: "h-6 px-2 text-[11px]",
+  compact: "h-5 max-w-[5.5rem] shrink-0 truncate px-1.5 text-[10px]",
+} as const;
+
+export function PositionBadge({ position, size = "default" }: PositionBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center justify-center rounded-md border px-2 text-[11px] font-semibold",
+        "inline-flex items-center justify-center rounded-md border font-semibold",
+        positionSizeStyles[size],
         positionStyles[position],
       )}
+      title={position}
     >
       {position}
     </span>
@@ -30,9 +42,30 @@ const FUTSAL_POSITIONS = new Set<string>([
   "Pivo",
 ]);
 
+const API_POSITION_MAP: Record<string, Position> = {
+  GOLEIRO: "Goleiro",
+  FIXO: "Fixo",
+  PIVO: "Pivo",
+  PIVÔ: "Pivo",
+  ALA: "Ala Esquerda",
+  "ALA ESQUERDA": "Ala Esquerda",
+  "ALA DIREITA": "Ala Direita",
+  ATA: "Pivo",
+  ATACANTE: "Pivo",
+  MEI: "Ala Esquerda",
+  MEIO: "Ala Esquerda",
+  ZAG: "Fixo",
+  ZAGUEIRO: "Fixo",
+};
+
 export function parseFutsalPosition(value: string): Position | null {
-  const t = value.trim();
-  return FUTSAL_POSITIONS.has(t) ? (t as Position) : null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  const fromApi = API_POSITION_MAP[trimmed.toUpperCase()];
+  if (fromApi) return fromApi;
+
+  return FUTSAL_POSITIONS.has(trimmed) ? (trimmed as Position) : null;
 }
 
 /** `PositionBadge` quando o texto coincide com uma posicao de futsal da app; senao pill neutra (ou em dash). */

@@ -18,6 +18,9 @@ export type TeamPageRosterPlayer = {
 export type TeamPageTeam = {
   id: string;
   name: string;
+  readonly city?: string;
+  readonly state?: string;
+  readonly about?: string | null;
   owner: {
     id: string;
     name: string;

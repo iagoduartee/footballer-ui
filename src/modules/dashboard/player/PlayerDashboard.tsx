@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Calendar, Target, Trophy, Star, Loader2 } from "lucide-react";
+import { ArrowRight, Calendar, Target, Trophy, Star } from "lucide-react";
 import { InvitationCard } from "@/components/InvitationCard";
-import { FeedbackBox } from "@/shared/components/FeedbackBox";
 import { MatchHistoryTable } from "@/components/MatchHistoryTable";
 import { RatingBadge } from "@/components/RatingBadge";
+import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
 import { DashboardShell } from "@/modules/dashboard/DashboardShell";
+import { PlayerRatingEvolutionChart } from "@/modules/dashboard/player/components/player-rating-evolution-chart";
 import { useDashboardHome } from "@/modules/dashboard/hooks/useDashboardHome";
-import { useInvitations } from "@/modules/invitation/hooks/useInvitations";
 
 function PerfStat({
   label,
@@ -38,28 +38,24 @@ export function PlayerDashboard() {
   const currentPlayer = data?.player;
   const currentTeam = data?.team;
   const recentMatches = data?.recentMatches ?? [];
-
-  const {
-    invites,
-    isLoading: invitesLoading,
-    error: invitesError,
-    acceptInvitation,
-    declineInvitation,
-    actionLoadingId,
-    feedback,
-    clearFeedback,
-  } = useInvitations();
-
-  const pending = invites.filter((i) => i.status === "PENDING");
+  const pending = data?.pendingInvites ?? [];
+  const statsLast5 = data?.statsLast5Matches;
 
   const last5 = recentMatches.slice(0, 5);
-  const avgRating = (last5.reduce((s, m) => s + m.rating, 0) / last5.length).toFixed(1);
-  const goals = last5.reduce((s, m) => s + m.goals, 0);
-  const assists = last5.reduce((s, m) => s + m.assists, 0);
-  const form = last5
-    .map((m) => m.result)
-    .reverse()
-    .join("-");
+  const avgRating =
+    statsLast5 && statsLast5.averageSystemRating > 0 ? statsLast5.averageSystemRating : null;
+  const goals =
+    statsLast5?.goals ?? last5.reduce((sum, match) => sum + match.goals, 0);
+  const assists =
+    statsLast5?.assists ?? last5.reduce((sum, match) => sum + match.assists, 0);
+  const matchCount = statsLast5?.matchCount ?? last5.length;
+  const form =
+    last5.length > 0
+      ? last5
+          .map((m) => m.result)
+          .reverse()
+          .join("-")
+      : "Sem partidas";
 
   if (isLoading) {
     return (
@@ -71,7 +67,7 @@ export function PlayerDashboard() {
     );
   }
 
-  if (error || !currentPlayer || !currentTeam) {
+  if (error || !currentPlayer) {
     return (
       <DashboardShell>
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">
@@ -89,7 +85,7 @@ export function PlayerDashboard() {
           <h1 className="font-display text-3xl font-bold">
             {currentPlayer.user.name}
             <span className="ml-2 text-sm font-medium text-muted-foreground">
-              · {currentPlayer.position} · {currentTeam.name}
+              · {currentPlayer.position} · {currentTeam?.name ?? "Sem time"}
             </span>
           </h1>
         </div>
@@ -98,17 +94,6 @@ export function PlayerDashboard() {
           <span className="font-mono font-bold tracking-wider">{form}</span>
         </div>
       </div>
-
-      {feedback && (
-        <div className="mb-4">
-          <FeedbackBox
-            variant={feedback.variant}
-            title={feedback.title}
-            description={feedback.description}
-            onDismiss={clearFeedback}
-          />
-        </div>
-      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <section className="space-y-5 lg:col-span-2">
@@ -121,19 +106,21 @@ export function PlayerDashboard() {
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <PerfStat
                 label="Nota Media"
-                value={<RatingBadge rating={Number(avgRating)} />}
+                value={avgRating != null ? <RatingBadge rating={avgRating} /> : "-"}
                 icon={Star}
               />
               <PerfStat label="Gols" value={goals} icon={Target} />
               <PerfStat label="Assistencias" value={assists} icon={Trophy} />
               <PerfStat
                 label="Partidas"
-                value={last5.length}
+                value={matchCount}
                 icon={Calendar}
                 hint="Ultimas 5 jogadas"
               />
             </div>
           </div>
+
+          <PlayerRatingEvolutionChart matches={recentMatches} />
 
           <div>
             <div className="mb-2 flex items-center justify-between">
@@ -147,7 +134,11 @@ export function PlayerDashboard() {
                 Historico completo <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
-            <MatchHistoryTable matches={recentMatches.slice(0, 6)} showCompetition />
+            <MatchHistoryTable
+              matches={recentMatches.slice(0, 6)}
+              showCompetition
+              getMatchHref={(match) => `${APP_ROUTE_PATHS.matches}/${match.id}`}
+            />
           </div>
         </section>
 
@@ -163,32 +154,14 @@ export function PlayerDashboard() {
               Todos <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
-          {invitesError && <p className="mb-2 text-xs text-destructive">{invitesError}</p>}
           <div className="space-y-3">
-            {invitesLoading ? (
-              <div className="flex min-h-[120px] flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card/50 py-6">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden />
-                <p className="text-xs text-muted-foreground">Carregando convites...</p>
-              </div>
-            ) : pending.length === 0 ? (
+            {pending.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border bg-card/50 p-6 text-center">
                 <Calendar className="mx-auto h-6 w-6 text-muted-foreground" />
                 <p className="mt-2 text-sm text-muted-foreground">Sem convites pendentes.</p>
               </div>
             ) : (
-              pending.slice(0, 3).map((inv) => (
-                <InvitationCard
-                  key={inv.id}
-                  invitation={inv}
-                  actionsBusy={actionLoadingId === inv.id}
-                  onAccept={(id) => {
-                    void acceptInvitation(id);
-                  }}
-                  onReject={(id) => {
-                    void declineInvitation(id);
-                  }}
-                />
-              ))
+              pending.slice(0, 3).map((inv) => <InvitationCard key={inv.id} invitation={inv} />)
             )}
           </div>
         </aside>
