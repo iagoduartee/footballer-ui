@@ -2,7 +2,9 @@ import { parseFutsalPosition } from "@/components/PositionBadge";
 import type {
   DiscoverPlayer,
   DiscoverPlayersResult,
+  DiscoverSearchResult,
 } from "@/modules/discover/types/discover.types";
+import { mapGlobalSearchResponse } from "@/modules/global-search/services/global-search.mappers";
 import type {
   GlobalSearchPlayerApi,
   GlobalSearchResponseApi,
@@ -40,5 +42,19 @@ export function mapDiscoverPlayersFromSearchResponse(
   return {
     total: players.length,
     players,
+  };
+}
+
+export function mapDiscoverSearchFromSearchResponse(
+  dto: GlobalSearchResponseApi,
+): DiscoverSearchResult {
+  const mapped = mapGlobalSearchResponse(dto);
+  const players = Array.isArray(dto.players) ? dto.players.map(mapDiscoverPlayerFromApi) : [];
+
+  return {
+    players,
+    coaches: mapped.coaches,
+    teams: mapped.teams,
+    tournaments: mapped.tournaments,
   };
 }

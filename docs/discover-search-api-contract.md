@@ -32,5 +32,5 @@ A validação trata `q=""` como inválido. Ajustar para que `q` vazio dispare a 
 
 Em `src/modules/discover/utils/discover-search-criteria.ts`:
 
-- `DISCOVER_ALLOWS_EMPTY_Q_BROWSE = false` — enquanto o backend não aceitar `q=""`, a query **não** dispara e a UI mostra estado idle.
-- `DISCOVER_ALLOWS_EMPTY_Q_BROWSE = true` — após deploy do backend, o load inicial chama `GET /search?q=` e lista jogadores.
+- `DISCOVER_ALLOWS_EMPTY_Q_BROWSE = true` — load inicial e abas sem termo disparam `GET /search?q=` (browse).
+- `DISCOVER_ALLOWS_EMPTY_Q_BROWSE = false` — desativa browse; Discover fica idle até `q` ou filtro de jogador.

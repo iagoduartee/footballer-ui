@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Flag, MapPin, Target, Trophy } from "lucide-react";
 import { FutsalPositionBadge } from "@/components/PositionBadge";
@@ -6,7 +6,6 @@ import { RatingBadge } from "@/components/RatingBadge";
 import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
 import { DiscoverPlayerCardMini } from "@/modules/discover/components/discover-player-card-mini";
 import type { DiscoverPlayer } from "@/modules/discover/types/discover.types";
-import { Button } from "@/shared/components/ui/button";
 
 type DiscoverPlayerCardProps = {
   readonly player: DiscoverPlayer;
@@ -41,8 +40,21 @@ export function DiscoverPlayerCard({ player }: DiscoverPlayerCardProps) {
     navigate(`${APP_ROUTE_PATHS.playerPublicProfile}/${player.id}`);
   };
 
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handleViewProfile();
+    }
+  };
+
   return (
-    <article className="group relative overflow-hidden rounded-2xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_20px_50px_-20px_color-mix(in_oklab,var(--primary)_40%,transparent)]">
+    <article
+      role="button"
+      tabIndex={0}
+      onClick={handleViewProfile}
+      onKeyDown={handleKeyDown}
+      className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_20px_50px_-20px_color-mix(in_oklab,var(--primary)_40%,transparent)]"
+    >
       <div
         className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-0 blur-2xl transition-opacity group-hover:opacity-100"
         style={cardGlowStyle}
@@ -86,15 +98,9 @@ export function DiscoverPlayerCard({ player }: DiscoverPlayerCardProps) {
         ) : (
           <span className="text-[10px] text-muted-foreground">—</span>
         )}
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="h-7 rounded-full px-3 text-[11px] font-semibold text-primary hover:bg-primary/10"
-          onClick={handleViewProfile}
-        >
-          Ver perfil
-        </Button>
+        <span className="text-[11px] font-semibold text-primary group-hover:underline">
+          Ver perfil →
+        </span>
       </div>
     </article>
   );

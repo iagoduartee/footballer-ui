@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useDiscoverPlayersQuery } from "@/modules/discover/queries/useDiscoverPlayersQuery";
-import type { DiscoverPlayersParams } from "@/modules/discover/types/discover.types";
+import { useDiscoverSearchQuery } from "@/modules/discover/queries/useDiscoverSearchQuery";
+import type {
+  DiscoverEntityCounts,
+  DiscoverPlayersParams,
+  DiscoverTab,
+} from "@/modules/discover/types/discover.types";
 import {
   DISCOVER_INITIAL_MAX_AGE,
   DISCOVER_INITIAL_MIN_ASSISTS,
@@ -30,7 +34,15 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
   return debounced;
 }
 
-export function useDiscoverPlayers() {
+const EMPTY_COUNTS: DiscoverEntityCounts = {
+  players: 0,
+  coaches: 0,
+  teams: 0,
+  tournaments: 0,
+};
+
+export function useDiscoverPage() {
+  const [activeTab, setActiveTab] = useState<DiscoverTab>("players");
   const [query, setQuery] = useState("");
   const [positions, setPositions] = useState<readonly Position[]>([]);
   const [minRating, setMinRating] = useState(DISCOVER_INITIAL_MIN_RATING);
@@ -78,26 +90,48 @@ export function useDiscoverPlayers() {
   const debouncedParams = useDebouncedValue(apiParams, DEBOUNCE_MS);
   const trimmedQuery = query.trim();
   const isQueryTooLong = trimmedQuery.length > DISCOVER_MAX_QUERY_LENGTH;
-  const isIdle = !isQueryTooLong && isDiscoverIdleState(debouncedParams);
+  const isIdle = !isQueryTooLong && isDiscoverIdleState(debouncedParams, activeTab);
 
-  const { data, isFetching, isError, error } = useDiscoverPlayersQuery(
+  const { data, isFetching, isError, error } = useDiscoverSearchQuery(
     isQueryTooLong ? { q: "" } : debouncedParams,
+    activeTab,
   );
 
-  const players = data?.players ?? [];
-  const total = players.length;
-  const isTruncated = players.length >= DISCOVER_API_MAX_PLAYERS;
+  const counts = useMemo((): DiscoverEntityCounts => {
+    if (isIdle || !data) return EMPTY_COUNTS;
+    return {
+      players: data.players.length,
+      coaches: data.coaches.length,
+      teams: data.teams.length,
+      tournaments: data.tournaments.length,
+    };
+  }, [data, isIdle]);
+
+  const activeResults = useMemo(() => {
+    if (!data) {
+      return {
+        players: [] as const,
+        coaches: [] as const,
+        teams: [] as const,
+        tournaments: [] as const,
+      };
+    }
+    return data;
+  }, [data]);
+
+  const players = activeResults.players;
+  const isTruncated = activeTab === "players" && players.length >= DISCOVER_API_MAX_PLAYERS;
 
   const pageCount = Math.max(1, Math.ceil(players.length / DISCOVER_PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
-  const paged = players.slice(
+  const pagedPlayers = players.slice(
     (safePage - 1) * DISCOVER_PAGE_SIZE,
     safePage * DISCOVER_PAGE_SIZE,
   );
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedParams]);
+  }, [debouncedParams, activeTab]);
 
   const togglePosition = useCallback((position: Position) => {
     setPage(1);
@@ -107,6 +141,7 @@ export function useDiscoverPlayers() {
   }, []);
 
   const reset = useCallback(() => {
+    setActiveTab("players");
     setQuery("");
     setPositions([]);
     setMinRating(DISCOVER_INITIAL_MIN_RATING);
@@ -121,18 +156,34 @@ export function useDiscoverPlayers() {
     setPage(1);
   }, []);
 
+  const activeTotal = useMemo(() => {
+    switch (activeTab) {
+      case "players":
+        return players.length;
+      case "coaches":
+        return activeResults.coaches.length;
+      case "teams":
+        return activeResults.teams.length;
+      case "tournaments":
+        return activeResults.tournaments.length;
+    }
+  }, [activeResults, activeTab, players.length]);
+
   const isLoading = !isQueryTooLong && !isIdle && isFetching;
-  const showEmpty = !isQueryTooLong && !isIdle && !isLoading && !isError && total === 0;
+  const showEmpty = !isQueryTooLong && !isIdle && !isLoading && !isError && activeTotal === 0;
 
   const errorMessage = isQueryTooLong
     ? `Use no máximo ${DISCOVER_MAX_QUERY_LENGTH} caracteres na busca.`
     : error instanceof Error
       ? error.message
       : isError
-        ? "Não foi possível buscar jogadores. Tente novamente."
+        ? "Não foi possível buscar. Tente novamente."
         : null;
 
   return {
+    activeTab,
+    setActiveTab,
+    counts,
     query,
     setQuery,
     positions,
@@ -158,10 +209,13 @@ export function useDiscoverPlayers() {
     page: safePage,
     setPage,
     pageCount,
-    total,
+    total: activeTotal,
     isTruncated,
     playersCount: players.length,
-    paged,
+    pagedPlayers,
+    coaches: activeResults.coaches,
+    teams: activeResults.teams,
+    tournaments: activeResults.tournaments,
     reset,
     isLoading,
     showEmpty,

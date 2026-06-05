@@ -3,7 +3,14 @@ import type {
   DiscoverPlayerPositionApi,
   DiscoverPlayersSortApi,
 } from "@/modules/discover/types/discover-players.api.types";
+import type {
+  GlobalSearchCoach,
+  GlobalSearchTeam,
+  GlobalSearchTournament,
+} from "@/modules/global-search/types/global-search.types";
 import type { Position } from "@/shared/types";
+
+export type DiscoverTab = "players" | "coaches" | "teams" | "tournaments";
 
 export type DiscoverSort = DiscoverPlayersSortApi;
 
@@ -40,6 +47,20 @@ export type DiscoverPlayersParams = {
 export type DiscoverPlayersResult = {
   readonly total: number;
   readonly players: readonly DiscoverPlayer[];
+};
+
+export type DiscoverSearchResult = {
+  readonly players: readonly DiscoverPlayer[];
+  readonly coaches: readonly GlobalSearchCoach[];
+  readonly teams: readonly GlobalSearchTeam[];
+  readonly tournaments: readonly GlobalSearchTournament[];
+};
+
+export type DiscoverEntityCounts = {
+  readonly players: number;
+  readonly coaches: number;
+  readonly teams: number;
+  readonly tournaments: number;
 };
 
 export const DISCOVER_POSITIONS: readonly Position[] = [

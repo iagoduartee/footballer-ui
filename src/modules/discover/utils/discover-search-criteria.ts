@@ -1,10 +1,13 @@
-import type { DiscoverPlayersParams } from "@/modules/discover/types/discover.types";
+import type {
+  DiscoverPlayersParams,
+  DiscoverTab,
+} from "@/modules/discover/types/discover.types";
 
 /**
  * When true, backend accepts `GET /search?q=` without player filters (browse mode).
- * Set to true after backend deploy; while false, Discover shows idle state on initial load.
+ * Discover fires `GET /search?q=` on initial load and when q is cleared.
  */
-export const DISCOVER_ALLOWS_EMPTY_Q_BROWSE = false;
+export const DISCOVER_ALLOWS_EMPTY_Q_BROWSE = true;
 
 /** Player filters recognized by the API (sort alone does not count). */
 export function hasDiscoverPlayerFilters(params: DiscoverPlayersParams): boolean {
@@ -28,17 +31,55 @@ export function hasDiscoverPlayerSearchCriteria(params: DiscoverPlayersParams): 
 }
 
 export function canFetchDiscoverPlayers(params: DiscoverPlayersParams): boolean {
-  if (
-    DISCOVER_ALLOWS_EMPTY_Q_BROWSE &&
-    params.q !== undefined &&
-    params.q.trim().length === 0 &&
-    !hasDiscoverPlayerFilters(params)
-  ) {
+  if (canBrowseWithEmptyQuery(params)) {
     return true;
   }
   return hasDiscoverPlayerSearchCriteria(params);
 }
 
-export function isDiscoverIdleState(params: DiscoverPlayersParams): boolean {
-  return !canFetchDiscoverPlayers(params);
+function hasNonPlayerSearchQuery(params: DiscoverPlayersParams): boolean {
+  return (params.q?.trim() ?? "").length > 0;
+}
+
+function canBrowseWithEmptyQuery(params: DiscoverPlayersParams): boolean {
+  return (
+    DISCOVER_ALLOWS_EMPTY_Q_BROWSE &&
+    params.q !== undefined &&
+    params.q.trim().length === 0 &&
+    !hasDiscoverPlayerFilters(params)
+  );
+}
+
+export function canFetchDiscoverSearch(
+  params: DiscoverPlayersParams,
+  tab: DiscoverTab,
+): boolean {
+  if (tab === "players") {
+    return canFetchDiscoverPlayers(params);
+  }
+  if (canBrowseWithEmptyQuery(params)) {
+    return true;
+  }
+  return hasNonPlayerSearchQuery(params);
+}
+
+export function isDiscoverIdleState(
+  params: DiscoverPlayersParams,
+  tab: DiscoverTab,
+): boolean {
+  return !canFetchDiscoverSearch(params, tab);
+}
+
+/** Sends player-specific filters only when browsing the players tab. */
+export function buildDiscoverApiParams(
+  params: DiscoverPlayersParams,
+  tab: DiscoverTab,
+): DiscoverPlayersParams {
+  const q = params.q?.trim() ?? "";
+
+  if (tab !== "players") {
+    return { q };
+  }
+
+  return params;
 }
