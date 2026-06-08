@@ -309,6 +309,12 @@ export function TournamentDetailsPage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <Button asChild variant="outline">
+                <Link to={`/tournaments/${tournamentId}/hub`}>
+                  <Eye className="mr-1 h-4 w-4" aria-hidden />
+                  Ver torneio
+                </Link>
+              </Button>
               <Button
                 variant="outline"
                 onClick={() =>

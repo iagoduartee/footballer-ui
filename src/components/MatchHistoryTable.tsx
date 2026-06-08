@@ -1,5 +1,7 @@
 import { useNavigate } from "react-router-dom";
+import { EntityLink } from "@/shared/components/navigation/entity-link";
 import type { Match } from "@/shared/types";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 import { RatingBadge, ResultPill } from "./RatingBadge";
 import { formatMatchDate } from "@/shared/utils";
 
@@ -71,12 +73,31 @@ export function MatchHistoryTable({
                           {m.homeAway}
                         </span>
                       ) : null}
-                      <span className="font-medium">{m.opponent}</span>
+                      {m.opponentId ? (
+                        <EntityLink
+                          to={entityPaths.team(m.opponentId)}
+                          className="font-medium"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          {m.opponent}
+                        </EntityLink>
+                      ) : (
+                        <span className="font-medium">{m.opponent}</span>
+                      )}
                     </div>
                   </td>
                   {showCompetition && (
                     <td className="hidden px-3 py-2.5 text-xs text-muted-foreground md:table-cell">
-                      {m.competition}
+                      {m.tournamentId ? (
+                        <EntityLink
+                          to={entityPaths.tournament(m.tournamentId)}
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          {m.competition}
+                        </EntityLink>
+                      ) : (
+                        m.competition
+                      )}
                     </td>
                   )}
                   <td className="px-3 py-2.5 text-center">

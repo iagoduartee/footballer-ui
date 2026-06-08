@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Flag, MapPin, Target, Trophy } from "lucide-react";
 import { FutsalPositionBadge } from "@/components/PositionBadge";
 import { RatingBadge } from "@/components/RatingBadge";
-import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 import { DiscoverPlayerCardMini } from "@/modules/discover/components/discover-player-card-mini";
 import type { DiscoverPlayer } from "@/modules/discover/types/discover.types";
 
@@ -37,7 +37,7 @@ export function DiscoverPlayerCard({ player }: DiscoverPlayerCardProps) {
   const navigate = useNavigate();
 
   const handleViewProfile = () => {
-    navigate(`${APP_ROUTE_PATHS.playerPublicProfile}/${player.id}`);
+    navigate(entityPaths.player(player.id));
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {

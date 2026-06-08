@@ -77,11 +77,15 @@ export function mapBackendRoleToUserRole(role: BackendUserRole | null): UserRole
 export type AppRouteKey =
   | "dashboard"
   | "team"
+  | "teamPublicProfile"
   | "profile"
   | "playerPublicProfile"
+  | "coachPublicProfile"
   | "discover"
+  | "feed"
   | "invitations"
   | "tournaments"
+  | "tournamentHub"
   | "championships"
   | "evaluations"
   | "matches";

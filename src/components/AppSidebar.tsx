@@ -1,5 +1,15 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Users, Mail, UserCircle2, Trophy, LogOut, Medal, Sparkles } from "lucide-react";
+import {
+  Activity,
+  LayoutDashboard,
+  Users,
+  Mail,
+  UserCircle2,
+  Trophy,
+  LogOut,
+  Medal,
+  Sparkles,
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -33,6 +43,12 @@ const items: NavItem[] = [
   },
   { title: "Campeonatos", url: "/tournaments", icon: Trophy, roles: ["organization"] },
   { title: "Campeonatos", url: "/championships", icon: Medal, roles: ["coach"] },
+  {
+    title: "Feed",
+    url: APP_ROUTE_PATHS.feed,
+    icon: Activity,
+    roles: ["player", "coach", "organization"],
+  },
   {
     title: "Descobrir",
     url: APP_ROUTE_PATHS.discover,

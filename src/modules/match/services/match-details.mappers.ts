@@ -189,6 +189,7 @@ export function mapMatchDetailsApi(dto: MatchDetailsApi): MatchDetails {
 
   return {
     id: dto.match.id,
+    tournamentId: dto.match.tournament.id,
     tournamentName: dto.match.tournament.name,
     date: dto.match.matchDate,
     location: dto.match.location,

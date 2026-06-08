@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Calendar,
   ClipboardList,
@@ -64,6 +65,7 @@ function DetailsStat({ icon: Icon, label, value }: DetailsStatProps) {
 }
 
 export function CoachChampionshipsPage() {
+  const navigate = useNavigate();
   const { role } = useAuth();
   const { data: team } = useTeamPageData();
   const teamName = team?.name ?? "Meu time";
@@ -285,7 +287,7 @@ export function CoachChampionshipsPage() {
                   key={championship.id}
                   championship={championship}
                   registration={registrationsByTournamentId[championship.id]}
-                  onView={() => setDetailsTarget(championship)}
+                  onView={() => navigate(`/tournaments/${championship.id}/hub`)}
                   onRegister={() => setConfirmTarget(championship)}
                 />
               ))}
@@ -329,7 +331,7 @@ export function CoachChampionshipsPage() {
                   key={championship.id}
                   championship={championship}
                   registration={registrationsByTournamentId[championship.id]}
-                  onView={() => setDetailsTarget(championship)}
+                  onView={() => navigate(`/tournaments/${championship.id}/hub`)}
                   onRegister={() => setConfirmTarget(championship)}
                 />
               ))}

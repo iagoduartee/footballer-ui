@@ -2,11 +2,13 @@ import { Outlet } from "react-router-dom";
 import { Bell } from "lucide-react";
 import { AppSidebar } from "@/components/AppSidebar";
 import { GlobalSearchBar } from "@/modules/global-search/components/global-search-bar";
+import { PostMatchModalGate } from "@/modules/post-match/components/post-match-modal-gate";
 import { SidebarProvider, SidebarTrigger } from "@/shared/components/ui/sidebar";
 
 export function AppLayout() {
   return (
     <SidebarProvider>
+      <PostMatchModalGate />
       <div className="flex min-h-screen w-full bg-background">
         <AppSidebar />
         <div className="flex min-w-0 flex-1 flex-col">

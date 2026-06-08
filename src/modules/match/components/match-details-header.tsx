@@ -1,8 +1,8 @@
 import { CalendarDays, MapPin, Trophy } from "lucide-react";
-import { Link } from "react-router-dom";
 import { TeamCrest } from "@/components/TeamCrest";
-import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
+import { EntityLink } from "@/shared/components/navigation/entity-link";
 import type { MatchDetails, MatchDetailsStatus } from "@/modules/match/types/match-details.types";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 import {
   getMatchStatusLabel,
   shortTeamName,
@@ -39,10 +39,12 @@ function Score({ value, dim }: { value: number; dim: boolean }) {
 }
 
 function TeamBlock({
+  teamId,
   name,
   align,
   isWinner,
 }: {
+  teamId: string;
   name: string;
   align: "left" | "right";
   isWinner: boolean;
@@ -64,12 +66,12 @@ function TeamBlock({
         >
           {isWinner ? "Vencedor" : align === "right" ? "Casa" : "Fora"}
         </div>
-        <Link
-          to={APP_ROUTE_PATHS.team}
-          className="block truncate font-display text-lg font-bold transition-colors hover:text-primary sm:text-2xl"
+        <EntityLink
+          to={entityPaths.team(teamId)}
+          className="block truncate font-display text-lg font-bold sm:text-2xl"
         >
           {name}
-        </Link>
+        </EntityLink>
       </div>
       {align === "right" ? <TeamCrest short={shortTeamName(name)} size="lg" /> : null}
     </div>
@@ -99,10 +101,13 @@ export function MatchDetailsHeader({ match, winningSide }: MatchDetailsHeaderPro
       <div className="relative px-5 py-6 sm:px-8 sm:py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-[11px]">
-            <span className="inline-flex items-center gap-1.5">
+            <EntityLink
+              to={entityPaths.tournament(match.tournamentId)}
+              className="inline-flex items-center gap-1.5 hover:text-primary"
+            >
               <Trophy className="h-3 w-3 text-primary/80" />
               {match.tournamentName}
-            </span>
+            </EntityLink>
             <span className="text-border">·</span>
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="h-3 w-3" />
@@ -130,7 +135,12 @@ export function MatchDetailsHeader({ match, winningSide }: MatchDetailsHeaderPro
         </div>
 
         <div className="mt-7 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-8">
-          <TeamBlock name={match.teamA.name} align="right" isWinner={winningSide === "A"} />
+          <TeamBlock
+            teamId={match.teamA.id}
+            name={match.teamA.name}
+            align="right"
+            isWinner={winningSide === "A"}
+          />
           <div className="flex items-baseline gap-2 sm:gap-4">
             <Score value={match.scoreA} dim={winningSide === "B"} />
             <span className="font-display text-2xl font-light text-muted-foreground/60 sm:text-3xl">
@@ -138,7 +148,12 @@ export function MatchDetailsHeader({ match, winningSide }: MatchDetailsHeaderPro
             </span>
             <Score value={match.scoreB} dim={winningSide === "A"} />
           </div>
-          <TeamBlock name={match.teamB.name} align="left" isWinner={winningSide === "B"} />
+          <TeamBlock
+            teamId={match.teamB.id}
+            name={match.teamB.name}
+            align="left"
+            isWinner={winningSide === "B"}
+          />
         </div>
 
         <div className="mt-5 flex items-center justify-center text-[10px] uppercase tracking-[0.22em] text-muted-foreground">

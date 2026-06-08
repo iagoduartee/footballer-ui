@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { UserMinus } from "lucide-react";
 import { PositionBadge } from "./PositionBadge";
 import { Button } from "@/shared/components/ui/button";
-import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 import type { TeamPageRosterPlayer } from "@/modules/team/types/team-page.types";
 import { cn } from "@/shared/utils";
 
@@ -35,7 +35,7 @@ export function MembersTable({ members, onRemovePlayer, removingPlayerId }: Memb
   };
 
   const handleRowClick = (playerId: string) => {
-    navigate(`${APP_ROUTE_PATHS.playerPublicProfile}/${playerId}`);
+    navigate(entityPaths.player(playerId));
   };
 
   const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, playerId: string) => {

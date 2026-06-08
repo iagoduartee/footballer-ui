@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut, Trophy, Calendar, User as UserIcon, MapPin, ShieldCheck } from "lucide-react";
+import { EntityLink } from "@/shared/components/navigation/entity-link";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 import { TeamCrest } from "@/components/TeamCrest";
 import { MembersTable } from "@/components/MembersTable";
 import { Button } from "@/shared/components/ui/button";
@@ -99,7 +101,8 @@ export function TeamPage() {
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <UserIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  Tecnico {team.coach.user.name}
+                  Tecnico{" "}
+                  <EntityLink to={entityPaths.coach(team.coach.id)}>{team.coach.user.name}</EntityLink>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />

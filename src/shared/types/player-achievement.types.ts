@@ -3,14 +3,15 @@ import type { LucideIcon } from "lucide-react";
 export type PlayerAchievementType =
   | "MATCH_MVP"
   | "ELITE_PERFORMANCE"
+  | "STRONG_PERFORMANCE"
+  | "HAT_TRICK"
+  | "MATCH_GOALS"
   | "GOAL_CONTRIBUTION"
-  | "MATCH_TOP_SCORER"
   | "PLAYMAKER"
+  | "CLEAN_SHEET"
   | "CLEAN_MATCH"
   | "ABOVE_AVERAGE"
-  | "MATCH_WINNER"
-  | "DEFENSIVE_WALL"
-  | "STAR_PERFORMANCE";
+  | "MATCH_WINNER";
 
 export type AchievementHighlightBadgeTone =
   | "gold"

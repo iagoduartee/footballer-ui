@@ -1,8 +1,10 @@
 import { Sparkles, Trophy } from "lucide-react";
 import { PositionBadge } from "@/components/PositionBadge";
 import { RatingBadge } from "@/components/RatingBadge";
+import { EntityLink } from "@/shared/components/navigation/entity-link";
 import type { MatchDetails } from "@/modules/match/types/match-details.types";
 import { findMvpPlayer, getInitials } from "@/modules/match/utils/match-details-view.utils";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 
 type MatchMvpHighlightProps = {
   match: MatchDetails;
@@ -63,12 +65,17 @@ export function MatchMvpHighlight({ match }: MatchMvpHighlightProps) {
             <Sparkles className="h-3.5 w-3.5" />
             MVP da Partida
           </div>
-          <div className="mt-1 truncate font-display text-2xl font-bold sm:text-3xl">
+          <EntityLink
+            to={entityPaths.player(player.id)}
+            className="mt-1 block truncate font-display text-2xl font-bold sm:text-3xl"
+          >
             {player.name}
-          </div>
+          </EntityLink>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             {player.position ? <PositionBadge position={player.position} /> : null}
-            <span className="truncate">{teamName}</span>
+            <EntityLink to={entityPaths.team(player.teamId)} className="truncate">
+              {teamName}
+            </EntityLink>
             <span>·</span>
             <span>#{player.number}</span>
           </div>

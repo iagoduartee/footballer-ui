@@ -1,13 +1,13 @@
 import { useAuth } from "@/core/auth/AuthContext";
 import type { UserRole } from "@/core/auth/types";
 import { PlayerProfile } from "@/modules/profile/player/PlayerProfile";
-import { CoachProfileComingSoon } from "@/modules/profile/coach/CoachProfileComingSoon";
+import { CoachProfile } from "@/modules/profile/coach/CoachProfile";
 import { TeamProfileComingSoon } from "@/modules/profile/team/TeamProfileComingSoon";
 import { OrganizerProfile } from "@/modules/profile/organization/OrganizerProfile";
 
 const profileByRole: Record<UserRole, React.ComponentType> = {
   player: PlayerProfile,
-  coach: CoachProfileComingSoon,
+  coach: CoachProfile,
   team: TeamProfileComingSoon,
   organization: OrganizerProfile,
 };

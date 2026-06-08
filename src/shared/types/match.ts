@@ -4,7 +4,9 @@ export type Match = {
   id: string;
   opponent: string;
   opponentShort: string;
+  opponentId?: string;
   competition: string;
+  tournamentId?: string;
   homeAway?: "H" | "A";
   scoreFor: number;
   scoreAgainst: number;

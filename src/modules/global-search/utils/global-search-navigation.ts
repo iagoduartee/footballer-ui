@@ -1,10 +1,11 @@
 import type { GlobalSearchItem } from "@/modules/global-search/types/global-search.types";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 
 export const globalSearchPaths = {
-  player: (id: string) => `/players/${id}`,
-  team: (id: string) => `/teams/${id}`,
-  coach: (id: string) => `/coaches/${id}`,
-  tournament: (id: string) => `/tournaments/${id}`,
+  player: entityPaths.player,
+  team: entityPaths.team,
+  coach: entityPaths.coach,
+  tournament: entityPaths.tournament,
 } as const;
 
 export function getGlobalSearchItemPath(item: GlobalSearchItem): string {

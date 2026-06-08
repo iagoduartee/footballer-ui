@@ -49,6 +49,7 @@ export type MatchDetailsPlayerPerformance = {
 
 export type MatchDetails = {
   readonly id: string;
+  readonly tournamentId: string;
   readonly tournamentName: string;
   readonly date: string;
   readonly location: string;

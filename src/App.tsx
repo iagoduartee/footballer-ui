@@ -12,6 +12,8 @@ import { OnboardingPage } from "@/modules/auth/pages/OnboardingPage";
 import { RegisterPage } from "@/modules/auth/pages/RegisterPage";
 import { DashboardPage } from "@/modules/dashboard/pages/DashboardPage";
 import { TeamPage } from "@/modules/team/pages/TeamPage";
+import { TeamPublicProfilePage } from "@/modules/team/pages/TeamPublicProfilePage";
+import { CoachPublicProfilePage } from "@/modules/profile/pages/CoachPublicProfilePage";
 import { PlayerPublicProfilePage } from "@/modules/profile/pages/PlayerPublicProfilePage";
 import { ProfilePage } from "@/modules/profile/pages/ProfilePage";
 import { InvitationsPage } from "@/modules/invitation/pages/InvitationsPage";
@@ -22,6 +24,8 @@ import { CoachChampionshipsPage } from "@/modules/coach/pages/CoachChampionships
 import { CoachMatchEvaluationPage } from "@/modules/evaluation/pages/CoachMatchEvaluationPage";
 import { MatchDetailsPage } from "@/modules/match/pages/MatchDetailsPage";
 import { DiscoverPage } from "@/modules/discover/pages/DiscoverPage";
+import { FeedPage } from "@/modules/feed/pages/FeedPage";
+import { TournamentHubPage } from "@/modules/tournament-hub/pages/TournamentHubPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 
 export function App() {
@@ -91,10 +95,34 @@ export function App() {
           }
         />
         <Route
+          path={`${APP_ROUTE_PATHS.coachPublicProfile}/:coachId`}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.coachPublicProfile}>
+              <CoachPublicProfilePage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={`${APP_ROUTE_PATHS.teamPublicProfile}/:teamId`}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.teamPublicProfile}>
+              <TeamPublicProfilePage />
+            </RequireRole>
+          }
+        />
+        <Route
           path={APP_ROUTE_PATHS.discover}
           element={
             <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.discover}>
               <DiscoverPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={APP_ROUTE_PATHS.feed}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.feed}>
+              <FeedPage />
             </RequireRole>
           }
         />
@@ -135,6 +163,14 @@ export function App() {
           element={
             <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.matches}>
               <MatchDetailsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={`${APP_ROUTE_PATHS.tournaments}/:tournamentId/hub`}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.tournamentHub}>
+              <TournamentHubPage />
             </RequireRole>
           }
         />

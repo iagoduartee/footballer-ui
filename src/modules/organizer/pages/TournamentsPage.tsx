@@ -98,11 +98,18 @@ export function TournamentsPage() {
                       {formatMatchDate(tournament.createdAt)}
                     </td>
                     <td className="px-3 py-3 text-right">
-                      <Button asChild size="sm" variant="outline">
-                        <Link to={`/tournaments/${tournament.id}`}>
-                          Ver <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden />
-                        </Link>
-                      </Button>
+                      <div className="inline-flex items-center justify-end gap-2">
+                        <Button asChild size="sm" variant="outline">
+                          <Link to={`/tournaments/${tournament.id}/hub`}>
+                            Ver torneio
+                          </Link>
+                        </Button>
+                        <Button asChild size="sm">
+                          <Link to={`/tournaments/${tournament.id}`}>
+                            Gerenciar <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden />
+                          </Link>
+                        </Button>
+                      </div>
                     </td>
                 </tr>
               ))}

@@ -79,6 +79,7 @@ function createPortoBenficaMatch(overrides: Partial<MatchDetails> & { id: string
 
   return {
     id: overrides.id,
+    tournamentId: "tournament-demo",
     tournamentName: "Campeonato de Teste",
     date: "2026-06-24",
     location: "Estadio do Dragao",

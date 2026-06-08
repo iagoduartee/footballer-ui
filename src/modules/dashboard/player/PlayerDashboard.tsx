@@ -4,6 +4,7 @@ import { InvitationCard } from "@/components/InvitationCard";
 import { MatchHistoryTable } from "@/components/MatchHistoryTable";
 import { RatingBadge } from "@/components/RatingBadge";
 import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 import { DashboardShell } from "@/modules/dashboard/DashboardShell";
 import { PlayerRatingEvolutionChart } from "@/modules/dashboard/player/components/player-rating-evolution-chart";
 import { useDashboardHome } from "@/modules/dashboard/hooks/useDashboardHome";
@@ -137,7 +138,7 @@ export function PlayerDashboard() {
             <MatchHistoryTable
               matches={recentMatches.slice(0, 6)}
               showCompetition
-              getMatchHref={(match) => `${APP_ROUTE_PATHS.matches}/${match.id}`}
+              getMatchHref={(match) => entityPaths.match(match.id)}
             />
           </div>
         </section>

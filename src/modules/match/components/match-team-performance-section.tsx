@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { ChevronDown, Trophy } from "lucide-react";
-import { Link } from "react-router-dom";
 import { TeamCrest } from "@/components/TeamCrest";
 import { PositionBadge } from "@/components/PositionBadge";
 import { RatingBadge } from "@/components/RatingBadge";
+import { EntityLink } from "@/shared/components/navigation/entity-link";
 import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 import type {
   MatchDetails,
   MatchDetailsPlayerPerformance,
@@ -71,7 +72,12 @@ function TeamLineTable({
     <div>
       <div className="flex items-center gap-2.5 bg-muted/30 px-4 py-2.5">
         <TeamCrest short={team.short || shortTeamName(team.name)} size="sm" />
-        <h3 className="font-display text-xs font-bold uppercase tracking-wider">{team.name}</h3>
+        <EntityLink
+          to={entityPaths.team(team.id)}
+          className="font-display text-xs font-bold uppercase tracking-wider"
+        >
+          {team.name}
+        </EntityLink>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -108,16 +114,14 @@ function TeamLineTable({
                       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-semibold">
                         {getInitials(player.name)}
                       </div>
-                      {isMe ? (
-                        <Link
-                          to={APP_ROUTE_PATHS.profile}
-                          className="whitespace-nowrap font-medium hover:text-primary"
-                        >
-                          {player.name}
-                        </Link>
-                      ) : (
-                        <span className="whitespace-nowrap font-medium">{player.name}</span>
-                      )}
+                      <EntityLink
+                        to={
+                          isMe ? APP_ROUTE_PATHS.profile : entityPaths.player(player.id)
+                        }
+                        className="whitespace-nowrap font-medium"
+                      >
+                        {player.name}
+                      </EntityLink>
                       {player.isMvp ? (
                         <Trophy className="h-3 w-3 text-warning" aria-label="MVP" />
                       ) : null}

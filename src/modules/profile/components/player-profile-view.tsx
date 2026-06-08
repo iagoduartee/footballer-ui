@@ -3,7 +3,8 @@ import { Calendar, Mail, MapPin, Trophy } from "lucide-react";
 import { MatchHistoryTable } from "@/components/MatchHistoryTable";
 import { RatingBadge } from "@/components/RatingBadge";
 import { TeamCrest } from "@/components/TeamCrest";
-import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
+import { EntityLink } from "@/shared/components/navigation/entity-link";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 import { CoachEvaluationAveragesSection } from "@/modules/profile/components/coach-evaluation-averages-section";
 import { PlayerProfileAchievementsSection } from "@/modules/profile/components/player-profile-achievements-section";
 import type { PlayerProfile } from "@/modules/profile/services/profile.service";
@@ -161,8 +162,16 @@ export function PlayerProfileView({
             <div>
               {team ? (
                 <>
-                  <div className="font-display text-lg font-semibold">{team.name}</div>
-                  <div className="mt-0.5 text-sm text-foreground">Treinador: {team.coach.name}</div>
+                  <EntityLink
+                    to={entityPaths.team(team.id)}
+                    className="font-display text-lg font-semibold"
+                  >
+                    {team.name}
+                  </EntityLink>
+                  <div className="mt-0.5 text-sm text-foreground">
+                    Treinador:{" "}
+                    <EntityLink to={entityPaths.coach(team.coach.id)}>{team.coach.name}</EntityLink>
+                  </div>
                 </>
               ) : (
                 <div className="text-sm text-muted-foreground">Sem clube associado</div>
@@ -194,7 +203,7 @@ export function PlayerProfileView({
           <MatchHistoryTable
             matches={matchHistory}
             showCompetition
-            getMatchHref={(match) => `${APP_ROUTE_PATHS.matches}/${match.id}`}
+            getMatchHref={(match) => entityPaths.match(match.id)}
           />
         ) : (
           <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
