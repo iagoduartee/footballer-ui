@@ -37,7 +37,3 @@ export type FeedPage = {
 };
 
 export const FEED_PAGE_SIZE = 20;
-
-export type FeedCardTone = "gold" | "primary" | "info" | "destructive" | "success";
-
-export type FeedCardVariant = "featured" | "highlight" | "standard";

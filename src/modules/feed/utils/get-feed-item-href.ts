@@ -34,6 +34,19 @@ export function getFeedItemHref(item: FeedItem): string | null {
         return entityPaths.match(matchId);
       }
       return item.actorPlayer ? entityPaths.player(item.actorPlayer.id) : null;
+    case "TOURNAMENT_CHAMPION": {
+      const tournamentId = readFeedString(item.payload, "tournamentId");
+      return tournamentId ? entityPaths.tournament(tournamentId) : null;
+    }
+    case "TOURNAMENT_BEST_PLAYER":
+    case "TOURNAMENT_TOP_SCORER":
+    case "TOURNAMENT_TOP_ASSIST": {
+      const tournamentId = readFeedString(item.payload, "tournamentId");
+      if (item.actorPlayer) {
+        return entityPaths.player(item.actorPlayer.id);
+      }
+      return tournamentId ? entityPaths.tournament(tournamentId) : null;
+    }
     default:
       return null;
   }
