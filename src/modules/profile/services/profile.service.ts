@@ -3,6 +3,7 @@ import { httpClient } from "@/core/api/httpClient";
 import { mapPlayerProfileApi } from "@/modules/profile/services/player-profile.mappers";
 import type { Match, MatchResult } from "@/shared/types";
 import type { PlayerAchievementTotal } from "@/shared/types/player-achievement.types";
+import type { PlayerTournamentAward } from "@/modules/tournament-hub/types/tournament-award.types";
 
 export type ProfileUser = {
   id: string;
@@ -51,6 +52,7 @@ export type PlayerProfileMatchHistoryApi = {
   readonly opponentScore: number;
   readonly goals: number;
   readonly assists: number;
+  readonly isMvp: boolean;
   readonly systemRating: string | number | null;
 };
 
@@ -59,6 +61,7 @@ export type PlayerProfileStatsApi = {
   readonly totalGoals: number;
   readonly totalAssists: number;
   readonly averageRating: number;
+  readonly bestRating: number | null;
 };
 
 export type PlayerAchievementTotalApi = {
@@ -88,9 +91,10 @@ export type PlayerProfileApi = {
   readonly player: ProfilePlayer;
   readonly team: ProfileTeam | null;
   readonly stats: PlayerProfileStatsApi;
-  readonly matchHistory: readonly PlayerProfileMatchHistoryApi[];
+  readonly recentMatches: readonly PlayerProfileMatchHistoryApi[];
   readonly coachEvaluationAverages?: CoachEvaluationAveragesApi | null;
   readonly achievementTotals?: readonly PlayerAchievementTotalApi[];
+  readonly tournamentAwards?: readonly PlayerTournamentAward[];
 };
 
 export type PlayerProfileStats = {
@@ -98,15 +102,27 @@ export type PlayerProfileStats = {
   readonly totalGoals: number;
   readonly totalAssists: number;
   readonly averageRating: number;
+  readonly bestRating: number | null;
+};
+
+export type PlayerMatchHistoryPageApi = {
+  readonly items: readonly PlayerProfileMatchHistoryApi[];
+  readonly nextCursor: string | null;
+};
+
+export type PlayerMatchHistoryPage = {
+  readonly items: readonly Match[];
+  readonly nextCursor: string | null;
 };
 
 export type PlayerProfile = {
   readonly player: ProfilePlayer;
   readonly team: ProfileTeam | null;
   readonly stats: PlayerProfileStats;
-  readonly matchHistory: readonly Match[];
+  readonly recentMatches: readonly Match[];
   readonly coachEvaluationAverages: CoachEvaluationAverages | null;
   readonly achievementTotals: readonly PlayerAchievementTotal[];
+  readonly tournamentAwards: readonly PlayerTournamentAward[];
 };
 
 export async function getPlayerProfile(signal?: AbortSignal): Promise<PlayerProfile> {

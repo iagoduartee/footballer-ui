@@ -1,13 +1,23 @@
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Calendar, Target, Trophy, Star } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, Calendar, Target, Trophy, Star, TrendingUp } from "lucide-react";
 import { InvitationCard } from "@/components/InvitationCard";
 import { MatchHistoryTable } from "@/components/MatchHistoryTable";
 import { RatingBadge } from "@/components/RatingBadge";
-import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
+import { normalizeApiError } from "@/core/api/errors";
 import { entityPaths } from "@/shared/navigation/entity-paths";
+import { FeedbackBox } from "@/shared/components/FeedbackBox";
 import { DashboardShell } from "@/modules/dashboard/DashboardShell";
 import { PlayerRatingEvolutionChart } from "@/modules/dashboard/player/components/player-rating-evolution-chart";
 import { useDashboardHome } from "@/modules/dashboard/hooks/useDashboardHome";
+import { invitationKeys } from "@/modules/invitation/queries/invitation.keys";
+import {
+  acceptTeamInvitation,
+  declineTeamInvitation,
+  type Invite,
+} from "@/modules/invitation/services/invitations.service";
+import type { InvitationFeedback } from "@/modules/invitation/hooks/useInvitations";
 
 function PerfStat({
   label,
@@ -35,12 +45,61 @@ function PerfStat({
 }
 
 export function PlayerDashboard() {
-  const { data, isLoading, error } = useDashboardHome();
+  const queryClient = useQueryClient();
+  const { data, isLoading, error, refetch } = useDashboardHome();
+  const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<InvitationFeedback | null>(null);
   const currentPlayer = data?.player;
   const currentTeam = data?.team;
   const recentMatches = data?.recentMatches ?? [];
   const pending = data?.pendingInvites ?? [];
   const statsLast5 = data?.statsLast5Matches;
+
+  const handleInvitationAction = useCallback(
+    async (
+      invitationId: string,
+      action: "accept" | "decline",
+      invite: Invite | undefined,
+    ) => {
+      setActionLoadingId(invitationId);
+      try {
+        if (action === "accept") {
+          await acceptTeamInvitation(invitationId);
+          setFeedback({
+            variant: "success",
+            title: "Convite aceito",
+            description: invite?.team.name
+              ? `Voce aceitou o convite de ${invite.team.name}.`
+              : "Voce aceitou o convite.",
+          });
+        } else {
+          await declineTeamInvitation(invitationId);
+          setFeedback({
+            variant: "success",
+            title: "Convite recusado",
+            description: invite?.team.name
+              ? `Voce recusou o convite de ${invite.team.name}.`
+              : "Voce recusou o convite.",
+          });
+        }
+        void queryClient.invalidateQueries({ queryKey: invitationKeys.pendingCount() });
+        await refetch();
+      } catch (err) {
+        const apiErr = normalizeApiError(err);
+        setFeedback({
+          variant: "error",
+          title:
+            action === "accept"
+              ? "Nao foi possivel aceitar o convite"
+              : "Nao foi possivel recusar o convite",
+          description: apiErr.message,
+        });
+      } finally {
+        setActionLoadingId(null);
+      }
+    },
+    [queryClient, refetch],
+  );
 
   const last5 = recentMatches.slice(0, 5);
   const avgRating =
@@ -49,7 +108,13 @@ export function PlayerDashboard() {
     statsLast5?.goals ?? last5.reduce((sum, match) => sum + match.goals, 0);
   const assists =
     statsLast5?.assists ?? last5.reduce((sum, match) => sum + match.assists, 0);
-  const matchCount = statsLast5?.matchCount ?? last5.length;
+  const bestRating =
+    last5.length > 0
+      ? last5.reduce<number | null>((peak, match) => {
+          if (match.rating <= 0) return peak;
+          return peak == null ? match.rating : Math.max(peak, match.rating);
+        }, null)
+      : null;
   const form =
     last5.length > 0
       ? last5
@@ -80,6 +145,17 @@ export function PlayerDashboard() {
 
   return (
     <DashboardShell>
+      {feedback && (
+        <div className="mb-4">
+          <FeedbackBox
+            variant={feedback.variant}
+            title={feedback.title}
+            description={feedback.description}
+            onDismiss={() => setFeedback(null)}
+          />
+        </div>
+      )}
+
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Dashboard</p>
@@ -113,10 +189,10 @@ export function PlayerDashboard() {
               <PerfStat label="Gols" value={goals} icon={Target} />
               <PerfStat label="Assistencias" value={assists} icon={Trophy} />
               <PerfStat
-                label="Partidas"
-                value={matchCount}
-                icon={Calendar}
-                hint="Ultimas 5 jogadas"
+                label="Melhor Nota"
+                value={bestRating != null ? <RatingBadge rating={bestRating} /> : "-"}
+                icon={TrendingUp}
+                hint="Pico nos ultimos 5"
               />
             </div>
           </div>
@@ -162,7 +238,19 @@ export function PlayerDashboard() {
                 <p className="mt-2 text-sm text-muted-foreground">Sem convites pendentes.</p>
               </div>
             ) : (
-              pending.slice(0, 3).map((inv) => <InvitationCard key={inv.id} invitation={inv} />)
+              pending.slice(0, 3).map((inv) => (
+                <InvitationCard
+                  key={inv.id}
+                  invitation={inv}
+                  actionsBusy={actionLoadingId === inv.id}
+                  onAccept={(id) => {
+                    void handleInvitationAction(id, "accept", inv);
+                  }}
+                  onReject={(id) => {
+                    void handleInvitationAction(id, "decline", inv);
+                  }}
+                />
+              ))
             )}
           </div>
         </aside>

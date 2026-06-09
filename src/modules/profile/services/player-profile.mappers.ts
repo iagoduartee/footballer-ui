@@ -68,6 +68,10 @@ function mapPlayerProfileStatsApi(dto: PlayerProfileStatsApi) {
     totalGoals: dto.totalGoals,
     totalAssists: dto.totalAssists,
     averageRating: parseSystemRating(dto.averageRating),
+    bestRating:
+      dto.bestRating != null && dto.bestRating > 0
+        ? parseSystemRating(dto.bestRating)
+        : null,
   };
 }
 
@@ -86,6 +90,7 @@ export function mapPlayerMatchHistoryApi(dto: PlayerProfileMatchHistoryApi): Mat
     rating: parseSystemRating(dto.systemRating),
     goals: dto.goals,
     assists: dto.assists,
+    isMvp: dto.isMvp ?? false,
   };
 }
 
@@ -94,8 +99,9 @@ export function mapPlayerProfileApi(dto: PlayerProfileApi): PlayerProfile {
     player: dto.player,
     team: dto.team,
     stats: mapPlayerProfileStatsApi(dto.stats),
-    matchHistory: (dto.matchHistory ?? []).map(mapPlayerMatchHistoryApi),
+    recentMatches: (dto.recentMatches ?? []).map(mapPlayerMatchHistoryApi),
     coachEvaluationAverages: mapCoachEvaluationAveragesApi(dto.coachEvaluationAverages),
     achievementTotals: mapAchievementTotalsApi(dto.achievementTotals),
+    tournamentAwards: dto.tournamentAwards ?? [],
   };
 }

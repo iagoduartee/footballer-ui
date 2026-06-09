@@ -1,63 +1,77 @@
+import { ClipboardCheck, Star } from "lucide-react";
 import type { CoachEvaluationAverages } from "@/modules/profile/services/profile.service";
-import { StarRatingDisplay } from "@/shared/components/StarRatingDisplay";
-import { cn, getRatingToneClasses } from "@/shared/utils";
 
-const COACH_EVALUATION_AVERAGE_FIELDS = [
-  { key: "tacticalScore", label: "Tatica" },
-  { key: "physicalScore", label: "Fisico" },
-  { key: "technicalScore", label: "Tecnico" },
+const COACH_EVALUATION_FIELDS = [
+  { key: "tacticalScore", label: "Tática" },
+  { key: "technicalScore", label: "Técnica" },
+  { key: "physicalScore", label: "Físico" },
   { key: "teamplayScore", label: "Trabalho em equipe" },
 ] as const satisfies ReadonlyArray<{
   key: keyof Pick<
     CoachEvaluationAverages,
-    "tacticalScore" | "physicalScore" | "technicalScore" | "teamplayScore"
+    "tacticalScore" | "technicalScore" | "physicalScore" | "teamplayScore"
   >;
   label: string;
 }>;
 
 type CoachEvaluationAveragesSectionProps = {
   readonly averages: CoachEvaluationAverages | null;
+  readonly coachName?: string | null;
 };
 
-function CoachEvaluationScoreBadge({
-  rating,
-  className,
-}: {
-  readonly rating: number;
-  readonly className?: string;
-}) {
-  const tone = getRatingToneClasses(rating * 2);
+function EvaluationBar({ label, value }: { label: string; value: number }) {
+  const pct = Math.min(100, Math.max(0, (value / 5) * 100));
 
   return (
-    <span
-      className={cn(
-        "inline-flex h-6 min-w-10 items-center justify-center rounded-md border px-1.5 font-mono text-xs font-bold tabular-nums",
-        tone,
-        className,
-      )}
-    >
-      {rating.toFixed(1)}
-    </span>
+    <div>
+      <div className="mb-1 flex items-center justify-between">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+          {label}
+        </span>
+        <span className="font-mono text-sm font-bold tabular-nums text-foreground">
+          {value.toFixed(1)}
+        </span>
+      </div>
+      <div className="relative h-2 overflow-hidden rounded-full bg-muted/60">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-primary/70 to-primary shadow-[0_0_12px_color-mix(in_oklab,var(--primary)_60%,transparent)]"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
   );
 }
 
-function formatEvaluationCount(count: number): string {
-  if (count === 1) {
-    return "Media em 1 partida avaliada";
-  }
+function EvaluationStars({ value }: { value: number }) {
+  const filled = Math.round((value / 5) * 5);
 
-  return `Media em ${count} partidas avaliadas`;
+  return (
+    <div className="flex items-center gap-0.5">
+      {Array.from({ length: 5 }).map((_, index) => (
+        <Star
+          key={index}
+          className={`h-3.5 w-3.5 ${
+            index < filled ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"
+          }`}
+        />
+      ))}
+    </div>
+  );
 }
 
 export function CoachEvaluationAveragesSection({
   averages,
+  coachName,
 }: CoachEvaluationAveragesSectionProps) {
   if (!averages || averages.evaluationCount === 0) {
     return (
-      <section className="mt-6 rounded-xl border border-border bg-card p-5">
-        <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Suas avaliacoes
-        </h2>
+      <section className="mt-6 rounded-2xl border border-border bg-card p-5">
+        <div className="flex items-center gap-2">
+          <ClipboardCheck className="h-4 w-4 text-primary" />
+          <h2 className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            Avaliacao do Tecnico
+          </h2>
+        </div>
         <p className="mt-3 text-sm text-muted-foreground">
           Voce ainda nao avaliou este jogador em nenhuma partida.
         </p>
@@ -66,47 +80,42 @@ export function CoachEvaluationAveragesSection({
   }
 
   return (
-    <section className="mt-6 rounded-xl border border-border bg-card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Suas avaliacoes
-        </h2>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <span className="text-xs uppercase tracking-wider">Media geral</span>
-          <CoachEvaluationScoreBadge rating={averages.overallScore} />
-          <span aria-hidden className="text-border">
-            ·
-          </span>
-          <span className="text-xs">{formatEvaluationCount(averages.evaluationCount)}</span>
+    <section className="relative mt-6 overflow-hidden rounded-2xl border border-border bg-card p-5 ring-1 ring-primary/20">
+      <div
+        className="pointer-events-none absolute -top-16 right-0 h-48 w-48 rounded-full blur-3xl"
+        style={{ background: "color-mix(in oklab, var(--primary) 18%, transparent)" }}
+      />
+      <div className="relative flex items-start justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ClipboardCheck className="h-4 w-4 text-primary" />
+            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              Avaliacao do Tecnico
+            </h2>
+            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+              Visivel so para voce
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Media consolidada
+            {coachName ? ` de ${coachName}` : ""} · {averages.evaluationCount} partida
+            {averages.evaluationCount === 1 ? "" : "s"}
+          </p>
+        </div>
+        <div className="rounded-xl border border-primary/30 bg-primary/10 px-3 py-1.5 text-right">
+          <div className="font-display text-2xl font-extrabold tabular-nums text-primary">
+            {averages.overallScore.toFixed(1)}
+          </div>
+          <div className="mt-0.5">
+            <EvaluationStars value={averages.overallScore} />
+          </div>
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {COACH_EVALUATION_AVERAGE_FIELDS.map(({ key, label }) => {
-          const score = averages[key];
-
-          return (
-            <div
-              key={key}
-              className="rounded-lg border border-border/60 bg-background/50 p-3"
-            >
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {label}
-              </span>
-              <div className="mt-2 flex flex-col items-start gap-2">
-                <StarRatingDisplay
-                  value={score}
-                  size="sm"
-                  ariaLabel={`${label}: ${score.toFixed(1)} de 5`}
-                />
-                <CoachEvaluationScoreBadge
-                  rating={score}
-                  className="h-5 min-w-8 px-1 text-[10px]"
-                />
-              </div>
-            </div>
-          );
-        })}
+      <div className="relative mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {COACH_EVALUATION_FIELDS.map(({ key, label }) => (
+          <EvaluationBar key={key} label={label} value={averages[key]} />
+        ))}
       </div>
     </section>
   );

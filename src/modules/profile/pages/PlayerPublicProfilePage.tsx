@@ -43,6 +43,7 @@ export function PlayerPublicProfilePage() {
   return (
     <PlayerProfileView
       data={data}
+      historyPlayerId={data.player.id}
       showCoachEvaluationAverages={isSameTeamCoach}
       headerActions={
         <PublicPlayerProfileActions

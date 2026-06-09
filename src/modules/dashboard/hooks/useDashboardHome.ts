@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   getPlayerDashboardHome,
   type PlayerDashboardHome,
@@ -17,28 +17,22 @@ export function useDashboardHome() {
     error: null,
   });
 
-  useEffect(() => {
-    let mounted = true;
-
-    (async () => {
-      try {
-        const data = await getPlayerDashboardHome();
-        if (!mounted) return;
-        setState({ data, isLoading: false, error: null });
-      } catch (error) {
-        if (!mounted) return;
-        setState({
-          data: null,
-          isLoading: false,
-          error: error instanceof Error ? error.message : "Nao foi possivel carregar o dashboard.",
-        });
-      }
-    })();
-
-    return () => {
-      mounted = false;
-    };
+  const refetch = useCallback(async () => {
+    try {
+      const data = await getPlayerDashboardHome();
+      setState({ data, isLoading: false, error: null });
+    } catch (error) {
+      setState({
+        data: null,
+        isLoading: false,
+        error: error instanceof Error ? error.message : "Nao foi possivel carregar o dashboard.",
+      });
+    }
   }, []);
 
-  return state;
+  useEffect(() => {
+    void refetch();
+  }, [refetch]);
+
+  return { ...state, refetch };
 }

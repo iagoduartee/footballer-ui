@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send, UserPlus } from "lucide-react";
+import { Check, Send, UserPlus } from "lucide-react";
 import { useAuth } from "@/core/auth/AuthContext";
 import { createCoachTeamInvitation } from "@/modules/dashboard/services/coach-team-invitations.service";
 import { Button } from "@/shared/components/ui/button";
@@ -29,48 +29,62 @@ export function PublicPlayerProfileActions({
   const [inviteMessage, setInviteMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [inviteSent, setInviteSent] = useState(false);
 
   const coachProfileId = profiles?.coach?.id ?? null;
-
   const canInvite =
     role === "coach" &&
     (coachProfileId === null || targetTeamCoachId !== coachProfileId);
 
-  if (role === "coach") {
-    if (!canInvite) {
-      return null;
+  const handleSendInvite = async () => {
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      await createCoachTeamInvitation({
+        playerProfileId: targetPlayerId,
+        message: inviteMessage.trim(),
+      });
+      setInviteSent(true);
+      setInviteOpen(false);
+      setInviteMessage("");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Nao foi possivel enviar o convite.";
+      setSubmitError(message);
+    } finally {
+      setIsSubmitting(false);
     }
+  };
 
-    const handleSendInvite = async () => {
-      setIsSubmitting(true);
-      setSubmitError(null);
-      try {
-        await createCoachTeamInvitation({
-          playerProfileId: targetPlayerId,
-          message: inviteMessage.trim(),
-        });
-        setSubmitSuccess(true);
-        setInviteOpen(false);
-        setInviteMessage("");
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : "Nao foi possivel enviar o convite.";
-        setSubmitError(message);
-      } finally {
-        setIsSubmitting(false);
-      }
-    };
-
-    return (
-      <>
-        {submitSuccess ? (
-          <span className="text-sm text-muted-foreground">Convite enviado com sucesso.</span>
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        {canInvite ? (
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => setInviteOpen(true)}
+            disabled={inviteSent}
+            className="rounded-full bg-primary px-4 font-semibold text-primary-foreground shadow-[0_8px_24px_-8px_color-mix(in_oklab,var(--primary)_60%,transparent)] hover:bg-primary/90"
+          >
+            {inviteSent ? (
+              <Check className="mr-1.5 h-3.5 w-3.5" />
+            ) : (
+              <Send className="mr-1.5 h-3.5 w-3.5" />
+            )}
+            {inviteSent ? "Convite enviado" : "Convidar para o time"}
+          </Button>
         ) : null}
-        <Button type="button" size="sm" onClick={() => setInviteOpen(true)}>
-          <Send className="mr-2 h-4 w-4" aria-hidden />
-          Convidar para o clube
-        </Button>
+
+        {role === "player" ? (
+          <Button type="button" size="sm" variant="outline" disabled className="rounded-full">
+            <UserPlus className="mr-1.5 h-3.5 w-3.5" />
+            Adicionar amigo
+          </Button>
+        ) : null}
+      </div>
+
+      {canInvite ? (
         <Dialog
           open={inviteOpen}
           onOpenChange={(open) => {
@@ -93,9 +107,7 @@ export function PublicPlayerProfileActions({
               placeholder="Escreva sua mensagem de convite..."
               rows={4}
             />
-            {submitError ? (
-              <p className="text-sm text-destructive">{submitError}</p>
-            ) : null}
+            {submitError ? <p className="text-sm text-destructive">{submitError}</p> : null}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setInviteOpen(false)}>
                 Cancelar
@@ -106,18 +118,7 @@ export function PublicPlayerProfileActions({
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </>
-    );
-  }
-
-  if (role === "player") {
-    return (
-      <Button type="button" size="sm" variant="outline" disabled title="Em breve">
-        <UserPlus className="mr-2 h-4 w-4" aria-hidden />
-        Adicionar amigo
-      </Button>
-    );
-  }
-
-  return null;
+      ) : null}
+    </>
+  );
 }

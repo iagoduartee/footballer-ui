@@ -1,13 +1,18 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Calendar, Mail, MapPin, Trophy } from "lucide-react";
-import { MatchHistoryTable } from "@/components/MatchHistoryTable";
 import { RatingBadge } from "@/components/RatingBadge";
 import { TeamCrest } from "@/components/TeamCrest";
-import { EntityLink } from "@/shared/components/navigation/entity-link";
-import { entityPaths } from "@/shared/navigation/entity-paths";
+import { PlayerRatingEvolutionChart } from "@/modules/dashboard/player/components/player-rating-evolution-chart";
 import { CoachEvaluationAveragesSection } from "@/modules/profile/components/coach-evaluation-averages-section";
 import { PlayerProfileAchievementsSection } from "@/modules/profile/components/player-profile-achievements-section";
+import { PlayerProfileMatchHistorySection } from "@/modules/profile/components/player-profile-match-history-section";
+import { PlayerProfileTournamentAwardsSection } from "@/modules/profile/components/player-profile-tournament-awards-section";
+import { PlayerRecentHighlightsSection } from "@/modules/profile/components/player-recent-highlights-section";
 import type { PlayerProfile } from "@/modules/profile/services/profile.service";
+import { buildPlayerRecentHighlights } from "@/modules/profile/utils/build-player-recent-highlights";
+import { PlayerProfileShareAction } from "@/modules/profile/components/player-profile-share-action";
+import { EntityLink } from "@/shared/components/navigation/entity-link";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 import { toOpponentShort } from "@/shared/utils";
 
 function initialsFromName(name: string): string {
@@ -56,7 +61,7 @@ function StatBlock({ label, value }: { label: string; value: ReactNode }) {
 
 export function PlayerProfileViewSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
         Carregando perfil...
       </div>
@@ -68,33 +73,43 @@ type PlayerProfileViewProps = {
   readonly data: PlayerProfile;
   readonly headerActions?: ReactNode;
   readonly showCoachEvaluationAverages?: boolean;
+  readonly historyPlayerId?: string;
 };
 
 export function PlayerProfileView({
   data,
   headerActions,
   showCoachEvaluationAverages = false,
+  historyPlayerId,
 }: PlayerProfileViewProps) {
-  const { player, team, stats, matchHistory, achievementTotals } = data;
+  const { player, team, stats, recentMatches, achievementTotals, tournamentAwards } = data;
   const user = player.user;
 
   const displayName = user.name;
   const avatarInitials = initialsFromName(displayName);
-  const usernameLabel = user.username?.trim() || "@sem-username";
+  const usernameRaw = user.username?.trim();
+  const usernameLabel = usernameRaw
+    ? usernameRaw.startsWith("@")
+      ? usernameRaw
+      : `@${usernameRaw}`
+    : "@sem-username";
   const age = getAgeFromBirthdate(user.birthdate);
   const ageLabel = age !== null ? `${age} anos` : "Idade nao informada";
   const offersLabel = player.isAvailableForOffers
     ? "Disponivel para propostas"
     : "Indisponivel para propostas";
   const locationLabel = formatLocation(user.city, user.state);
-  const locationIsMissing = locationLabel === "Localizacao nao informada";
   const aboutText = user.about?.trim();
   const avgRating = stats.averageRating > 0 ? stats.averageRating : null;
+  const recentHighlights = useMemo(
+    () => buildPlayerRecentHighlights(recentMatches),
+    [recentMatches],
+  );
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="pitch-stripes h-24 w-full opacity-60" />
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="pitch-stripes h-28 w-full opacity-60" />
         <div className="flex flex-wrap items-end justify-between gap-4 px-5 pb-5">
           <div className="flex min-w-0 flex-1 flex-wrap items-end gap-4">
             <div className="-mt-12 flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-card bg-accent font-display text-3xl font-bold">
@@ -104,35 +119,25 @@ export function PlayerProfileView({
               <h1 className="font-display text-3xl font-bold">{displayName}</h1>
               <p className="text-sm text-muted-foreground">{usernameLabel}</p>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5 text-foreground">
-                  <Trophy className="h-3.5 w-3.5 shrink-0" /> {player.position}
-                </span>
-                <span
-                  className={
-                    locationIsMissing
-                      ? "inline-flex items-center gap-1.5"
-                      : "inline-flex items-center gap-1.5 text-foreground"
-                  }
-                >
-                  <MapPin className="h-3.5 w-3.5 shrink-0" />
-                  {locationLabel}
+                <span className="inline-flex items-center gap-1.5">
+                  <Trophy className="h-3.5 w-3.5" /> {player.position}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 shrink-0" />
-                  {ageLabel}
+                  <MapPin className="h-3.5 w-3.5" /> {locationLabel}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Mail className="h-3.5 w-3.5 shrink-0" />
-                  {offersLabel}
+                  <Calendar className="h-3.5 w-3.5" /> {ageLabel}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5" /> {offersLabel}
                 </span>
               </div>
+              {headerActions ? <div className="mt-4">{headerActions}</div> : null}
             </div>
           </div>
-          {headerActions ? (
-            <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:pb-1">
-              {headerActions}
-            </div>
-          ) : null}
+          <div className="shrink-0 self-end">
+            <PlayerProfileShareAction playerName={displayName} />
+          </div>
         </div>
       </div>
 
@@ -146,14 +151,28 @@ export function PlayerProfileView({
         />
       </div>
 
-      <PlayerProfileAchievementsSection achievementTotals={achievementTotals} />
+      <PlayerProfileAchievementsSection
+        achievementTotals={achievementTotals}
+        stats={stats}
+      />
+      <PlayerProfileTournamentAwardsSection tournamentAwards={tournamentAwards} />
+
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <PlayerRatingEvolutionChart matches={recentMatches} />
+        </div>
+        <PlayerRecentHighlightsSection items={recentHighlights} />
+      </div>
 
       {showCoachEvaluationAverages ? (
-        <CoachEvaluationAveragesSection averages={data.coachEvaluationAverages} />
+        <CoachEvaluationAveragesSection
+          averages={data.coachEvaluationAverages}
+          coachName={team?.coach.name}
+        />
       ) : null}
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <section className="rounded-xl border border-border bg-card p-5 lg:col-span-1">
+        <section className="rounded-2xl border border-border bg-card p-5 lg:col-span-1">
           <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
             Clube Atual
           </h2>
@@ -180,7 +199,7 @@ export function PlayerProfileView({
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
+        <section className="rounded-2xl border border-border bg-card p-5 lg:col-span-2">
           <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
             Sobre
           </h2>
@@ -193,23 +212,10 @@ export function PlayerProfileView({
       </div>
 
       <div className="mt-6">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Historico de Partidas
-          </h2>
-          <span className="text-xs text-muted-foreground">{matchHistory.length} partidas</span>
-        </div>
-        {matchHistory.length > 0 ? (
-          <MatchHistoryTable
-            matches={matchHistory}
-            showCompetition
-            getMatchHref={(match) => entityPaths.match(match.id)}
-          />
-        ) : (
-          <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-            Nenhuma partida registrada no historico.
-          </p>
-        )}
+        <PlayerProfileMatchHistorySection
+          playerId={historyPlayerId}
+          totalMatches={stats.matchesPlayed}
+        />
       </div>
     </div>
   );

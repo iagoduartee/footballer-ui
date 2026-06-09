@@ -28,6 +28,7 @@ import {
   searchPlayerProfiles,
   type PlayerProfileSearchApiItem,
 } from "@/modules/discover/services/discover-player-search.service";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 import { formatMatchDate } from "@/shared/utils";
 
 function formatMatchStatusLabel(status: string): string {
@@ -382,57 +383,77 @@ export function CoachDashboard() {
                         </td>
                       </tr>
                     ) : (
-                      matchEvaluations.map((evaluation) => (
-                        <tr key={evaluation.id} className="transition-colors hover:bg-accent/40">
-                          <td className="px-3 py-2.5 font-medium">
-                            {evaluation.teamA}{" "}
-                            <span className="text-muted-foreground">vs</span> {evaluation.teamB}
-                          </td>
-                          <td className="hidden px-3 py-2.5 text-xs text-muted-foreground md:table-cell">
-                            {formatMatchStatusLabel(evaluation.matchStatus)}
-                          </td>
-                          <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
-                            {formatMatchDate(evaluation.date)}
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <span
-                              className={
-                                evaluation.isSubmitted
-                                  ? "inline-flex items-center rounded-md bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary"
-                                  : "inline-flex items-center rounded-md bg-yellow-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-yellow-500"
+                      matchEvaluations.map((evaluation) => {
+                        const matchHref = entityPaths.match(evaluation.matchId);
+
+                        return (
+                          <tr
+                            key={evaluation.id}
+                            className="cursor-pointer transition-colors hover:bg-accent/40"
+                            onClick={() => {
+                              void navigate(matchHref);
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                void navigate(matchHref);
                               }
-                            >
-                              {evaluation.isSubmitted ? "Avaliada" : "Pendente"}
-                            </span>
-                          </td>
-                          <td className="px-3 py-2.5 text-right">
-                            {evaluation.isSubmitted ? (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                  void navigate(
-                                    `${APP_ROUTE_PATHS.evaluations}/${evaluation.id}`,
-                                  );
-                                }}
+                            }}
+                            tabIndex={0}
+                            role="link"
+                          >
+                            <td className="px-3 py-2.5 font-medium">
+                              {evaluation.teamA}{" "}
+                              <span className="text-muted-foreground">vs</span> {evaluation.teamB}
+                            </td>
+                            <td className="hidden px-3 py-2.5 text-xs text-muted-foreground md:table-cell">
+                              {formatMatchStatusLabel(evaluation.matchStatus)}
+                            </td>
+                            <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
+                              {formatMatchDate(evaluation.date)}
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <span
+                                className={
+                                  evaluation.isSubmitted
+                                    ? "inline-flex items-center rounded-md bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary"
+                                    : "inline-flex items-center rounded-md bg-yellow-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-yellow-500"
+                                }
                               >
-                                Ver
-                              </Button>
-                            ) : (
-                              <Button
-                                size="sm"
-                                onClick={() => {
-                                  void navigate(
-                                    `${APP_ROUTE_PATHS.evaluations}/${evaluation.id}`,
-                                  );
-                                }}
-                              >
-                                Avaliar
-                              </Button>
-                            )}
-                          </td>
-                        </tr>
-                      ))
+                                {evaluation.isSubmitted ? "Avaliada" : "Pendente"}
+                              </span>
+                            </td>
+                            <td className="px-3 py-2.5 text-right">
+                              {evaluation.isSubmitted ? (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    void navigate(
+                                      `${APP_ROUTE_PATHS.evaluations}/${evaluation.id}`,
+                                    );
+                                  }}
+                                >
+                                  Ver
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    void navigate(
+                                      `${APP_ROUTE_PATHS.evaluations}/${evaluation.id}`,
+                                    );
+                                  }}
+                                >
+                                  Avaliar
+                                </Button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
