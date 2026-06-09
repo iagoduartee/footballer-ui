@@ -1,6 +1,6 @@
 import { Loader2, Zap } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import { FeedCard } from "@/modules/feed/components/feed-card";
+import { FeedHubCard } from "@/modules/feed/components/feed-hub-card";
 import type { FeedItem } from "@/modules/feed/types/feed.types";
 import { TournamentHubEmptyState } from "@/modules/tournament-hub/components/tournament-hub-empty-state";
 import { TournamentHubSectionHeader } from "@/modules/tournament-hub/components/tournament-hub-section-header";
@@ -50,7 +50,7 @@ export function TournamentHubFeedSection({
           <ul className="space-y-2">
             {items.map((item) => (
               <li key={item.id}>
-                <FeedCard item={item} />
+                <FeedHubCard item={item} />
               </li>
             ))}
           </ul>

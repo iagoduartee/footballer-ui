@@ -33,6 +33,10 @@ export type TournamentHubDetail = {
   readonly organizerId: string;
   readonly organizerName: string;
   readonly status: TournamentStatus;
+  readonly championTeamId?: string | null;
+  readonly championTeamName?: string | null;
+  readonly startedAt?: string | null;
+  readonly finishedAt?: string | null;
   readonly createdAt: string;
   readonly teams: readonly TournamentHubTeam[];
   readonly matches: readonly TournamentHubMatch[];

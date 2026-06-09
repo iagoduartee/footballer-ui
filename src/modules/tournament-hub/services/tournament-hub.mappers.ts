@@ -27,10 +27,12 @@ function mapTournamentStatus(status: string | undefined): TournamentStatus {
   if (normalized === "IN_PROGRESS") return "In Progress";
   if (normalized === "FINISHED") return "Finished";
   if (normalized === "UPCOMING") return "Upcoming";
+  if (normalized === "CANCELED" || normalized === "CANCELLED") return "Canceled";
   if (normalized === "DRAFT") return "Draft";
   if (
     status === "In Progress" ||
     status === "Finished" ||
+    status === "Canceled" ||
     status === "Draft" ||
     status === "Upcoming"
   ) {
@@ -41,15 +43,14 @@ function mapTournamentStatus(status: string | undefined): TournamentStatus {
 
 function mapMatchStatus(status: string | undefined | null): MatchStatus {
   const normalized = status?.trim().toUpperCase().replace(/\s+/g, "_");
-  if (normalized === "LIVE" || normalized === "IN_PROGRESS") return "Live";
   if (normalized === "FINISHED" || normalized === "COMPLETED") return "Finished";
-  if (normalized === "POSTPONED" || normalized === "DELAYED") return "Postponed";
+  if (normalized === "CANCELLED" || normalized === "CANCELED") return "Cancelled";
+  if (normalized === "POSTPONED" || normalized === "DELAYED") return "Scheduled";
   if (normalized === "SCHEDULED" || normalized === "CREATED") return "Scheduled";
   if (
     status === "Scheduled" ||
-    status === "Live" ||
     status === "Finished" ||
-    status === "Postponed"
+    status === "Cancelled"
   ) {
     return status;
   }
@@ -140,6 +141,10 @@ export function mapTournamentHubDetailApi(api: TournamentHubDetailApi): Tourname
     organizerId: api.organizerId,
     organizerName: api.organizerName ?? "Organizador",
     status: mapTournamentStatus(api.status),
+    championTeamId: api.championTeamId ?? null,
+    championTeamName: api.championTeamName ?? null,
+    startedAt: api.startedAt ?? null,
+    finishedAt: api.finishedAt ?? null,
     createdAt: api.createdAt,
     teams,
     matches,

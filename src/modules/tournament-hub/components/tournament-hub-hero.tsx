@@ -57,6 +57,18 @@ export function TournamentHubHero({ tournament, matchCount }: TournamentHubHeroP
           {tournament.name}
         </h1>
 
+        {tournament.status === "Finished" && tournament.championTeamName ? (
+          <div className="mt-4 inline-flex items-center gap-2 rounded-2xl border border-primary/40 bg-primary/15 px-4 py-2.5 backdrop-blur">
+            <Trophy className="h-5 w-5 text-primary" aria-hidden />
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/80">
+                Campeão
+              </p>
+              <p className="font-display text-lg font-extrabold">{tournament.championTeamName}</p>
+            </div>
+          </div>
+        ) : null}
+
         <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <MapPin className="h-3.5 w-3.5" aria-hidden />

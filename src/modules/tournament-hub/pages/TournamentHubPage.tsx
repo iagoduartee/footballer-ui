@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/core/auth/AuthContext";
 import { Button } from "@/shared/components/ui/button";
 import { TournamentHubFeedSection } from "@/modules/tournament-hub/components/tournament-hub-feed-section";
+import { TournamentHubAwardsSection } from "@/modules/tournament-hub/components/tournament-hub-awards-section";
 import { TournamentHubHero } from "@/modules/tournament-hub/components/tournament-hub-hero";
 import { TournamentHubHighlightsSection } from "@/modules/tournament-hub/components/tournament-hub-highlights-section";
 import {
@@ -25,6 +26,7 @@ export function TournamentHubPage() {
     finishedMatches,
     upcomingMatches,
     feedItems,
+    awardsQuery,
   } = useTournamentHubPage(tournamentId);
 
   if (detailQuery.isLoading) {
@@ -86,6 +88,12 @@ export function TournamentHubPage() {
       </div>
 
       <TournamentHubHero tournament={tournament} matchCount={tournament.matches.length} />
+
+      <TournamentHubAwardsSection
+        tournament={tournament}
+        awards={awardsQuery.data}
+        isLoading={awardsQuery.isLoading}
+      />
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">

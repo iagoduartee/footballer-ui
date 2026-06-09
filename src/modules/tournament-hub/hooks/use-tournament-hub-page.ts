@@ -2,11 +2,13 @@ import { useMemo } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { tournamentHubKeys } from "@/modules/tournament-hub/queries/tournament-hub.keys";
 import {
+  fetchTournamentAwards,
   fetchTournamentHubDetail,
   fetchTournamentHubFeedPage,
   fetchTournamentHubHighlights,
   fetchTournamentHubRankings,
 } from "@/modules/tournament-hub/services/tournament-hub.service";
+import type { TournamentAward } from "@/modules/tournament-hub/types/tournament-award.types";
 import type { FeedItem } from "@/modules/feed/types/feed.types";
 import {
   TOURNAMENT_HUB_FEED_PAGE_SIZE,
@@ -23,6 +25,7 @@ type UseTournamentHubPageResult = {
   readonly finishedMatches: readonly TournamentHubMatch[];
   readonly upcomingMatches: readonly TournamentHubMatch[];
   readonly feedItems: readonly FeedItem[];
+  readonly awardsQuery: ReturnType<typeof useQuery<readonly TournamentAward[]>>;
 };
 
 export function useTournamentHubPage(tournamentId: string): UseTournamentHubPageResult {
@@ -42,6 +45,12 @@ export function useTournamentHubPage(tournamentId: string): UseTournamentHubPage
   const highlightsQuery = useQuery({
     queryKey: tournamentHubKeys.highlights(tournamentId),
     queryFn: ({ signal }) => fetchTournamentHubHighlights(tournamentId, signal),
+    enabled,
+    staleTime: 30_000,
+  });
+  const awardsQuery = useQuery({
+    queryKey: tournamentHubKeys.awards(tournamentId),
+    queryFn: ({ signal }) => fetchTournamentAwards(tournamentId, signal),
     enabled,
     staleTime: 30_000,
   });
@@ -92,5 +101,6 @@ export function useTournamentHubPage(tournamentId: string): UseTournamentHubPage
     finishedMatches,
     upcomingMatches,
     feedItems,
+    awardsQuery,
   };
 }

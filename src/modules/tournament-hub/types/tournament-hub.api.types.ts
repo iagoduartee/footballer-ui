@@ -32,6 +32,10 @@ export type TournamentHubDetailApi = {
   readonly organizerId: string;
   readonly organizerName?: string;
   readonly status: string;
+  readonly championTeamId?: string | null;
+  readonly championTeamName?: string | null;
+  readonly startedAt?: string | null;
+  readonly finishedAt?: string | null;
   readonly createdAt: string;
   readonly participatingTeams: readonly TournamentHubTeamApi[];
   readonly matches: readonly TournamentHubMatchApi[];

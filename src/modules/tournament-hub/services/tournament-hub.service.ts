@@ -7,6 +7,10 @@ import type {
   TournamentHubRankingsApi,
 } from "@/modules/tournament-hub/types/tournament-hub.api.types";
 import type {
+  TournamentAward,
+  TournamentPlayerParticipant,
+} from "@/modules/tournament-hub/types/tournament-award.types";
+import type {
   TournamentHubDetail,
   TournamentHubFeedPage,
   TournamentHubHighlights,
@@ -56,6 +60,28 @@ export async function fetchTournamentHubHighlights(
     { signal },
   );
   return mapTournamentHubHighlightsApi(response.data);
+}
+
+export async function fetchTournamentAwards(
+  tournamentId: string,
+  signal?: AbortSignal,
+): Promise<readonly TournamentAward[]> {
+  const response = await httpClient.get<readonly TournamentAward[]>(
+    `/tournaments/${tournamentId}/awards`,
+    { signal },
+  );
+  return response.data;
+}
+
+export async function fetchTournamentPlayerParticipants(
+  tournamentId: string,
+  signal?: AbortSignal,
+): Promise<readonly TournamentPlayerParticipant[]> {
+  const response = await httpClient.get<readonly TournamentPlayerParticipant[]>(
+    `/tournaments/${tournamentId}/player-participants`,
+    { signal },
+  );
+  return response.data;
 }
 
 export async function fetchTournamentHubFeedPage(
