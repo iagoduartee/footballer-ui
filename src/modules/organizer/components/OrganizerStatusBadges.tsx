@@ -24,7 +24,7 @@ type MatchStatusBadgeProps = {
   readonly status: MatchStatus;
 };
 
-function getMatchStatusLabel(status: MatchStatus) {
+export function getMatchStatusLabel(status: MatchStatus) {
   if (status === "Scheduled") return "Agendada";
   if (status === "Live") return "Ao vivo";
   if (status === "Finished") return "Finalizada";

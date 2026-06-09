@@ -6,10 +6,14 @@ import {
   type OrganizerDashboardMatchApi,
   type OrganizerDashboardTournamentApi,
 } from "@/modules/dashboard/services/dashboard.service";
+import { mapOrganizerEventsToFinalizeInput } from "@/modules/organizer/services/match-events.service";
 import type {
   CreateTournamentInput,
+  FinalizeOrganizerMatchEventInput,
   FinalizeOrganizerMatchInput,
   FinalizeOrganizerMatchPlayerStatInput,
+  OrganizerMatchEvent,
+  OrganizerMatchEventType,
   MatchStatus,
   OrganizerHomeData,
   OrganizerMatchFinalizationContext,
@@ -711,10 +715,23 @@ type FinalizationContextMatchDto = {
   readonly status: string | null;
 };
 
+type MatchFinalizationContextEventDto = {
+  readonly id: string;
+  readonly type: OrganizerMatchEventType;
+  readonly teamId: string;
+  readonly playerId: string;
+  readonly playerName: string;
+  readonly minute: number;
+  readonly relatedPlayerId: string | null;
+  readonly relatedPlayerName: string | null;
+};
+
 type MatchFinalizationContextDto = {
   readonly match: FinalizationContextMatchDto;
   readonly teamA: FinalizationContextTeamDto;
   readonly teamB: FinalizationContextTeamDto;
+  readonly events: readonly MatchFinalizationContextEventDto[];
+  readonly playerStats: readonly FinalizeOrganizerMatchPlayerStatInput[] | null;
 };
 
 function resolveTeamName(
@@ -796,6 +813,8 @@ export async function fetchOrganizerMatchFinalizationContext(
       coach: response.data.teamB.coach,
       players: teamBPlayers,
     },
+    events: (response.data.events ?? []).map(mapFinalizationContextEvent),
+    playerStats: response.data.playerStats ?? null,
   };
 }
 
@@ -889,12 +908,16 @@ export function getOrganizerMatchStatisticsDraft(
 ): OrganizerMatchStatisticsDraft {
   const existing = matchStatisticsDrafts.get(matchId);
   if (existing) {
-    return existing;
+    return {
+      ...existing,
+      events: existing.events ?? [],
+    };
   }
 
   const draft: OrganizerMatchStatisticsDraft = {
     scoreA: 0,
     scoreB: 0,
+    events: [],
     statsA: Object.fromEntries(rosterAIds.map((playerId) => [playerId, emptyPlayerStats()])),
     statsB: Object.fromEntries(rosterBIds.map((playerId) => [playerId, emptyPlayerStats()])),
     mvp: null,
@@ -956,6 +979,20 @@ export function mapDraftToFinalizePayload(
     teamAScore: draft.scoreA,
     teamBScore: draft.scoreB,
     playerStats,
+    events: mapOrganizerEventsToFinalizeInput(draft.events),
+  };
+}
+
+function mapFinalizationContextEvent(
+  event: MatchFinalizationContextEventDto,
+): OrganizerMatchEvent {
+  return {
+    id: event.id,
+    type: event.type,
+    teamId: event.teamId,
+    playerId: event.playerId,
+    minute: event.minute,
+    relatedPlayerId: event.relatedPlayerId,
   };
 }
 

@@ -23,9 +23,6 @@ import {
 import { useOrganizerDashboard } from "@/modules/organizer/hooks/useOrganizerDashboard";
 import type { OrganizerMatch } from "@/modules/organizer/types/organizer.types";
 
-/** Placeholder até a API expor contagem de equipes do torneio ativo. */
-const MOCK_ACTIVE_TEAM_COUNT = 8;
-
 /** Placeholder até a API expor partidas por torneio na listagem. */
 const MOCK_TOURNAMENT_MATCHES_LABEL = "- partidas";
 
@@ -231,8 +228,7 @@ export function OrganizerDashboard() {
               <FeaturedStat
                 icon={Users}
                 label="Equipes"
-                value={MOCK_ACTIVE_TEAM_COUNT}
-                isMock
+                value={activeTournament.approvedTeams}
               />
               <FeaturedStat icon={CalendarDays} label="Proximas" value={upcoming.length} />
               <FeaturedStat icon={History} label="Disputadas" value={recent.length} />

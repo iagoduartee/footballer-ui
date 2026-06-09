@@ -165,7 +165,7 @@ export function CreateMatchDialog({
           <DialogHeader>
             <DialogTitle className="font-display">Criar partida</DialogTitle>
             <DialogDescription>
-              Agende uma partida para um dos torneios do organizer.
+              Agende uma partida para um dos seus campeonatos.
             </DialogDescription>
           </DialogHeader>
 

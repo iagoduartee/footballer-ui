@@ -27,6 +27,7 @@ import { CreateMatchDialog } from "@/modules/organizer/components/CreateMatchDia
 import { TournamentParticipatingTeamsSection } from "@/modules/organizer/components/TournamentParticipatingTeamsSection";
 import { TournamentRegistrationsSection } from "@/modules/organizer/components/TournamentRegistrationsSection";
 import {
+  getMatchStatusLabel,
   MatchStatusBadge,
   TournamentStatusBadge,
 } from "@/modules/organizer/components/OrganizerStatusBadges";
@@ -94,17 +95,17 @@ function MatchesSection({
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
-                  <th className="px-3 py-2.5 text-left font-medium">Team A</th>
+                  <th className="px-3 py-2.5 text-left font-medium">Equipe A</th>
                   <th className="px-3 py-2.5 text-center font-medium">
-                    {mode === "recent" ? "Result" : ""}
+                    {mode === "recent" ? "Resultado" : ""}
                   </th>
-                  <th className="px-3 py-2.5 text-left font-medium">Team B</th>
+                  <th className="px-3 py-2.5 text-left font-medium">Equipe B</th>
                   <th className="hidden px-3 py-2.5 text-left font-medium md:table-cell">
-                    Location
+                    Local
                   </th>
-                  <th className="px-3 py-2.5 text-left font-medium">Date</th>
+                  <th className="px-3 py-2.5 text-left font-medium">Data</th>
                   <th className="px-3 py-2.5 text-left font-medium">Status</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Actions</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -140,7 +141,7 @@ function MatchesSection({
                           onClick={() => onView(match)}
                         >
                           <Eye className="mr-1 h-3.5 w-3.5" aria-hidden />
-                          View
+                          Ver
                         </Button>
                         <Select
                           value={match.status}
@@ -152,7 +153,7 @@ function MatchesSection({
                           <SelectContent>
                             {statusOptions.map((status) => (
                               <SelectItem key={status} value={status} className="text-xs">
-                                {status}
+                                {getMatchStatusLabel(status)}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -271,7 +272,7 @@ export function TournamentDetailsPage() {
         to="/tournaments"
         className="mb-3 inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="h-3 w-3" aria-hidden /> All tournaments
+        <ArrowLeft className="h-3 w-3" aria-hidden /> Todos os campeonatos
       </Link>
 
       {feedback && (
@@ -293,7 +294,7 @@ export function TournamentDetailsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <TournamentStatusBadge status={tournament.status} />
                 <span className="text-[11px] uppercase tracking-widest">
-                  <span className="text-muted-foreground">Competition | Created </span>
+                  <span className="text-muted-foreground">Competição | Criado em </span>
                   {formatMatchDate(tournament.createdAt)}
                 </span>
               </div>
@@ -305,7 +306,7 @@ export function TournamentDetailsPage() {
                 </div>
               ) : null}
               <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-                {tournament.description || "No description provided."}
+                {tournament.description || "Nenhuma descrição informada."}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -320,26 +321,26 @@ export function TournamentDetailsPage() {
                 onClick={() =>
                   notify(
                     "info",
-                    "Editing coming soon",
-                    "Tournament settings will be editable in a future release.",
+                    "Edição em breve",
+                    "As configurações do campeonato poderão ser editadas em uma versão futura.",
                   )
                 }
               >
                 <Pencil className="mr-1 h-4 w-4" aria-hidden />
-                Edit Tournament
+                Editar campeonato
               </Button>
               <Button onClick={() => setCreateOpen(true)}>
                 <Plus className="mr-1 h-4 w-4" aria-hidden />
-                Create Match
+                Criar partida
               </Button>
             </div>
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat icon={Trophy} label="Matches" value={matchGroups.total} />
+            <Stat icon={Trophy} label="Partidas" value={matchGroups.total} />
             <Stat icon={Users} label="Equipes" value={tournament.participatingTeams.length} />
-            <Stat icon={CalendarDays} label="Upcoming" value={matchGroups.upcoming.length} />
-            <Stat icon={CalendarDays} label="Finished" value={matchGroups.recent.length} />
+            <Stat icon={CalendarDays} label="Próximas" value={matchGroups.upcoming.length} />
+            <Stat icon={CalendarDays} label="Finalizadas" value={matchGroups.recent.length} />
           </div>
         </div>
       </header>
@@ -407,41 +408,41 @@ export function TournamentDetailsPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <CalendarPlus className="h-6 w-6" aria-hidden />
           </div>
-          <h3 className="mt-3 font-display text-lg font-semibold">No matches created yet</h3>
+          <h3 className="mt-3 font-display text-lg font-semibold">Nenhuma partida criada ainda</h3>
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-            Kick off this tournament by scheduling its first fixture.
+            Comece o campeonato agendando a primeira partida.
           </p>
           <Button className="mt-4" onClick={() => setCreateOpen(true)}>
             <Plus className="mr-1 h-4 w-4" aria-hidden />
-            Create Match
+            Criar partida
           </Button>
         </div>
       ) : (
         <>
           <MatchesSection
-            title="Upcoming Matches"
-            subtitle="Scheduled, live and postponed fixtures"
+            title="Próximas partidas"
+            subtitle="Partidas agendadas, ao vivo e adiadas"
             matches={matchGroups.upcoming}
             mode="upcoming"
             onStatusChange={(match, status) => {
               updateMatchStatus(match.id, status);
-              notify("success", "Match status updated", "The organizer mock record was updated.");
+              notify("success", "Status da partida atualizado", "O registro foi atualizado com sucesso.");
             }}
             onView={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
-            emptyText="No upcoming matches scheduled."
+            emptyText="Nenhuma partida próxima agendada."
           />
 
           <MatchesSection
-            title="Recent Matches"
-            subtitle="Most recent finished fixtures"
+            title="Partidas recentes"
+            subtitle="Partidas finalizadas mais recentes"
             matches={matchGroups.recent}
             mode="recent"
             onStatusChange={(match, status) => {
               updateMatchStatus(match.id, status);
-              notify("success", "Match status updated", "The organizer mock record was updated.");
+              notify("success", "Status da partida atualizado", "O registro foi atualizado com sucesso.");
             }}
             onView={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
-            emptyText="No matches have been played yet."
+            emptyText="Nenhuma partida foi disputada ainda."
           />
         </>
       )}

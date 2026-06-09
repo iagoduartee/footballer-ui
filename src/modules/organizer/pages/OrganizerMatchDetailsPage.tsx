@@ -8,6 +8,7 @@ import {
   Loader2,
   Lock,
   MapPin,
+  Plus,
   Save,
   Shield,
   Trophy,
@@ -28,8 +29,14 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Switch } from "@/shared/components/ui/switch";
 import { cn, formatMatchDate } from "@/shared/utils";
-import { useOrganizerMatchDetails } from "@/modules/organizer/hooks/useOrganizerMatchDetails";
+import { AddMatchEventModal } from "@/modules/organizer/components/add-match-event-modal";
+import { MatchEventTimeline } from "@/modules/organizer/components/match-event-timeline";
 import { MatchStatusBadge } from "@/modules/organizer/components/OrganizerStatusBadges";
+import { useOrganizerMatchDetails } from "@/modules/organizer/hooks/useOrganizerMatchDetails";
+import {
+  deriveRosterStatsFromEvents,
+  deriveScoreFromEvents,
+} from "@/modules/organizer/services/match-events.service";
 import {
   getOrganizerMatchStatisticsDraft,
   getOrganizerMatches,
@@ -37,6 +44,7 @@ import {
 } from "@/modules/organizer/services/organizer.service";
 import type {
   OrganizerMatch,
+  OrganizerMatchEvent,
   OrganizerMatchStatisticsDraft,
   OrganizerMvpSelection,
   OrganizerPlayerStats,
@@ -48,6 +56,7 @@ type Side = "A" | "B";
 type OrganizerMatchStatisticsDraftMutable = {
   scoreA: number;
   scoreB: number;
+  events: OrganizerMatchEvent[];
   statsA: Record<string, OrganizerPlayerStats>;
   statsB: Record<string, OrganizerPlayerStats>;
   mvp: OrganizerMvpSelection | null;
@@ -60,6 +69,7 @@ function cloneDraft(
   return {
     scoreA: draft.scoreA,
     scoreB: draft.scoreB,
+    events: [...(draft.events ?? [])],
     statsA: { ...draft.statsA },
     statsB: { ...draft.statsB },
     mvp: draft.mvp,
@@ -77,6 +87,7 @@ export function OrganizerMatchDetailsPage() {
     description?: string;
   } | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [eventModalOpen, setEventModalOpen] = useState(false);
 
   const {
     isLoading,
@@ -149,20 +160,52 @@ export function OrganizerMatchDetailsPage() {
   const [localDraft, setLocalDraft] = useState<OrganizerMatchStatisticsDraft | null>(null);
 
   useEffect(() => {
-    if (effectiveMatch) {
-      const base = getOrganizerMatchStatisticsDraft(
-        effectiveMatch.id,
-        resolvedRosterA.map((player) => player.id),
-        resolvedRosterB.map((player) => player.id),
-      );
-      setLocalDraft({
-        ...cloneDraft(base),
-        scoreA: effectiveMatch.scoreA ?? base.scoreA,
-        scoreB: effectiveMatch.scoreB ?? base.scoreB,
-        finalized: effectiveMatch.status === "Finished" ? true : base.finalized,
-      });
+    if (!effectiveMatch) {
+      return;
     }
-  }, [effectiveMatch, resolvedRosterA, resolvedRosterB]);
+    const rosterAIds = resolvedRosterA.map((player) => player.id);
+    const rosterBIds = resolvedRosterB.map((player) => player.id);
+    const base = getOrganizerMatchStatisticsDraft(effectiveMatch.id, rosterAIds, rosterBIds);
+    const isFinished = effectiveMatch.status === "Finished";
+    const persistedEvents = context?.events ?? [];
+    const persistedStats = context?.playerStats ?? null;
+    const playedByPlayerId = buildPlayedByPlayerId(
+      rosterAIds,
+      rosterBIds,
+      persistedStats,
+      base,
+    );
+    const derivedStats = deriveRosterStatsFromEvents(
+      persistedEvents.length > 0 ? persistedEvents : base.events,
+      rosterAIds,
+      rosterBIds,
+      playedByPlayerId,
+    );
+    const events = persistedEvents.length > 0 ? [...persistedEvents] : [...base.events];
+    const hydratedDraft: OrganizerMatchStatisticsDraftMutable = {
+      ...cloneDraft(base),
+      scoreA: isFinished ? (effectiveMatch.scoreA ?? base.scoreA) : base.scoreA,
+      scoreB: isFinished ? (effectiveMatch.scoreB ?? base.scoreB) : base.scoreB,
+      events,
+      statsA: persistedStats ? mapPersistedStatsToRoster(persistedStats, rosterAIds) : derivedStats.statsA,
+      statsB: persistedStats ? mapPersistedStatsToRoster(persistedStats, rosterBIds) : derivedStats.statsB,
+      mvp: resolvePersistedMvp(persistedStats, rosterAIds, rosterBIds) ?? base.mvp,
+      finalized: isFinished ? true : base.finalized,
+    };
+    if (!isFinished && effectiveTournament) {
+      setLocalDraft(
+        syncDraftStatsFromEvents(
+          hydratedDraft,
+          resolvedRosterA,
+          resolvedRosterB,
+          effectiveTournament.teamA.id,
+          effectiveTournament.teamB.id,
+        ),
+      );
+      return;
+    }
+    setLocalDraft(hydratedDraft);
+  }, [context, effectiveMatch, effectiveTournament, resolvedRosterA, resolvedRosterB]);
 
   if (!isPreview && isLoading) {
     return (
@@ -204,6 +247,7 @@ export function OrganizerMatchDetailsPage() {
 
   const readOnly = localDraft.finalized;
   const summary = buildSummary(localDraft, resolvedRosterA, resolvedRosterB);
+  const playedPlayerIds = buildPlayedPlayerIds(localDraft);
 
   const updateStat = (side: Side, playerId: string, patch: Partial<OrganizerPlayerStats>) => {
     if (readOnly) return;
@@ -213,28 +257,57 @@ export function OrganizerMatchDetailsPage() {
       const stats = side === "A" ? next.statsA : next.statsB;
       const currentPlayer = stats[playerId];
       if (!currentPlayer) return current;
-      const updated: OrganizerPlayerStats =
-        patch.played === false
-          ? { played: false, goals: 0, assists: 0, yellow: 0, red: 0 }
-          : { ...currentPlayer, ...patch };
       if (patch.played === false) {
+        stats[playerId] = { played: false, goals: 0, assists: 0, yellow: 0, red: 0 };
+        next.events = next.events.filter(
+          (event) =>
+            event.playerId !== playerId && event.relatedPlayerId !== playerId,
+        );
         if (next.mvp?.side === side && next.mvp.playerId === playerId) {
           next.mvp = null;
         }
+      } else {
+        stats[playerId] = { ...currentPlayer, ...patch };
       }
-      stats[playerId] = updated;
-      return next;
+      return syncDraftStatsFromEvents(
+        next,
+        resolvedRosterA,
+        resolvedRosterB,
+        effectiveTournament.teamA.id,
+        effectiveTournament.teamB.id,
+      );
     });
   };
 
-  const updateScore = (side: Side, value: number) => {
+  const addEvent = (event: OrganizerMatchEvent) => {
     if (readOnly) return;
     setLocalDraft((current) => {
       if (!current) return current;
       const next = cloneDraft(current);
-      if (side === "A") next.scoreA = value;
-      else next.scoreB = value;
-      return next;
+      next.events = [...next.events, event];
+      return syncDraftStatsFromEvents(
+        next,
+        resolvedRosterA,
+        resolvedRosterB,
+        effectiveTournament.teamA.id,
+        effectiveTournament.teamB.id,
+      );
+    });
+  };
+
+  const removeEvent = (eventId: string) => {
+    if (readOnly) return;
+    setLocalDraft((current) => {
+      if (!current) return current;
+      const next = cloneDraft(current);
+      next.events = next.events.filter((event) => event.id !== eventId);
+      return syncDraftStatsFromEvents(
+        next,
+        resolvedRosterA,
+        resolvedRosterB,
+        effectiveTournament.teamA.id,
+        effectiveTournament.teamB.id,
+      );
     });
   };
 
@@ -322,13 +395,7 @@ export function OrganizerMatchDetailsPage() {
 
           <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
             <TeamBlock name={effectiveMatch.teamA} align="right" />
-            <Scoreboard
-              scoreA={localDraft.scoreA}
-              scoreB={localDraft.scoreB}
-              readOnly={readOnly}
-              onScoreA={(value) => updateScore("A", value)}
-              onScoreB={(value) => updateScore("B", value)}
-            />
+            <Scoreboard scoreA={localDraft.scoreA} scoreB={localDraft.scoreB} />
             <TeamBlock name={effectiveMatch.teamB} align="left" />
           </div>
 
@@ -354,6 +421,32 @@ export function OrganizerMatchDetailsPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_280px]">
         <div className="min-w-0 space-y-6">
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-sm font-semibold uppercase tracking-wider">
+                  Eventos da partida
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Registre gols e cartoes para atualizar automaticamente as estatisticas.
+                </p>
+              </div>
+              {!readOnly ? (
+                <Button onClick={() => setEventModalOpen(true)}>
+                  <Plus className="mr-1 h-4 w-4" aria-hidden />
+                  Adicionar evento
+                </Button>
+              ) : null}
+            </div>
+            <MatchEventTimeline
+              events={localDraft.events}
+              rosterA={resolvedRosterA}
+              rosterB={resolvedRosterB}
+              readOnly={readOnly}
+              onRemove={removeEvent}
+            />
+          </section>
+
           <PlayersSection
             side="A"
             teamName={effectiveMatch.teamA}
@@ -436,6 +529,25 @@ export function OrganizerMatchDetailsPage() {
         </FixedActionFooter>
       ) : null}
 
+      {!isPreview && effectiveTournament ? (
+        <AddMatchEventModal
+          open={eventModalOpen}
+          onOpenChange={setEventModalOpen}
+          teamA={{
+            id: effectiveTournament.teamA.id,
+            name: effectiveMatch.teamA,
+            players: resolvedRosterA,
+          }}
+          teamB={{
+            id: effectiveTournament.teamB.id,
+            name: effectiveMatch.teamB,
+            players: resolvedRosterB,
+          }}
+          playedPlayerIds={playedPlayerIds}
+          onSubmit={addEvent}
+        />
+      ) : null}
+
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
           <DialogHeader>
@@ -500,56 +612,21 @@ function TeamBlock({ name, align }: { name: string; align: "left" | "right" }) {
   );
 }
 
-function Scoreboard({
-  scoreA,
-  scoreB,
-  readOnly,
-  onScoreA,
-  onScoreB,
-}: {
-  scoreA: number;
-  scoreB: number;
-  readOnly: boolean;
-  onScoreA: (value: number) => void;
-  onScoreB: (value: number) => void;
-}) {
+function Scoreboard({ scoreA, scoreB }: { scoreA: number; scoreB: number }) {
   return (
     <div className="flex items-center gap-2 rounded-lg border border-border bg-background/60 px-3 py-2 shadow-inner">
-      <ScoreInput value={scoreA} onChange={onScoreA} readOnly={readOnly} />
+      <ScoreValue value={scoreA} />
       <span className="font-display text-2xl font-bold text-muted-foreground">x</span>
-      <ScoreInput value={scoreB} onChange={onScoreB} readOnly={readOnly} />
+      <ScoreValue value={scoreB} />
     </div>
   );
 }
 
-function ScoreInput({
-  value,
-  onChange,
-  readOnly,
-}: {
-  value: number;
-  onChange: (value: number) => void;
-  readOnly: boolean;
-}) {
+function ScoreValue({ value }: { value: number }) {
   return (
-    <input
-      type="number"
-      min={0}
-      max={99}
-      value={value}
-      readOnly={readOnly}
-      onChange={(event) => {
-        const parsed = Number.parseInt(event.target.value || "0", 10);
-        const next = Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(99, parsed));
-        onChange(next);
-      }}
-      className={cn(
-        "h-14 w-16 rounded-md border border-border bg-card text-center font-display text-4xl font-bold tabular-nums text-foreground",
-        "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-        "focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary",
-        readOnly && "opacity-80",
-      )}
-    />
+    <span className="flex h-14 w-16 items-center justify-center rounded-md border border-border bg-card font-display text-4xl font-bold tabular-nums text-foreground">
+      {value}
+    </span>
   );
 }
 
@@ -673,35 +750,17 @@ function PlayersSection({
                       />
                     </div>
                   </td>
-                  <td className="px-2 py-1.5">
-                    <StatInput
-                      value={playerStats.goals}
-                      disabled={readOnly || !playerStats.played}
-                      onChange={(value) => onUpdate(player.id, { goals: value })}
-                    />
+                  <td className="px-2 py-1.5 text-center">
+                    <DerivedStatValue value={playerStats.goals} />
                   </td>
-                  <td className="px-2 py-1.5">
-                    <StatInput
-                      value={playerStats.assists}
-                      disabled={readOnly || !playerStats.played}
-                      onChange={(value) => onUpdate(player.id, { assists: value })}
-                    />
+                  <td className="px-2 py-1.5 text-center">
+                    <DerivedStatValue value={playerStats.assists} />
                   </td>
-                  <td className="px-2 py-1.5">
-                    <StatInput
-                      value={playerStats.yellow}
-                      max={2}
-                      disabled={readOnly || !playerStats.played}
-                      onChange={(value) => onUpdate(player.id, { yellow: value })}
-                    />
+                  <td className="px-2 py-1.5 text-center">
+                    <DerivedStatValue value={playerStats.yellow} />
                   </td>
-                  <td className="px-2 py-1.5">
-                    <StatInput
-                      value={playerStats.red}
-                      max={1}
-                      disabled={readOnly || !playerStats.played}
-                      onChange={(value) => onUpdate(player.id, { red: value })}
-                    />
+                  <td className="px-2 py-1.5 text-center">
+                    <DerivedStatValue value={playerStats.red} />
                   </td>
                   <td className="px-3 py-1.5 text-center">
                     <button
@@ -731,30 +790,155 @@ function PlayersSection({
   );
 }
 
-function StatInput({
-  value,
-  onChange,
-  disabled,
-  max = 20,
-}: {
-  value: number;
-  onChange: (value: number) => void;
-  disabled?: boolean;
-  max?: number;
-}) {
+function DerivedStatValue({ value }: { value: number }) {
   return (
-    <Input
-      type="number"
-      min={0}
-      max={max}
-      value={value}
-      disabled={disabled}
-      onChange={(event) => {
-        const parsed = Number.parseInt(event.target.value || "0", 10);
-        const next = Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(max, parsed));
-        onChange(next);
-      }}
-      className="mx-auto h-8 w-14 text-center font-mono text-xs tabular-nums"
-    />
+    <span className="inline-flex min-w-8 justify-center font-mono text-xs font-semibold tabular-nums text-foreground/90">
+      {value}
+    </span>
   );
+}
+
+function syncDraftStatsFromEvents(
+  draft: OrganizerMatchStatisticsDraftMutable,
+  rosterA: readonly OrganizerRosterPlayer[],
+  rosterB: readonly OrganizerRosterPlayer[],
+  teamAId: string,
+  teamBId: string,
+): OrganizerMatchStatisticsDraftMutable {
+  const playedByPlayerId = Object.fromEntries([
+    ...Object.entries(draft.statsA).map(([playerId, stats]) => [playerId, stats.played]),
+    ...Object.entries(draft.statsB).map(([playerId, stats]) => [playerId, stats.played]),
+  ]);
+  const derived = deriveRosterStatsFromEvents(
+    draft.events,
+    rosterA.map((player) => player.id),
+    rosterB.map((player) => player.id),
+    playedByPlayerId,
+  );
+  const derivedScore = deriveScoreFromEvents(draft.events, teamAId, teamBId);
+  return {
+    ...draft,
+    scoreA: derivedScore.scoreA,
+    scoreB: derivedScore.scoreB,
+    statsA: Object.fromEntries(
+      Object.entries(draft.statsA).map(([playerId, stats]) => [
+        playerId,
+        {
+          ...derived.statsA[playerId],
+          played: stats.played,
+        },
+      ]),
+    ),
+    statsB: Object.fromEntries(
+      Object.entries(draft.statsB).map(([playerId, stats]) => [
+        playerId,
+        {
+          ...derived.statsB[playerId],
+          played: stats.played,
+        },
+      ]),
+    ),
+  };
+}
+
+function buildPlayedPlayerIds(draft: OrganizerMatchStatisticsDraft): Set<string> {
+  const ids = new Set<string>();
+  for (const [playerId, stats] of Object.entries(draft.statsA)) {
+    if (stats.played) {
+      ids.add(playerId);
+    }
+  }
+  for (const [playerId, stats] of Object.entries(draft.statsB)) {
+    if (stats.played) {
+      ids.add(playerId);
+    }
+  }
+  return ids;
+}
+
+function buildPlayedByPlayerId(
+  rosterAIds: readonly string[],
+  rosterBIds: readonly string[],
+  persistedStats: readonly {
+    readonly playerId: string;
+    readonly didPlay: boolean;
+  }[] | null,
+  base: OrganizerMatchStatisticsDraft,
+): Record<string, boolean> {
+  if (persistedStats) {
+    const playedById = new Map(
+      persistedStats.map((stat) => [stat.playerId, stat.didPlay]),
+    );
+    return Object.fromEntries(
+      [...rosterAIds, ...rosterBIds].map((playerId) => [
+        playerId,
+        playedById.get(playerId) ?? false,
+      ]),
+    );
+  }
+  return Object.fromEntries([
+    ...rosterAIds.map((playerId) => [playerId, base.statsA[playerId]?.played ?? true]),
+    ...rosterBIds.map((playerId) => [playerId, base.statsB[playerId]?.played ?? true]),
+  ]);
+}
+
+function mapPersistedStatsToRoster(
+  persistedStats: readonly {
+    readonly playerId: string;
+    readonly didPlay: boolean;
+    readonly goals: number;
+    readonly assists: number;
+    readonly yellowCards: number;
+    readonly redCards: number;
+  }[],
+  rosterIds: readonly string[],
+): Record<string, OrganizerPlayerStats> {
+  const statsByPlayerId = new Map(
+    persistedStats.map((stat) => [
+      stat.playerId,
+      {
+        played: stat.didPlay,
+        goals: stat.goals,
+        assists: stat.assists,
+        yellow: stat.yellowCards,
+        red: stat.redCards,
+      },
+    ]),
+  );
+  return Object.fromEntries(
+    rosterIds.map((playerId) => [
+      playerId,
+      statsByPlayerId.get(playerId) ?? {
+        played: false,
+        goals: 0,
+        assists: 0,
+        yellow: 0,
+        red: 0,
+      },
+    ]),
+  );
+}
+
+function resolvePersistedMvp(
+  persistedStats: readonly {
+    readonly playerId: string;
+    readonly isMvp: boolean;
+  }[] | null,
+  rosterAIds: readonly string[],
+  rosterBIds: readonly string[],
+): OrganizerMvpSelection | null {
+  if (!persistedStats) {
+    return null;
+  }
+  const mvp = persistedStats.find((stat) => stat.isMvp);
+  if (!mvp) {
+    return null;
+  }
+  if (rosterAIds.includes(mvp.playerId)) {
+    return { side: "A", playerId: mvp.playerId };
+  }
+  if (rosterBIds.includes(mvp.playerId)) {
+    return { side: "B", playerId: mvp.playerId };
+  }
+  return null;
 }

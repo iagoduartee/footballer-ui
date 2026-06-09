@@ -4,6 +4,7 @@ import { FeedPlayerProfileLink } from "@/modules/feed/components/feed-player-pro
 import type { FeedItem } from "@/modules/feed/types/feed.types";
 import { formatFeedTimestamp } from "@/modules/feed/utils/format-feed-timestamp";
 import { getFeedItemHref } from "@/modules/feed/utils/get-feed-item-href";
+import { formatFeedMvpSubtitle } from "@/modules/feed/utils/format-feed-mvp-subtitle";
 import { readFeedNumber, readFeedString } from "@/modules/feed/utils/feed-payload.utils";
 
 type FeedMvpCardProps = {
@@ -13,14 +14,12 @@ type FeedMvpCardProps = {
 export function FeedMvpCard({ item }: FeedMvpCardProps) {
   const playerName =
     item.actorPlayer?.name ?? readFeedString(item.payload, "playerName") ?? "Jogador";
-  const teamName = readFeedString(item.payload, "teamName");
-  const opponentTeamName = readFeedString(item.payload, "opponentTeamName");
   const rating = readFeedNumber(item.payload, "rating");
   const ratingLabel = rating != null ? rating.toFixed(1) : "—";
   const title = `${playerName} foi eleito MVP da partida`;
-  const subtitle = opponentTeamName
-    ? `Nota ${ratingLabel} contra ${opponentTeamName}${teamName ? ` · ${teamName}` : ""}`
-    : `Nota ${ratingLabel}${teamName ? ` · ${teamName}` : ""}`;
+  const subtitle = formatFeedMvpSubtitle(item.payload, ratingLabel, {
+    actorTeamName: item.actorTeam?.name ?? null,
+  });
 
   return (
     <FeedCardShell

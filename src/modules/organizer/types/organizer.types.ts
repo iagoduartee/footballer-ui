@@ -34,6 +34,17 @@ export type OrganizerRosterPlayer = {
   readonly number: number;
 };
 
+export type OrganizerMatchEventType = "GOAL" | "YELLOW_CARD" | "RED_CARD";
+
+export type OrganizerMatchEvent = {
+  readonly id: string;
+  readonly type: OrganizerMatchEventType;
+  readonly teamId: string;
+  readonly playerId: string;
+  readonly minute: number;
+  readonly relatedPlayerId?: string | null;
+};
+
 export type OrganizerPlayerStats = {
   readonly played: boolean;
   readonly goals: number;
@@ -50,10 +61,19 @@ export type OrganizerMvpSelection = {
 export type OrganizerMatchStatisticsDraft = {
   readonly scoreA: number;
   readonly scoreB: number;
+  readonly events: readonly OrganizerMatchEvent[];
   readonly statsA: Record<string, OrganizerPlayerStats>;
   readonly statsB: Record<string, OrganizerPlayerStats>;
   readonly mvp: OrganizerMvpSelection | null;
   readonly finalized: boolean;
+};
+
+export type FinalizeOrganizerMatchEventInput = {
+  readonly type: OrganizerMatchEventType;
+  readonly teamId: string;
+  readonly playerId: string;
+  readonly minute: number;
+  readonly relatedPlayerId?: string | null;
 };
 
 export type FinalizeOrganizerMatchPlayerStatInput = {
@@ -70,6 +90,7 @@ export type FinalizeOrganizerMatchInput = {
   readonly teamAScore: number;
   readonly teamBScore: number;
   readonly playerStats: readonly FinalizeOrganizerMatchPlayerStatInput[];
+  readonly events: readonly FinalizeOrganizerMatchEventInput[];
 };
 
 export type OrganizerTeamFinalizationContext = {
@@ -86,6 +107,8 @@ export type OrganizerMatchFinalizationContext = {
   readonly match: OrganizerMatch;
   readonly teamA: OrganizerTeamFinalizationContext;
   readonly teamB: OrganizerTeamFinalizationContext;
+  readonly events: readonly OrganizerMatchEvent[];
+  readonly playerStats: readonly FinalizeOrganizerMatchPlayerStatInput[] | null;
 };
 
 export type ParticipatingTeam = {
