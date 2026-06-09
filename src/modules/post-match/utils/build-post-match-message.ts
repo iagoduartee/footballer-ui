@@ -2,30 +2,30 @@ import type { PostMatchExperience } from "@/modules/post-match/types/post-match.
 
 export function buildPostMatchMessage(experience: PostMatchExperience): string {
   if (experience.isMvp) {
-    return "Voce foi o MVP da partida.";
+    return "Você foi o MVP da partida!";
   }
   if (experience.progression.isNewHighestRating) {
-    return "Sua melhor nota da temporada.";
+    return "Sua melhor nota da temporada!";
   }
   if (experience.goals >= 3) {
-    return "Atuacao ofensiva memoravel.";
+    return "Atuação ofensiva memorável.";
   }
   if (experience.goals >= 2) {
-    return "Voce dominou o ataque hoje.";
+    return "Você dominou o ataque hoje.";
   }
   if (experience.assists >= 2) {
     return "Cerebro do ataque hoje.";
   }
   if (experience.result === "W" && experience.rating != null && experience.rating >= 7.5) {
-    return "Performance de elite na vitoria.";
+    return "Performance de elite na vitória.";
   }
   if (experience.result === "W") {
-    return "Voce liderou seu time a vitoria.";
+    return "Você liderou seu time à vitória.";
   }
   if (experience.result === "D") {
     return "Pontinho importante somado.";
   }
-  return "Proxima e nossa. Bora pra cima.";
+  return "Proxima é nossa. Bora pra cima.";
 }
 
 export function buildPostMatchProgressionLines(
