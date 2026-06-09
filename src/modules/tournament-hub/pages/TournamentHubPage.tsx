@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { ArrowLeft, Loader2, Settings } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/core/auth/AuthContext";
+import { FeedbackBox, type FeedbackVariant } from "@/shared/components/FeedbackBox";
 import { Button } from "@/shared/components/ui/button";
+import { CoachTournamentRegisterAction } from "@/modules/coach/components/CoachTournamentRegisterAction";
 import { TournamentHubFeedSection } from "@/modules/tournament-hub/components/tournament-hub-feed-section";
 import { TournamentHubAwardsSection } from "@/modules/tournament-hub/components/tournament-hub-awards-section";
 import { TournamentHubHero } from "@/modules/tournament-hub/components/tournament-hub-hero";
@@ -18,6 +21,11 @@ export function TournamentHubPage() {
   const { tournamentId = "" } = useParams<{ tournamentId: string }>();
   const navigate = useNavigate();
   const { role } = useAuth();
+  const [feedback, setFeedback] = useState<{
+    variant: FeedbackVariant;
+    title: string;
+    description?: string;
+  } | null>(null);
   const {
     detailQuery,
     rankingsQuery,
@@ -77,15 +85,40 @@ export function TournamentHubPage() {
           <ArrowLeft className="h-3 w-3" aria-hidden />
           Voltar
         </button>
-        {role === "organization" ? (
-          <Button asChild size="sm" variant="outline">
-            <Link to={`/tournaments/${tournamentId}`}>
-              <Settings className="mr-1 h-3.5 w-3.5" aria-hidden />
-              Gerenciar
-            </Link>
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {role === "coach" ? (
+            <CoachTournamentRegisterAction
+              tournament={tournament}
+              onFeedback={(nextFeedback) =>
+                setFeedback({
+                  variant: nextFeedback.variant,
+                  title: nextFeedback.title,
+                  description: nextFeedback.description,
+                })
+              }
+            />
+          ) : null}
+          {role === "organization" ? (
+            <Button asChild size="sm" variant="outline">
+              <Link to={`/tournaments/${tournamentId}`}>
+                <Settings className="mr-1 h-3.5 w-3.5" aria-hidden />
+                Gerenciar
+              </Link>
+            </Button>
+          ) : null}
+        </div>
       </div>
+
+      {feedback ? (
+        <div className="mb-4">
+          <FeedbackBox
+            variant={feedback.variant}
+            title={feedback.title}
+            description={feedback.description}
+            onDismiss={() => setFeedback(null)}
+          />
+        </div>
+      ) : null}
 
       <TournamentHubHero tournament={tournament} matchCount={tournament.matches.length} />
 

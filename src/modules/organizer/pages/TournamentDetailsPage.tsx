@@ -334,6 +334,7 @@ export function TournamentDetailsPage() {
     matchGroups.total >= 1;
   const canCancel = isUpcoming || isInProgress;
   const canManageMatches = !isFinished && !isCanceled;
+  const canCreateMatch = canManageMatches && tournament.participatingTeams.length > 0;
 
   const notify = (variant: FeedbackVariant, title: string, description?: string) => {
     setFeedback({ variant, title, description });
@@ -433,7 +434,7 @@ export function TournamentDetailsPage() {
                   Encerrar campeonato
                 </Button>
               ) : null}
-              {canManageMatches ? (
+              {canCreateMatch ? (
                 <Button onClick={() => setCreateOpen(true)}>
                   <Plus className="mr-1 h-4 w-4" aria-hidden />
                   Criar partida
@@ -534,7 +535,7 @@ export function TournamentDetailsPage() {
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
             Agende a primeira partida antes de iniciar o campeonato.
           </p>
-          {canManageMatches ? (
+          {canCreateMatch ? (
             <Button className="mt-4" onClick={() => setCreateOpen(true)}>
               <Plus className="mr-1 h-4 w-4" aria-hidden />
               Criar partida

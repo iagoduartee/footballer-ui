@@ -232,17 +232,22 @@ export type OrganizerDashboardMatchApi = {
   tournamentId?: string;
   teamA?: string;
   teamB?: string;
+  teamAName?: string;
+  teamBName?: string;
   homeTeam?: string;
   awayTeam?: string;
   date?: string;
   scheduledAt?: string;
-  location?: string;
+  matchDate?: string | null;
+  location?: string | null;
   venue?: string;
   status?: string;
   scoreA?: number;
   scoreB?: number;
   homeScore?: number;
   awayScore?: number;
+  teamAScore?: number | null;
+  teamBScore?: number | null;
 };
 
 export type OrganizerDashboardHomeResponse = {

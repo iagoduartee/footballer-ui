@@ -132,6 +132,47 @@ function buildHubContent(item: FeedItem, now: Date): HubContent | null {
     };
   }
 
+  if (item.eventType === "TOURNAMENT_BEST_PLAYER") {
+    const tournamentName = readFeedString(item.payload, "tournamentName") ?? "Campeonato";
+    const statValue = readFeedNumber(item.payload, "statValue");
+    const statLabel = statValue != null ? `Nota ${statValue.toFixed(1)}` : null;
+
+    return {
+      icon: Trophy,
+      containerClass: "border-primary/30 bg-gradient-to-r from-primary/10 to-transparent",
+      iconClass: "bg-primary/15 text-primary",
+      title: `Craque do campeonato — ${tournamentName}`,
+      subtitle: [statLabel, timestamp].filter(Boolean).join(" · "),
+    };
+  }
+
+  if (item.eventType === "TOURNAMENT_TOP_SCORER") {
+    const tournamentName = readFeedString(item.payload, "tournamentName") ?? "Campeonato";
+    const goals = readFeedNumber(item.payload, "statValue") ?? readFeedNumber(item.payload, "goals") ?? 0;
+
+    return {
+      icon: Flame,
+      containerClass: "border-rose-400/30 bg-gradient-to-r from-rose-400/10 to-transparent",
+      iconClass: "bg-rose-400/15 text-rose-300",
+      title: `Artilheiro — ${tournamentName}`,
+      subtitle: [`${goals} gols`, timestamp].filter(Boolean).join(" · "),
+    };
+  }
+
+  if (item.eventType === "TOURNAMENT_TOP_ASSIST") {
+    const tournamentName = readFeedString(item.payload, "tournamentName") ?? "Campeonato";
+    const assists =
+      readFeedNumber(item.payload, "statValue") ?? readFeedNumber(item.payload, "assists") ?? 0;
+
+    return {
+      icon: Zap,
+      containerClass: "border-sky-400/30 bg-gradient-to-r from-sky-400/10 to-transparent",
+      iconClass: "bg-sky-400/15 text-sky-300",
+      title: `Lider de assistencias — ${tournamentName}`,
+      subtitle: [`${assists} assistencias`, timestamp].filter(Boolean).join(" · "),
+    };
+  }
+
   return null;
 }
 

@@ -440,17 +440,26 @@ function mapApiRegistrationStatus(status: ApiRegistrationStatus | null): Registr
 function mapApiMatchToOrganizerMatch(
   api: OrganizerDashboardMatchApi,
   fallbackTournamentId: string,
+  mode: "upcoming" | "recent" = "upcoming",
 ): OrganizerMatch | null {
   if (!api.id) return null;
 
-  const teamA = api.teamA ?? api.homeTeam;
-  const teamB = api.teamB ?? api.awayTeam;
-  const date = api.date ?? api.scheduledAt;
-  const location = api.location ?? api.venue;
+  const teamA = api.teamA ?? api.homeTeam ?? api.teamAName;
+  const teamB = api.teamB ?? api.awayTeam ?? api.teamBName;
+  const date = api.date ?? api.scheduledAt ?? api.matchDate ?? "";
+  const location = api.location ?? api.venue ?? "—";
+  const scoreA = api.scoreA ?? api.homeScore ?? api.teamAScore ?? undefined;
+  const scoreB = api.scoreB ?? api.awayScore ?? api.teamBScore ?? undefined;
 
-  if (!teamA || !teamB || !date || !location) {
+  if (!teamA || !teamB) {
     return null;
   }
+
+  const status: MatchStatus = api.status
+    ? mapMatchStatus(api.status)
+    : mode === "recent"
+      ? "Finished"
+      : "Scheduled";
 
   return {
     id: api.id,
@@ -459,20 +468,21 @@ function mapApiMatchToOrganizerMatch(
     teamB,
     date,
     location,
-    status: mapMatchStatus(api.status),
-    scoreA: api.scoreA ?? api.homeScore,
-    scoreB: api.scoreB ?? api.awayScore,
+    status,
+    scoreA,
+    scoreB,
   };
 }
 
 function mapApiMatches(
   items: OrganizerDashboardMatchApi[] | undefined,
   tournamentId: string,
+  mode: "upcoming" | "recent" = "upcoming",
 ): OrganizerMatch[] {
   if (!items?.length) return [];
 
   return items
-    .map((item) => mapApiMatchToOrganizerMatch(item, tournamentId))
+    .map((item) => mapApiMatchToOrganizerMatch(item, tournamentId, mode))
     .filter((match): match is OrganizerMatch => match != null);
 }
 
@@ -526,10 +536,12 @@ export async function getOrganizerHome(): Promise<OrganizerHomeData> {
     upcomingMatches: mapApiMatches(
       response.activeTournament?.upcomingMatches,
       activeTournament?.id ?? "",
+      "upcoming",
     ),
     recentMatches: mapApiMatches(
       response.activeTournament?.recentMatches,
       activeTournament?.id ?? "",
+      "recent",
     ),
   };
 }

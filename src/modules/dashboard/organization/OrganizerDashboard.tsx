@@ -23,9 +23,6 @@ import {
 import { useOrganizerDashboard } from "@/modules/organizer/hooks/useOrganizerDashboard";
 import type { OrganizerMatch } from "@/modules/organizer/types/organizer.types";
 
-/** Placeholder até a API expor partidas por torneio na listagem. */
-const MOCK_TOURNAMENT_MATCHES_LABEL = "- partidas";
-
 type SectionHeaderProps = {
   readonly icon: ComponentType<{ className?: string }>;
   readonly title: string;
@@ -90,31 +87,33 @@ function MatchesList({ matches, emptyLabel, showScore }: MatchesListProps) {
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <ul className="divide-y divide-border">
         {matches.map((match) => (
-          <li
-            key={match.id}
-            className="flex items-center gap-3 px-3 py-2.5 text-sm transition-colors hover:bg-accent/40"
-          >
-            <div className="font-mono text-[11px] tabular-nums text-muted-foreground">
-              {formatMatchDate(match.date)}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 truncate font-medium">
-                <span className="truncate">{match.teamA}</span>
-                {showScore && match.scoreA !== undefined && match.scoreB !== undefined ? (
-                  <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
-                    {match.scoreA} - {match.scoreB}
-                  </span>
-                ) : (
-                  <span className="text-xs text-muted-foreground">x</span>
-                )}
-                <span className="truncate">{match.teamB}</span>
+          <li key={match.id}>
+            <Link
+              to={`/tournaments/${match.tournamentId}/matches/${match.id}`}
+              className="flex items-center gap-3 px-3 py-2.5 text-sm transition-colors hover:bg-accent/40"
+            >
+              <div className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                {match.date ? formatMatchDate(match.date) : "A definir"}
               </div>
-              <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                <MapPin className="h-3 w-3 shrink-0" aria-hidden />
-                {match.location}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 truncate font-medium">
+                  <span className="truncate">{match.teamA}</span>
+                  {showScore && match.scoreA !== undefined && match.scoreB !== undefined ? (
+                    <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
+                      {match.scoreA} - {match.scoreB}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">x</span>
+                  )}
+                  <span className="truncate">{match.teamB}</span>
+                </div>
+                <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <MapPin className="h-3 w-3 shrink-0" aria-hidden />
+                  {match.location}
+                </div>
               </div>
-            </div>
-            <MatchStatusBadge status={match.status} />
+              <MatchStatusBadge status={match.status} />
+            </Link>
           </li>
         ))}
       </ul>
@@ -144,6 +143,7 @@ export function OrganizerDashboard() {
   const upcoming = useMemo(() => upcomingMatches, [upcomingMatches]);
   const recent = useMemo(() => recentMatches, [recentMatches]);
   const totalMatches = upcoming.length + recent.length;
+  const canCreateMatch = (activeTournament?.approvedTeams ?? 0) > 0;
 
   if (isLoading) {
     return (
@@ -174,10 +174,12 @@ export function OrganizerDashboard() {
           </p>
           <h1 className="font-display text-3xl font-bold">{organizer.name}</h1>
         </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-1 h-4 w-4" aria-hidden />
-          Criar partida
-        </Button>
+        {canCreateMatch ? (
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="mr-1 h-4 w-4" aria-hidden />
+            Criar partida
+          </Button>
+        ) : null}
       </div>
 
       {feedback && (
@@ -302,9 +304,6 @@ export function OrganizerDashboard() {
                 >
                   {tournament.name}
                 </Link>
-                <span className="hidden text-xs sm:inline">
-                  <MockValue>{MOCK_TOURNAMENT_MATCHES_LABEL}</MockValue>
-                </span>
                 <TournamentStatusBadge status={tournament.status} />
               </li>
             ))}
