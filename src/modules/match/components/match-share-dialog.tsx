@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { Copy, Download, Instagram, Loader2, Share2, Sparkles } from "lucide-react";
-import { MatchShareSteps } from "@/modules/match/components/match-share-steps";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -16,7 +15,6 @@ import {
   copyMatchShareCaption,
   createMatchShareImage,
   downloadMatchShareImage,
-  MANUAL_INSTAGRAM_STORY_STEPS,
   openInstagramApp,
   shareMatchImageBestEffort,
 } from "@/modules/match/services/match-share-image.service";
@@ -34,7 +32,6 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
   const [isSharing, setIsSharing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [manualSteps, setManualSteps] = useState<readonly string[] | null>(null);
 
   const caption = buildMatchShareCaption(payload);
   const fileName = `footballer-${payload.playerName.toLowerCase().replace(/\s+/g, "-")}.png`;
@@ -43,7 +40,6 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
     setIsGenerating(true);
     setErrorMessage(null);
     setStatusMessage(null);
-    setManualSteps(null);
 
     try {
       const blob = await createMatchShareImage(payload);
@@ -82,14 +78,21 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
       return;
     }
     downloadMatchShareImage(imageBlob, fileName);
-    setManualSteps(MANUAL_INSTAGRAM_STORY_STEPS);
-    setStatusMessage("Card salvo! Siga os passos abaixo para postar nos Stories.");
+    setStatusMessage("Card salvo na galeria.");
   };
 
   const handleShare = async () => {
     if (!imageBlob) {
       return;
     }
+
+    if (!canAttemptNativeImageShare()) {
+      downloadMatchShareImage(imageBlob, fileName);
+      openInstagramApp();
+      setStatusMessage("Card salvo! Escolha ele na galeria dentro dos Stories.");
+      return;
+    }
+
     setIsSharing(true);
     setErrorMessage(null);
     try {
@@ -97,26 +100,12 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
       if (result.type === "cancelled") {
         return;
       }
-      if (result.type === "manual") {
-        setManualSteps(result.steps);
-      } else {
-        setManualSteps(null);
-      }
       setStatusMessage(result.message);
     } catch {
       setErrorMessage("Nao foi possivel compartilhar. Tente baixar o PNG.");
     } finally {
       setIsSharing(false);
     }
-  };
-
-  const handleOpenInstagram = () => {
-    if (imageBlob) {
-      downloadMatchShareImage(imageBlob, fileName);
-      setManualSteps(MANUAL_INSTAGRAM_STORY_STEPS);
-    }
-    openInstagramApp();
-    setStatusMessage("Instagram aberto. Escolha o card na galeria dentro dos Stories.");
   };
 
   const handleCopyCaption = async () => {
@@ -166,7 +155,6 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
         </div>
 
         <div className="space-y-3 px-5 pb-5">
-          {manualSteps ? <MatchShareSteps steps={manualSteps} /> : null}
 
           <Button
             type="button"
@@ -176,10 +164,12 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
           >
             {isSharing ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-            ) : (
+            ) : canAttemptNativeImageShare() ? (
               <Share2 className="h-4 w-4" aria-hidden />
+            ) : (
+              <Instagram className="h-4 w-4" aria-hidden />
             )}
-            {canAttemptNativeImageShare() ? "Compartilhar card" : "Salvar e ver passos"}
+            {canAttemptNativeImageShare() ? "Compartilhar card" : "Compartilhar no Instagram"}
           </Button>
 
           <div className="grid grid-cols-2 gap-2">
@@ -204,18 +194,6 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
               Copiar legenda
             </Button>
           </div>
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="w-full gap-2 text-muted-foreground"
-            onClick={handleOpenInstagram}
-            disabled={!imageBlob || isGenerating}
-          >
-            <Instagram className="h-3.5 w-3.5" aria-hidden />
-            Abrir Instagram (escolha o card na galeria)
-          </Button>
 
           {statusMessage ? (
             <p className="text-center text-xs text-primary">{statusMessage}</p>
