@@ -59,7 +59,7 @@ export const organizerVenues: readonly string[] = [
 
 const organizer: OrganizerProfile = {
   name: "Marta Ribeiro",
-  role: "Tournament Organizer",
+  role: "Organizador de torneios",
   organization: "Pitch11 Federation",
 };
 
@@ -676,7 +676,7 @@ export async function cancelOrganizerMatch(matchId: string): Promise<void> {
 function toIsoDateTime(value: string, fieldName: string): string {
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) {
-    throw new Error(`Data invalida para ${fieldName}.`);
+    throw new Error(`Data inválida para ${fieldName}.`);
   }
   return parsed.toISOString();
 }
@@ -687,7 +687,7 @@ function mapCreateInputToRequest(input: CreateTournamentInput): CreateTournament
     description: input.description.trim(),
     city: input.city.trim(),
     state: input.state.trim().toUpperCase(),
-    startDate: toIsoDateTime(input.startDate, "data de inicio"),
+    startDate: toIsoDateTime(input.startDate, "data de início"),
     endDate: toIsoDateTime(input.endDate, "data de fim"),
   };
 }
@@ -1094,7 +1094,7 @@ export async function finalizeOrganizerMatch(
   }
 
   throw new ApiError(
-    "Nao foi possivel confirmar a finalizacao da partida. Tente novamente.",
+    "Não foi possível confirmar a finalização da partida. Tente novamente.",
   );
 }
 

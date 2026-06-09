@@ -49,7 +49,7 @@ function PlayerInvitationsPage() {
         <p className="text-xs uppercase tracking-widest text-muted-foreground">Convites</p>
         <h1 className="font-display text-3xl font-bold">Convites para Times</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Revise ofertas de clubes e tecnicos em diferentes ligas.
+          Revise ofertas de clubes e técnicos em diferentes ligas.
         </p>
       </div>
 

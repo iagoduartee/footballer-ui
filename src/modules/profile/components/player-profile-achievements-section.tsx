@@ -126,7 +126,7 @@ function buildVisiblePills(
   if (stats.averageRating > 0) {
     pills.push({
       icon: TrendingUp,
-      label: "Media",
+      label: "Média",
       value: Number(stats.averageRating.toFixed(1)),
       tone: "info",
     });

@@ -63,7 +63,7 @@ export function PlayerEvaluationRow({
             variant="ghost"
             size="icon"
             className="h-8 w-8"
-            aria-label={`Ver estatisticas de ${player.name}`}
+            aria-label={`Ver estatísticas de ${player.name}`}
             onClick={() => setStatsOpen(true)}
           >
             <BarChart2 className="h-4 w-4" aria-hidden />

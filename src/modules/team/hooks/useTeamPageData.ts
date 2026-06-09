@@ -33,7 +33,7 @@ export function useTeamPageData() {
       setState({
         data: null,
         isLoading: false,
-        error: "Acesso ao time nao disponivel para este perfil.",
+        error: "Acesso ao time não disponível para este perfil.",
       });
       return;
     }
@@ -47,7 +47,7 @@ export function useTeamPageData() {
       setState({
         data: null,
         isLoading: false,
-        error: error instanceof Error ? error.message : "Nao foi possivel carregar o time.",
+        error: error instanceof Error ? error.message : "Não foi possível carregar o time.",
       });
     }
   }, [role]);

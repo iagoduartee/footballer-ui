@@ -131,7 +131,7 @@ export function useCoachMatchEvaluation({
   }, [context, isComplete, isReadOnly, players, submitMutation]);
 
   const errorMessage =
-    error instanceof Error ? error.message : isError ? "Nao foi possivel carregar a avaliacao." : null;
+    error instanceof Error ? error.message : isError ? "Não foi possível carregar a avaliação." : null;
 
   return {
     context,

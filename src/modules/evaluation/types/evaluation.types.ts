@@ -61,9 +61,9 @@ export const RATING_FIELDS: readonly {
   readonly key: PlayerRatingField;
   readonly label: string;
 }[] = [
-  { key: "tactical_rating", label: "Tatica" },
-  { key: "physical_rating", label: "Fisico" },
-  { key: "technical_rating", label: "Tecnico" },
+  { key: "tactical_rating", label: "Tática" },
+  { key: "physical_rating", label: "Físico" },
+  { key: "technical_rating", label: "Técnico" },
   { key: "team_play", label: "Trabalho em equipe" },
 ] as const;
 

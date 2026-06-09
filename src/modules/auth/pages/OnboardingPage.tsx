@@ -9,8 +9,8 @@ import { Button } from "@/shared/components/ui/button";
 
 const roleTitle: Record<OnboardingRole, string> = {
   player: "Jogador",
-  coach: "Tecnico",
-  organization: "Organizer",
+  coach: "Técnico",
+  organization: "Organizador",
 };
 
 export function OnboardingPage() {
@@ -63,7 +63,7 @@ export function OnboardingPage() {
               </p>
               <h1 className="mt-3 font-display text-4xl">Escolha seu papel</h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                Selecione como voce quer comecar no Footballer+.
+                Selecione como você quer começar no Footballer+.
               </p>
             </div>
 
@@ -75,7 +75,7 @@ export function OnboardingPage() {
           <div className="mx-auto max-w-xl">
             <Button type="button" variant="ghost" size="sm" onClick={goBack} className="mb-6">
               <ArrowLeft className="h-3.5 w-3.5" />
-              Voltar para papeis
+              Voltar para papéis
             </Button>
 
             <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">
@@ -83,13 +83,13 @@ export function OnboardingPage() {
             </p>
             <h1 className="mt-3 font-display text-3xl">Perfil de {roleTitle[selectedRole]}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Preencha alguns dados para ativarmos seu espaco.
+              Preencha alguns dados para ativarmos seu espaço.
             </p>
 
             {error && (
               <FeedbackBox
                 variant="error"
-                title="Nao foi possivel criar o perfil"
+                title="Não foi possível criar o perfil"
                 description={error}
                 className="mt-6"
               />

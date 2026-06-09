@@ -50,22 +50,22 @@ export function CreateTournamentDialog({
     event.preventDefault();
 
     if (!name.trim()) {
-      setError("O nome do campeonato e obrigatorio.");
+      setError("O nome do campeonato é obrigatório.");
       return;
     }
 
     if (!state.trim()) {
-      setError("O estado (UF) e obrigatorio.");
+      setError("O estado (UF) é obrigatório.");
       return;
     }
 
     if (!city.trim()) {
-      setError("A cidade e obrigatoria.");
+      setError("A cidade é obrigatória.");
       return;
     }
 
     if (!startDate || !endDate) {
-      setError("Preencha a data de inicio e termino.");
+      setError("Preencha a data de início e término.");
       return;
     }
 
@@ -74,7 +74,7 @@ export function CreateTournamentDialog({
       const endDateTime = new Date(endDate).toISOString();
 
       if (new Date(endDateTime).getTime() < new Date(startDateTime).getTime()) {
-        setError("A data de termino deve ser maior ou igual ao inicio.");
+        setError("A data de término deve ser maior ou igual ao início.");
         return;
       }
 
@@ -90,7 +90,7 @@ export function CreateTournamentDialog({
       reset();
       onOpenChange(false);
     } catch {
-      setError("Nao foi possivel criar o campeonato. Tente novamente.");
+      setError("Não foi possível criar o campeonato. Tente novamente.");
     }
   };
 
@@ -107,7 +107,7 @@ export function CreateTournamentDialog({
           <DialogHeader>
             <DialogTitle className="font-display">Criar campeonato</DialogTitle>
             <DialogDescription>
-              Defina os dados do campeonato. Partidas e equipas podem ser adicionadas depois.
+              Defina os dados do campeonato. Partidas e equipes podem ser adicionadas depois.
             </DialogDescription>
           </DialogHeader>
 
@@ -126,12 +126,12 @@ export function CreateTournamentDialog({
 
           <div>
             <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-              Descricao
+              Descrição
             </label>
             <Textarea
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="Formato, periodo, clubes participantes..."
+              placeholder="Formato, período, clubes participantes..."
               className="min-h-[90px] resize-none"
               disabled={isSubmitting}
             />
@@ -165,7 +165,7 @@ export function CreateTournamentDialog({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <DatePickerField
-              label="Data de inicio"
+              label="Data de início"
               value={startDate}
               disabled={isSubmitting}
               onChange={(date) => {
@@ -176,7 +176,7 @@ export function CreateTournamentDialog({
               }}
             />
             <DatePickerField
-              label="Data de termino"
+              label="Data de término"
               value={endDate}
               disabled={isSubmitting}
               onChange={setEndDate}

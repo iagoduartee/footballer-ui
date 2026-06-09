@@ -8,8 +8,8 @@ import { Button } from "@/shared/components/ui/button";
 
 const asideCards = [
   { title: "Jogador", description: "Mostre carreira" },
-  { title: "Tecnico", description: "Monte elenco" },
-  { title: "Organizer", description: "Crie torneios" },
+  { title: "Técnico", description: "Monte elenco" },
+  { title: "Organizador", description: "Crie torneios" },
 ];
 
 export function RegisterPage() {
@@ -26,12 +26,12 @@ export function RegisterPage() {
           Todas as oportunidades.
         </>
       }
-      asideDescription="Cadastre-se para escolher seu perfil e ativar seu espaco no futebol."
+      asideDescription="Cadastre-se para escolher seu perfil e ativar seu espaço no futebol."
       asideCards={asideCards}
     >
       <h1 className="font-display text-3xl">Crie sua conta</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Depois do cadastro, voce escolhera seu papel na plataforma.
+        Depois do cadastro, você escolherá seu papel na plataforma.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
@@ -87,7 +87,7 @@ export function RegisterPage() {
         />
 
         {error && (
-          <FeedbackBox variant="error" title="Nao foi possivel criar a conta" description={error} />
+          <FeedbackBox variant="error" title="Não foi possível criar a conta" description={error} />
         )}
 
         <Button type="submit" className="h-10 w-full" disabled={isSubmitting}>
@@ -97,7 +97,7 @@ export function RegisterPage() {
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Ja tem uma conta?{" "}
+        Já tem uma conta?{" "}
         <Link to="/login" className="font-semibold text-primary hover:underline">
           Entrar
         </Link>

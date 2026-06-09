@@ -73,7 +73,7 @@ export function CoachOnboardingModal({
       return;
     }
     if (step === "location" && (!city.trim() || !state.trim())) {
-      setError("Cidade e estado sao obrigatorios.");
+      setError("Cidade e estado são obrigatórios.");
       return;
     }
     if (step === "description") {
@@ -91,7 +91,7 @@ export function CoachOnboardingModal({
           setError(
             submitError instanceof ApiError
               ? submitError.message
-              : "Nao foi possivel criar o clube. Tente novamente.",
+              : "Não foi possível criar o clube. Tente novamente.",
           );
         }
       })();
@@ -149,7 +149,7 @@ export function CoachOnboardingModal({
                         autoFocus
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="ex.: Atletico Vitoria FC"
+                        placeholder="ex.: Atlético Vitória FC"
                         className="h-11 text-base"
                       />
 
@@ -166,8 +166,8 @@ export function CoachOnboardingModal({
                   {step === "location" && (
                     <StepShell
                       eyebrow="Passo 2 de 3"
-                      title="Onde voces jogam?"
-                      subtitle="Sua base — usada para sugerir campeonatos da regiao."
+                      title="Onde vocês jogam?"
+                      subtitle="Sua base — usada para sugerir campeonatos da região."
                     >
                       <div className="grid grid-cols-3 gap-3">
                         <div className="col-span-2">
@@ -197,7 +197,7 @@ export function CoachOnboardingModal({
                       </div>
                       <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
                         <MapPin className="h-3 w-3 text-primary" aria-hidden />
-                        Priorizamos campeonatos proximos a voce.
+                        Priorizamos campeonatos próximos a você.
                       </p>
                     </StepShell>
                   )}
@@ -206,16 +206,16 @@ export function CoachOnboardingModal({
                     <StepShell
                       eyebrow="Passo 3 de 3"
                       title="Conte um pouco sobre o clube"
-                      subtitle="Um texto curto ajuda jogadores a decidir. Voce pode editar depois."
+                      subtitle="Um texto curto ajuda jogadores a decidir. Você pode editar depois."
                     >
                       <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                        Descricao{" "}
+                        Descrição{" "}
                         <span className="text-muted-foreground/60">(opcional)</span>
                       </label>
                       <Textarea
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Fundado por apaixonados pelo futsal, foco no jogo coletivo e formacao de jovens..."
+                        placeholder="Fundado por apaixonados pelo futsal, foco no jogo coletivo e formação de jovens..."
                         className="min-h-[120px] resize-none"
                       />
                     </StepShell>
@@ -279,7 +279,7 @@ export function CoachOnboardingModal({
         </div>
         <DialogTitle className="sr-only">Criar seu clube</DialogTitle>
         <DialogDescription className="sr-only">
-          Fluxo guiado para criar o primeiro clube como tecnico.
+          Fluxo guiado para criar o primeiro clube como técnico.
         </DialogDescription>
       </DialogContent>
     </Dialog>
@@ -300,7 +300,7 @@ function IntroStep({ onStart }: { readonly onStart: () => void }) {
         <Shield className="h-8 w-8 text-primary" aria-hidden />
       </div>
       <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
-        Bem-vindo, tecnico
+        Bem-vindo, técnico
       </p>
       <h2 className="mt-2 font-display text-3xl font-bold leading-tight sm:text-[2rem]">
         Falta um passo antes de
@@ -308,8 +308,8 @@ function IntroStep({ onStart }: { readonly onStart: () => void }) {
         entrar em campo.
       </h2>
       <p className="mx-auto mt-3 max-w-sm text-sm text-muted-foreground">
-        Crie seu clube para montar o elenco, participar de competicoes e gerenciar cada
-        partida em um so lugar.
+        Crie seu clube para montar o elenco, participar de competições e gerenciar cada
+        partida em um só lugar.
       </p>
 
       <ul className="mx-auto mt-6 grid max-w-sm grid-cols-1 gap-2 text-left sm:grid-cols-2">
@@ -410,7 +410,7 @@ function LogoPicker({
         />
       </label>
       <div className="flex-1 text-xs text-muted-foreground">
-        Envie um escudo ou pule — voce pode adicionar depois nas configuracoes do clube.
+        Envie um escudo ou pule — você pode adicionar depois nas configurações do clube.
         {value ? (
           <button
             type="button"
@@ -448,9 +448,9 @@ function SuccessStep({
           )}
         </div>
       </div>
-      <h2 className="mt-6 font-display text-3xl font-bold">Seu clube esta pronto.</h2>
+      <h2 className="mt-6 font-display text-3xl font-bold">Seu clube está pronto.</h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">{teamName}</span> ja esta em campo. Hora de
+        <span className="font-medium text-foreground">{teamName}</span> já está em campo. Hora de
         montar o elenco.
       </p>
 

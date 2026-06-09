@@ -55,7 +55,7 @@ export function useOrganizerMatchDetails(
     async (draft: OrganizerMatchStatisticsDraft) => {
       const tournamentId = query.data?.match.tournamentId;
       if (!tournamentId) {
-        throw new Error("Torneio da partida nao encontrado.");
+        throw new Error("Torneio da partida não encontrado.");
       }
 
       await finalizeMutation.mutateAsync({

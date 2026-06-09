@@ -84,7 +84,7 @@ export async function createMatchShareImage(payload: MatchSharePayload): Promise
 
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    throw new Error("Nao foi possivel gerar a imagem.");
+    throw new Error("Não foi possível gerar a imagem.");
   }
 
   drawPitchStripes(ctx);
@@ -103,7 +103,7 @@ export async function createMatchShareImage(payload: MatchSharePayload): Promise
 
   ctx.fillStyle = COLORS.muted;
   ctx.font = "600 28px Inter, sans-serif";
-  ctx.fillText("RELATORIO DA PARTIDA", WIDTH / 2, 268);
+  ctx.fillText("RELATÓRIO DA PARTIDA", WIDTH / 2, 268);
 
   ctx.fillStyle = COLORS.foreground;
   ctx.font = "bold 72px Oswald, Inter, sans-serif";
@@ -270,7 +270,7 @@ export async function shareMatchImageBestEffort(
   downloadMatchShareImage(blob, fileName);
   return {
     type: "manual",
-    message: "Card salvo! O Instagram nao recebe a imagem automaticamente pela web.",
+    message: "Card salvo! O Instagram não recebe a imagem automaticamente pela web.",
     steps: MANUAL_INSTAGRAM_STORY_STEPS,
   };
 }
@@ -312,7 +312,7 @@ async function convertImageBlobToJpeg(blob: Blob, quality = 0.92): Promise<Blob>
     canvas.height = image.naturalHeight;
     const context = canvas.getContext("2d");
     if (!context) {
-      throw new Error("Canvas indisponivel.");
+      throw new Error("Canvas indisponível.");
     }
     context.drawImage(image, 0, 0);
     const jpegBlob = await canvasToBlob(canvas, "image/jpeg", quality);

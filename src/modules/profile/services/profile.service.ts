@@ -136,7 +136,7 @@ export async function getPublicPlayerProfile(
 ): Promise<PlayerProfile> {
   const trimmed = playerId.trim();
   if (!trimmed) {
-    throw new ApiError("Perfil nao encontrado.", 400);
+    throw new ApiError("Perfil não encontrado.", 400);
   }
 
   const response = await httpClient.get<PlayerProfileApi>(

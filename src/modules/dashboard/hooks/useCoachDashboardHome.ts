@@ -40,7 +40,7 @@ export function useCoachDashboardHome() {
         setState({
           data: null,
           isLoading: false,
-          error: error instanceof Error ? error.message : "Nao foi possivel carregar o dashboard.",
+          error: error instanceof Error ? error.message : "Não foi possível carregar o dashboard.",
         });
       }
     })();

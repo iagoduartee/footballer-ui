@@ -85,7 +85,7 @@ export const COACH_TEAM_PLAYER_REMOVAL_ENABLED = false;
 
 export async function removeCoachTeamPlayer(rosterPlayerId: string): Promise<void> {
   if (!COACH_TEAM_PLAYER_REMOVAL_ENABLED) {
-    throw new Error("Remocao de jogador ainda nao esta disponivel. Aguardando contrato da API.");
+    throw new Error("Remoção de jogador ainda não está disponível. Aguardando contrato da API.");
   }
   await httpClient.delete(`/coaches/me/team/players/${encodeURIComponent(rosterPlayerId)}`);
 }

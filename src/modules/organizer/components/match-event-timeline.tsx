@@ -36,7 +36,7 @@ export function MatchEventTimeline({
     return (
       <div className="rounded-xl border border-dashed border-border bg-card/40 px-4 py-8 text-center">
         <p className="text-sm text-muted-foreground">
-          Nenhum evento registrado ainda. Adicione gols e cartoes para montar a timeline.
+          Nenhum evento registrado ainda. Adicione gols e cartões para montar a timeline.
         </p>
       </div>
     );
@@ -77,7 +77,7 @@ export function MatchEventTimeline({
                 {event.type === "GOAL" && relatedPlayerName ? (
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                     <MatchEventTypeIcon type="ASSIST" />
-                    <span>Assistencia: {relatedPlayerName}</span>
+                    <span>Assistência: {relatedPlayerName}</span>
                   </p>
                 ) : null}
               </div>

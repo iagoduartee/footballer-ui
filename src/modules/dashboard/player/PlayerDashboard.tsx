@@ -69,8 +69,8 @@ export function PlayerDashboard() {
             variant: "success",
             title: "Convite aceito",
             description: invite?.team.name
-              ? `Voce aceitou o convite de ${invite.team.name}.`
-              : "Voce aceitou o convite.",
+              ? `Você aceitou o convite de ${invite.team.name}.`
+              : "Você aceitou o convite.",
           });
         } else {
           await declineTeamInvitation(invitationId);
@@ -78,8 +78,8 @@ export function PlayerDashboard() {
             variant: "success",
             title: "Convite recusado",
             description: invite?.team.name
-              ? `Voce recusou o convite de ${invite.team.name}.`
-              : "Voce recusou o convite.",
+              ? `Você recusou o convite de ${invite.team.name}.`
+              : "Você recusou o convite.",
           });
         }
         void queryClient.invalidateQueries({ queryKey: invitationKeys.pendingCount() });
@@ -90,8 +90,8 @@ export function PlayerDashboard() {
           variant: "error",
           title:
             action === "accept"
-              ? "Nao foi possivel aceitar o convite"
-              : "Nao foi possivel recusar o convite",
+              ? "Não foi possível aceitar o convite"
+              : "Não foi possível recusar o convite",
           description: apiErr.message,
         });
       } finally {
@@ -137,7 +137,7 @@ export function PlayerDashboard() {
     return (
       <DashboardShell>
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">
-          {error ?? "Nao foi possivel carregar o dashboard."}
+          {error ?? "Não foi possível carregar o dashboard."}
         </div>
       </DashboardShell>
     );
@@ -177,22 +177,22 @@ export function PlayerDashboard() {
           <div>
             <div className="mb-2 flex items-center justify-between">
               <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                Resumo de Desempenho · Ultimos 5
+                Resumo de Desempenho · Últimos 5
               </h2>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <PerfStat
-                label="Nota Media"
+                label="Nota Média"
                 value={avgRating != null ? <RatingBadge rating={avgRating} /> : "-"}
                 icon={Star}
               />
               <PerfStat label="Gols" value={goals} icon={Target} />
-              <PerfStat label="Assistencias" value={assists} icon={Trophy} />
+              <PerfStat label="Assistências" value={assists} icon={Trophy} />
               <PerfStat
                 label="Melhor Nota"
                 value={bestRating != null ? <RatingBadge rating={bestRating} /> : "-"}
                 icon={TrendingUp}
-                hint="Pico nos ultimos 5"
+                hint="Pico nos últimos 5"
               />
             </div>
           </div>
@@ -208,7 +208,7 @@ export function PlayerDashboard() {
                 to="/profile"
                 className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
-                Historico completo <ArrowRight className="h-3 w-3" />
+                Histórico completo <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
             <MatchHistoryTable

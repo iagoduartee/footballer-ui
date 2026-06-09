@@ -55,12 +55,12 @@ export function PlayerMatchStatsDialog({
 
         {!matchStats.played ? (
           <p className="rounded-md border border-dashed border-border bg-muted/20 px-3 py-4 text-center text-sm text-muted-foreground">
-            Nao participou desta partida.
+            Não participou desta partida.
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <StatItem label="Gols" value={matchStats.goals} />
-            <StatItem label="Assistencias" value={matchStats.assists} />
+            <StatItem label="Assistências" value={matchStats.assists} />
             <StatItem label="CA" value={matchStats.yellow} />
             <StatItem label="CV" value={matchStats.red} />
           </div>

@@ -51,15 +51,15 @@ export function CoachTournamentRegisterAction({
       await register(tournament.id);
       onFeedback?.({
         variant: "success",
-        title: "Inscricao enviada",
-        description: `${teamName} solicitou participacao no campeonato ${tournament.name}. Aguarde aprovacao do organizador.`,
+        title: "Inscrição enviada",
+        description: `${teamName} solicitou participação no campeonato ${tournament.name}. Aguarde aprovação do organizador.`,
       });
       setConfirmOpen(false);
     } catch (error) {
       const description =
         error instanceof ApiError
           ? error.message
-          : "Nao foi possivel enviar a inscricao. Tente novamente.";
+          : "Não foi possível enviar a inscrição. Tente novamente.";
       onFeedback?.({
         variant: "error",
         title: "Falha ao inscrever equipe",

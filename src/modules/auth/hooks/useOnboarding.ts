@@ -77,7 +77,7 @@ export function useOnboarding() {
     try {
       const created = await createCoachProfile(payload);
       if (!created.id) {
-        throw new Error("Perfil de tecnico criado sem identificador.");
+        throw new Error("Perfil de técnico criado sem identificador.");
       }
 
       completeRole("coach", {

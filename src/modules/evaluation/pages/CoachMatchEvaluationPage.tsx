@@ -49,7 +49,7 @@ export function CoachMatchEvaluationPage() {
     setFeedback({
       variant: "info",
       title: "Rascunho salvo",
-      description: "Salvo nesta sessao. Voce pode continuar editando antes de enviar.",
+      description: "Salvo nesta sessão. Você pode continuar editando antes de enviar.",
     });
   };
 
@@ -59,7 +59,7 @@ export function CoachMatchEvaluationPage() {
       setConfirmOpen(false);
       setFeedback({
         variant: "success",
-        title: "Avaliacoes enviadas",
+        title: "Avaliações enviadas",
         description: "As notas dos jogadores foram registradas com sucesso.",
       });
       window.setTimeout(() => {
@@ -72,7 +72,7 @@ export function CoachMatchEvaluationPage() {
         description:
           submitError instanceof ApiError
             ? submitError.message
-            : "Nao foi possivel enviar as avaliacoes. Tente novamente.",
+            : "Não foi possível enviar as avaliações. Tente novamente.",
       });
     }
   };
@@ -81,7 +81,7 @@ export function CoachMatchEvaluationPage() {
     return (
       <div className="mx-auto flex min-h-[320px] max-w-7xl flex-col items-center justify-center gap-3 px-4 py-6 sm:px-6 lg:px-8">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden />
-        <p className="text-sm text-muted-foreground">Carregando avaliacao...</p>
+        <p className="text-sm text-muted-foreground">Carregando avaliação...</p>
       </div>
     );
   }
@@ -98,8 +98,8 @@ export function CoachMatchEvaluationPage() {
         </Link>
         <FeedbackBox
           variant="error"
-          title={isError ? "Nao foi possivel carregar a avaliacao" : "Avaliacao nao encontrada"}
-          description={error ?? "Esta avaliacao nao existe ou foi removida."}
+          title={isError ? "Não foi possível carregar a avaliação" : "Avaliação não encontrada"}
+          description={error ?? "Esta avaliação não existe ou foi removida."}
         />
       </div>
     );
@@ -154,7 +154,7 @@ export function CoachMatchEvaluationPage() {
             Jogadores da partida
           </h2>
           <p className="text-[11px] text-muted-foreground">
-            Avalie cada jogador de 1 a 5 estrelas nos quatro criterios.
+            Avalie cada jogador de 1 a 5 estrelas nos quatro critérios.
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -199,7 +199,7 @@ export function CoachMatchEvaluationPage() {
             </Button>
             <Button onClick={() => setConfirmOpen(true)} disabled={!isComplete || isSubmitting}>
               <Send className="mr-1 h-4 w-4" aria-hidden />
-              Enviar avaliacoes
+              Enviar avaliações
             </Button>
           </div>
         </FixedActionFooter>
@@ -208,9 +208,9 @@ export function CoachMatchEvaluationPage() {
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Enviar avaliacoes?</DialogTitle>
+            <DialogTitle>Enviar avaliações?</DialogTitle>
             <DialogDescription>
-              Apos o envio, as notas dos jogadores nao poderao ser editadas.
+              Após o envio, as notas dos jogadores não poderão ser editadas.
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">

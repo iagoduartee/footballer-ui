@@ -22,7 +22,7 @@ export function PlayerProfileMatchHistorySection({
   if (historyQuery.isLoading) {
     return (
       <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-        Carregando historico de partidas...
+        Carregando histórico de partidas...
       </div>
     );
   }
@@ -30,7 +30,7 @@ export function PlayerProfileMatchHistorySection({
   if (historyQuery.error) {
     return (
       <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">
-        Nao foi possivel carregar o historico de partidas.
+        Não foi possível carregar o histórico de partidas.
       </div>
     );
   }
@@ -39,7 +39,7 @@ export function PlayerProfileMatchHistorySection({
     <div>
       <div className="mb-2 flex items-center justify-between">
         <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Historico de Partidas
+          Histórico de Partidas
         </h2>
         <span className="text-xs text-muted-foreground">{totalMatches} partidas</span>
       </div>
@@ -68,7 +68,7 @@ export function PlayerProfileMatchHistorySection({
         </>
       ) : (
         <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-          Nenhuma partida registrada no historico.
+          Nenhuma partida registrada no histórico.
         </p>
       )}
     </div>

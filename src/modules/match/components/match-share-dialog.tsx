@@ -52,7 +52,7 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
         return url;
       });
     } catch {
-      setErrorMessage("Nao foi possivel gerar o card. Tente novamente.");
+      setErrorMessage("Não foi possível gerar o card. Tente novamente.");
     } finally {
       setIsGenerating(false);
     }
@@ -102,7 +102,7 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
       }
       setStatusMessage(result.message);
     } catch {
-      setErrorMessage("Nao foi possivel compartilhar. Tente baixar o PNG.");
+      setErrorMessage("Não foi possível compartilhar. Tente baixar o PNG.");
     } finally {
       setIsSharing(false);
     }
@@ -111,9 +111,9 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
   const handleCopyCaption = async () => {
     try {
       await copyMatchShareCaption(caption);
-      setStatusMessage("Legenda copiada para a area de transferencia.");
+      setStatusMessage("Legenda copiada para a área de transferência.");
     } catch {
-      setErrorMessage("Nao foi possivel copiar a legenda.");
+      setErrorMessage("Não foi possível copiar a legenda.");
     }
   };
 
@@ -126,7 +126,7 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
             Compartilhar nos Stories
           </DialogTitle>
           <DialogDescription>
-            Pela web, a imagem nao entra sozinha no Instagram. Salve o card e publique manualmente
+            Pela web, a imagem não entra sozinha no Instagram. Salve o card e publique manualmente
             nos Stories.
           </DialogDescription>
         </DialogHeader>
@@ -148,7 +148,7 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
             ) : null}
             {!isGenerating && !previewUrl ? (
               <div className="flex h-full items-center justify-center px-4 text-center text-xs text-muted-foreground">
-                Preview indisponivel
+                Preview indisponível
               </div>
             ) : null}
           </div>

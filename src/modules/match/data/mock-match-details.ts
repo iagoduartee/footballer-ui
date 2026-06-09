@@ -20,26 +20,26 @@ type PlayerStatSeed = {
 };
 
 const PORTO_STATS: Record<string, PlayerStatSeed> = {
-  "p-fcp-1": { rating: 7.2, coachFeedback: "Seguranca solida entre os postes, distribuicao precisa." },
-  "p-fcp-2": { goals: 1, rating: 8.1, coachFeedback: "Leitura defensiva impecavel e saida limpa de bola." },
-  "p-fcp-3": { assists: 1, rating: 8.4, coachFeedback: "Excelente movimentacao entre as linhas e transicoes defensivas fortes." },
+  "p-fcp-1": { rating: 7.2, coachFeedback: "Segurança sólida entre os postes, distribuição precisa." },
+  "p-fcp-2": { goals: 1, rating: 8.1, coachFeedback: "Leitura defensiva impecável e saída limpa de bola." },
+  "p-fcp-3": { assists: 1, rating: 8.4, coachFeedback: "Excelente movimentação entre as linhas e transições defensivas fortes." },
   "p-fcp-4": { rating: 7.0 },
   "p-fcp-5": { yellowCards: 1, rating: 6.5, coachFeedback: "Competitivo, mas precisa controlar o timing dos desarmes." },
   "p-fcp-6": { rating: 7.6, coachFeedback: "Recuperou bolas no meio-campo com intensidade constante." },
   "p-fcp-7": { goals: 1, rating: 8.0, coachFeedback: "Atacou bem o corredor e finalizou com frieza." },
   "p-fcp-8": { rating: 6.8 },
-  "p-fcp-9": { name: "Iago Dias", goals: 1, assists: 1, rating: 9.3, isMvp: true, coachFeedback: "Decisivo em todos os momentos-chave. Referencia ofensiva da partida." },
-  "p-fcp-10": { rating: 7.4, coachFeedback: "Boa referencia na area e movimentacao inteligente." },
+  "p-fcp-9": { name: "Iago Dias", goals: 1, assists: 1, rating: 9.3, isMvp: true, coachFeedback: "Decisivo em todos os momentos-chave. Referência ofensiva da partida." },
+  "p-fcp-10": { rating: 7.4, coachFeedback: "Boa referência na área e movimentação inteligente." },
   "p-fcp-11": { rating: 6.2 },
 };
 
 const BENFICA_STATS: Record<string, PlayerStatSeed> = {
   "p-slb-1": { rating: 6.9 },
-  "p-slb-2": { yellowCards: 1, rating: 5.8, coachFeedback: "Dificuldade em conter as infiltracoes pelo corredor central." },
+  "p-slb-2": { yellowCards: 1, rating: 5.8, coachFeedback: "Dificuldade em conter as infiltrações pelo corredor central." },
   "p-slb-3": { rating: 6.4 },
   "p-slb-4": { rating: 6.0 },
-  "p-slb-5": { rating: 5.5, redCards: 1, coachFeedback: "Entrada tardia custou cartao vermelho e desequilibrou a defesa." },
-  "p-slb-6": { rating: 6.7, coachFeedback: "Trabalho defensivo consistente, mas pouca criacao na saida." },
+  "p-slb-5": { rating: 5.5, redCards: 1, coachFeedback: "Entrada tardia custou cartão vermelho e desequilibrou a defesa." },
+  "p-slb-6": { rating: 6.7, coachFeedback: "Trabalho defensivo consistente, mas pouca criação na saída." },
   "p-slb-7": { rating: 7.1, coachFeedback: "Melhor fase ofensiva da equipe no segundo tempo." },
   "p-slb-8": { rating: 6.3 },
   "p-slb-9": { rating: 5.9 },

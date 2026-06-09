@@ -136,7 +136,7 @@ export type CoachDashboardTeamApi = {
     id: string;
     playerId: string;
     playerName: string;
-    /** Posicao de futsal do jogador convidado (ex.: Fixo), quando o backend envia. */
+    /** Posição de futsal do jogador convidado (ex.: Fixo), quando o backend envia. */
     playerPosition?: string | null;
     /** Alternativa se a API expuser apenas `position` no item do convite. */
     position?: string | null;

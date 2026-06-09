@@ -50,7 +50,7 @@ function formatLocation(city: string | null | undefined, state: string | null | 
   }
   if (cityTrimmed) return cityTrimmed;
   if (stateTrimmed) return stateTrimmed;
-  return "Localizacao nao informada";
+  return "Localização não informada";
 }
 
 function StatBlock({ label, value }: { label: string; value: ReactNode }) {
@@ -99,10 +99,10 @@ export function PlayerProfileView({
       : `@${usernameRaw}`
     : "@sem-username";
   const age = getAgeFromBirthdate(user.birthdate);
-  const ageLabel = age !== null ? `${age} anos` : "Idade nao informada";
+  const ageLabel = age !== null ? `${age} anos` : "Idade não informada";
   const offersLabel = player.isAvailableForOffers
-    ? "Disponivel para propostas"
-    : "Indisponivel para propostas";
+    ? "Disponível para propostas"
+    : "Indisponível para propostas";
   const locationLabel = formatLocation(user.city, user.state);
   const aboutText = user.about?.trim();
   const avgRating = stats.averageRating > 0 ? stats.averageRating : null;
@@ -155,9 +155,9 @@ export function PlayerProfileView({
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatBlock label="Partidas Jogadas" value={stats.matchesPlayed} />
             <StatBlock label="Gols" value={stats.totalGoals} />
-            <StatBlock label="Assistencias" value={stats.totalAssists} />
+            <StatBlock label="Assistências" value={stats.totalAssists} />
             <StatBlock
-              label="Nota Media"
+              label="Nota Média"
               value={avgRating != null ? <RatingBadge rating={avgRating} /> : "-"}
             />
           </div>

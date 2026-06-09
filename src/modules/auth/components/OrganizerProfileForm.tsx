@@ -24,7 +24,7 @@ export function OrganizerProfileForm({ isSubmitting, onSubmit }: OrganizerProfil
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <FieldLabel>Nome da organizacao</FieldLabel>
+        <FieldLabel>Nome da organização</FieldLabel>
         <input
           className={onboardingFieldClassName}
           value={name}
@@ -34,7 +34,7 @@ export function OrganizerProfileForm({ isSubmitting, onSubmit }: OrganizerProfil
         />
       </div>
 
-      <SubmitProfileButton label="Criar perfil de organizer" isSubmitting={isSubmitting} />
+      <SubmitProfileButton label="Criar perfil de organizador" isSubmitting={isSubmitting} />
     </form>
   );
 }

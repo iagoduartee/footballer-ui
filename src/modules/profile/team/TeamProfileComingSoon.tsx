@@ -5,7 +5,7 @@ export function TeamProfileComingSoon() {
         <p className="text-xs uppercase tracking-widest text-muted-foreground">Perfil</p>
         <h1 className="mt-2 font-display text-3xl font-bold">Perfil de time em breve</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Estamos preparando uma experiencia de perfil para times.
+          Estamos preparando uma experiência de perfil para times.
         </p>
       </div>
     </div>

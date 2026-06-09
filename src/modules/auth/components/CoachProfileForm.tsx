@@ -34,7 +34,7 @@ export function CoachProfileForm({ isSubmitting, onSubmit }: CoachProfileFormPro
         </select>
       </div>
 
-      <SubmitProfileButton label="Criar perfil de tecnico" isSubmitting={isSubmitting} />
+      <SubmitProfileButton label="Criar perfil de técnico" isSubmitting={isSubmitting} />
     </form>
   );
 }

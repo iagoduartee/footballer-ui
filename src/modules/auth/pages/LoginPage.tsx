@@ -8,7 +8,7 @@ import { Button } from "@/shared/components/ui/button";
 
 const asideCards = [
   { title: "12K+", description: "Jogadores" },
-  { title: "1.4K", description: "Tecnicos" },
+  { title: "1.4K", description: "Técnicos" },
   { title: "280", description: "Torneios" },
 ];
 
@@ -22,10 +22,10 @@ export function LoginPage() {
         <>
           Construa sua carreira.
           <br />
-          Encontre o proximo clube.
+          Encontre o próximo clube.
         </>
       }
-      asideDescription="Jogadores, tecnicos e organizadores em uma rede profissional para o futebol moderno."
+      asideDescription="Jogadores, técnicos e organizadores em uma rede profissional para o futebol moderno."
       asideCards={asideCards}
     >
       <h1 className="font-display text-3xl">Bem-vindo de volta</h1>
@@ -52,7 +52,7 @@ export function LoginPage() {
         />
 
         {error && (
-          <FeedbackBox variant="error" title="Nao foi possivel entrar" description={error} />
+          <FeedbackBox variant="error" title="Não foi possível entrar" description={error} />
         )}
 
         <Button type="submit" className="h-10 w-full" disabled={isSubmitting}>

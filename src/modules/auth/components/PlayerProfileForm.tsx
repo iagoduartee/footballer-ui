@@ -52,7 +52,7 @@ export function PlayerProfileForm({ isSubmitting, onSubmit }: PlayerProfileFormP
     <form onSubmit={handleSubmit} className="space-y-4">
       <FormRow>
         <div>
-          <FieldLabel>Posicao</FieldLabel>
+          <FieldLabel>Posição</FieldLabel>
           <select
             className={onboardingFieldClassName}
             value={form.position}
@@ -100,7 +100,7 @@ export function PlayerProfileForm({ isSubmitting, onSubmit }: PlayerProfileFormP
           onChange={(event) => setForm({ ...form, isAvailableForOffers: event.target.checked })}
           className={onboardingCheckboxClassName}
         />
-        <span>Disponivel para propostas</span>
+        <span>Disponível para propostas</span>
         <span className="ml-auto text-xs text-muted-foreground">Clubes podem te encontrar</span>
       </label>
 

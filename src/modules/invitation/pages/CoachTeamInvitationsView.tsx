@@ -36,7 +36,7 @@ export function CoachTeamInvitationsView() {
         <p className="text-xs uppercase tracking-widest text-muted-foreground">Convites</p>
         <h1 className="font-display text-3xl font-bold">Convites enviados</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Acompanhe os convites para jogadores enviados em nome da sua equipa.
+          Acompanhe os convites para jogadores enviados em nome da sua equipe.
         </p>
       </div>
 
@@ -133,8 +133,8 @@ function CoachSentInviteRow({ invite }: { invite: Invite }) {
             variant="outline"
             disabled
             className="border-destructive/40 text-destructive"
-            title="Cancelamento de convite ainda nao disponivel na API."
-            aria-label="Cancelar convite indisponivel, API em desenvolvimento"
+            title="Cancelamento de convite ainda não disponível na API."
+            aria-label="Cancelar convite indisponível, API em desenvolvimento"
           >
             <X className="mr-1 h-4 w-4" aria-hidden />
             Cancelar

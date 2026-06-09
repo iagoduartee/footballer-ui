@@ -43,7 +43,7 @@ export function shortTeamName(name: string): string {
 export function getMatchStatusLabel(status: MatchDetailsStatus): string {
   if (status === "FINISHED") return "Finalizada";
   if (status === "CREATED") return "Criada";
-  return "Aguardando avaliacoes";
+  return "Aguardando avaliações";
 }
 
 export function findMvpPlayer(match: MatchDetails): MatchDetailsPlayerPerformance | null {

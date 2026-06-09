@@ -21,7 +21,7 @@ export function CoachProfileManagementActions() {
       <Button type="button" size="sm" variant="outline" asChild>
         <Link to={APP_ROUTE_PATHS.evaluations}>
           <ClipboardList className="mr-2 h-4 w-4" aria-hidden />
-          Avaliacoes
+          Avaliações
         </Link>
       </Button>
     </div>

@@ -75,7 +75,7 @@ export function FutsalPositionBadge({ value }: { value: string }) {
     return (
       <span
         className="inline-flex h-6 min-w-[1.75rem] shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 px-1.5 text-[10px] font-medium text-muted-foreground"
-        title="Posicao desconhecida"
+        title="Posição desconhecida"
       >
         —
       </span>

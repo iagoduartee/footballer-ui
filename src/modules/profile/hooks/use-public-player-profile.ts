@@ -4,7 +4,7 @@ import { usePublicPlayerProfileQuery } from "@/modules/profile/queries/usePublic
 function resolvePublicProfileError(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 404) {
-      return "Perfil nao encontrado.";
+      return "Perfil não encontrado.";
     }
     return error.message;
   }
@@ -13,7 +13,7 @@ function resolvePublicProfileError(error: unknown): string {
     return error.message;
   }
 
-  return "Nao foi possivel carregar o perfil.";
+  return "Não foi possível carregar o perfil.";
 }
 
 export function usePublicPlayerProfile(playerId: string | undefined) {
@@ -23,7 +23,7 @@ export function usePublicPlayerProfile(playerId: string | undefined) {
   const isLoading = trimmed.length > 0 && query.isLoading;
   const error =
     trimmed.length === 0
-      ? "Perfil nao encontrado."
+      ? "Perfil não encontrado."
       : query.isError
         ? resolvePublicProfileError(query.error)
         : null;

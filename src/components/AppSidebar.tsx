@@ -72,17 +72,17 @@ export function AppSidebar() {
   const pathname = location.pathname;
   const pendingCountQuery = usePendingInvitationCountQuery(role === "player");
   const pendingCount = pendingCountQuery.data ?? 0;
-  const displayName = user?.name ?? "Usuario";
+  const displayName = user?.name ?? "Usuário";
   const roleLabel =
     role === "coach"
-      ? "Tecnico"
+      ? "Técnico"
       : role === "player"
         ? "Jogador"
         : role === "team"
           ? "Equipe"
           : role === "organization"
             ? "Organizador"
-            : "Usuario";
+            : "Usuário";
   const avatarInitials = displayName
     .split(" ")
     .filter(Boolean)

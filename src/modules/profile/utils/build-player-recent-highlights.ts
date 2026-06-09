@@ -42,7 +42,7 @@ export function buildPlayerRecentHighlights(
     if (match.assists >= 2) {
       highlights.push({
         id: `${match.id}-assists`,
-        label: `${match.assists} assistencias vs ${match.opponentShort}`,
+        label: `${match.assists} assistências vs ${match.opponentShort}`,
         date: match.date,
         tone: "info",
       });

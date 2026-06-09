@@ -14,7 +14,7 @@ export function buildPostMatchMessage(experience: PostMatchExperience): string {
     return "Você dominou o ataque hoje.";
   }
   if (experience.assists >= 2) {
-    return "Cerebro do ataque hoje.";
+    return "Cérebro do ataque hoje.";
   }
   if (experience.result === "W" && experience.rating != null && experience.rating >= 7.5) {
     return "Performance de elite na vitória.";
@@ -25,7 +25,7 @@ export function buildPostMatchMessage(experience: PostMatchExperience): string {
   if (experience.result === "D") {
     return "Pontinho importante somado.";
   }
-  return "Proxima é nossa. Bora pra cima.";
+  return "Próxima é nossa. Bora pra cima.";
 }
 
 export function buildPostMatchProgressionLines(
@@ -39,7 +39,7 @@ export function buildPostMatchProgressionLines(
     progression.currentAverageRating != null
   ) {
     lines.push(
-      `Media subiu para ${progression.currentAverageRating.toFixed(1)}`,
+      `Média subiu para ${progression.currentAverageRating.toFixed(1)}`,
     );
   }
   if (progression.isNewHighestRating && experience.rating != null) {

@@ -55,7 +55,7 @@ function RatingChartTooltip({
           {point.rating.toFixed(1)}
         </span>
         <span className="text-[10px] text-muted-foreground">
-          Media {point.average.toFixed(1)}
+          Média {point.average.toFixed(1)}
         </span>
       </div>
       <div className="mt-1 flex items-center gap-3 text-[11px] text-muted-foreground">
@@ -143,7 +143,7 @@ export function PlayerRatingEvolutionChart({ matches }: PlayerRatingEvolutionCha
             </h2>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Notas por partida com media movel de 3 jogos
+            Notas por partida com média móvel de 3 jogos
           </p>
         </div>
         <div className="flex gap-2 text-[11px]">
@@ -266,7 +266,7 @@ export function PlayerRatingEvolutionChart({ matches }: PlayerRatingEvolutionCha
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-0.5 w-3 rounded border-t border-dashed border-muted-foreground" />{" "}
-          Media movel
+          Média móvel
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Star className="h-3 w-3 text-amber-300" /> MVP

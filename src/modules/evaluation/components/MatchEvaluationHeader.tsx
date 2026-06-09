@@ -56,7 +56,7 @@ export function MatchEvaluationHeader({ context, isReadOnly }: MatchEvaluationHe
     <header className="mb-6 overflow-hidden rounded-xl border border-border bg-card">
       <div className="pitch-stripes h-2 w-full opacity-70" />
       <div className="p-5">
-        <p className="text-xs uppercase tracking-widest text-muted-foreground">Avaliacao de jogadores</p>
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">Avaliação de jogadores</p>
         <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">{context.coachTeamName}</h1>
 
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-widest text-muted-foreground">
@@ -76,7 +76,7 @@ export function MatchEvaluationHeader({ context, isReadOnly }: MatchEvaluationHe
 
         {isReadOnly ? (
           <span className="mt-4 inline-flex items-center rounded-md bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
-            Avaliacao concluida
+            Avaliação concluída
           </span>
         ) : null}
       </div>

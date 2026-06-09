@@ -53,7 +53,7 @@ export function MatchPlayerHighlights({
         <h2 className="font-display text-sm font-bold uppercase tracking-[0.22em] text-muted-foreground">
           Seus Destaques
         </h2>
-        <p className="mt-3 text-sm text-muted-foreground">Voce nao atuou nesta partida.</p>
+        <p className="mt-3 text-sm text-muted-foreground">Você não atuou nesta partida.</p>
       </section>
     );
   }

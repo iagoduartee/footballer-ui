@@ -32,7 +32,7 @@ function validateForm(form: RegisterFormState): string | null {
   }
 
   if (form.password !== form.confirmPassword) {
-    return "As senhas nao conferem.";
+    return "As senhas não conferem.";
   }
 
   return null;

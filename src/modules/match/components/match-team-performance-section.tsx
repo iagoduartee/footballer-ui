@@ -127,7 +127,7 @@ function TeamLineTable({
                       ) : null}
                       {isMe ? (
                         <span className="rounded-md border border-primary/40 bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-primary">
-                          Voce
+                          Você
                         </span>
                       ) : null}
                     </div>

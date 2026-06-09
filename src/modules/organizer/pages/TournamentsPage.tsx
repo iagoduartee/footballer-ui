@@ -25,7 +25,7 @@ export function TournamentsPage() {
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Campeonatos</p>
           <h1 className="font-display text-3xl font-bold">Gerir Campeonatos</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Crie novos campeonatos e acompanhe as competicoes em andamento.
+            Crie novos campeonatos e acompanhe as competições em andamento.
           </p>
         </div>
         <Button onClick={() => setOpen(true)}>
@@ -46,7 +46,7 @@ export function TournamentsPage() {
       )}
       {createError && (
         <div className="mb-4">
-          <FeedbackBox variant="error" title="Nao foi possivel criar o campeonato" description={createError} />
+          <FeedbackBox variant="error" title="Não foi possível criar o campeonato" description={createError} />
         </div>
       )}
 
@@ -61,7 +61,7 @@ export function TournamentsPage() {
                 <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">Partidas</th>
                 <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">Equipas</th>
                 <th className="hidden px-3 py-2.5 text-left font-medium md:table-cell">Criado em</th>
-                <th className="px-3 py-2.5 text-right font-medium">Acao</th>
+                <th className="px-3 py-2.5 text-right font-medium">Ação</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

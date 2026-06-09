@@ -69,11 +69,11 @@ export function CoachEvaluationAveragesSection({
         <div className="flex items-center gap-2">
           <ClipboardCheck className="h-4 w-4 text-primary" />
           <h2 className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Avaliacao do Tecnico
+            Avaliação do Técnico
           </h2>
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
-          Voce ainda nao avaliou este jogador em nenhuma partida.
+          Você ainda não avaliou este jogador em nenhuma partida.
         </p>
       </section>
     );
@@ -90,14 +90,14 @@ export function CoachEvaluationAveragesSection({
           <div className="flex flex-wrap items-center gap-2">
             <ClipboardCheck className="h-4 w-4 text-primary" />
             <h2 className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Avaliacao do Tecnico
+              Avaliação do Técnico
             </h2>
             <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
-              Visivel so para voce
+              Visível só para você
             </span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Media consolidada
+            Média consolidada
             {coachName ? ` de ${coachName}` : ""} · {averages.evaluationCount} partida
             {averages.evaluationCount === 1 ? "" : "s"}
           </p>

@@ -8,8 +8,8 @@ import type {
 } from "@/modules/organizer/types/organizer.types";
 
 const PLACEHOLDER_ORGANIZER: OrganizerProfile = {
-  name: "Organizer",
-  role: "Tournament Organizer",
+  name: "Organizador",
+  role: "Organizador de torneios",
   organization: "Pitch11 Federation",
 };
 

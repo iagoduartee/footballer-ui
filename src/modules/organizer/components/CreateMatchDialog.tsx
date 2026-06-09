@@ -88,10 +88,10 @@ export function CreateMatchDialog({
       return null;
     }
     if (availableTeams.length === 0) {
-      return "Nenhuma equipe aprovada neste torneio. Aprove inscricoes antes de criar partidas.";
+      return "Nenhuma equipe aprovada neste torneio. Aprove inscrições antes de criar partidas.";
     }
     if (availableTeams.length === 1) {
-      return "E necessario ter pelo menos duas equipes aprovadas para criar uma partida.";
+      return "É necessário ter pelo menos duas equipes aprovadas para criar uma partida.";
     }
     return null;
   }, [availableTeams.length, isLoadingTeams]);
@@ -125,8 +125,8 @@ export function CreateMatchDialog({
         teamsHelperMessage ?? "Selecione um torneio com pelo menos duas equipes aprovadas.",
       );
     }
-    if (!teamAId || !teamBId) return setError("As duas equipes sao obrigatorias.");
-    if (teamAId === teamBId) return setError("Equipe A e Equipe B nao podem ser iguais.");
+    if (!teamAId || !teamBId) return setError("As duas equipes são obrigatórias.");
+    if (teamAId === teamBId) return setError("Equipe A e Equipe B não podem ser iguais.");
 
     const normalizedLocation = location.trim();
 
@@ -145,7 +145,7 @@ export function CreateMatchDialog({
       setError(
         submitError instanceof ApiError
           ? submitError.message
-          : "Nao foi possivel criar a partida. Tente novamente.",
+          : "Não foi possível criar a partida. Tente novamente.",
       );
     }
   };

@@ -7,7 +7,7 @@ export function TeamDashboardComingSoon() {
         <p className="text-xs uppercase tracking-widest text-muted-foreground">Dashboard</p>
         <h1 className="mt-2 font-display text-3xl font-bold">Dashboard de time em breve</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Estamos preparando uma experiencia especifica para times.
+          Estamos preparando uma experiência específica para times.
         </p>
       </div>
     </DashboardShell>

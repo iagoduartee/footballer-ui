@@ -159,7 +159,7 @@ export function OrganizerDashboard() {
     return (
       <DashboardShell>
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">
-          {error ?? "Nao foi possivel carregar o dashboard."}
+          {error ?? "Não foi possível carregar o dashboard."}
         </div>
       </DashboardShell>
     );
@@ -170,7 +170,7 @@ export function OrganizerDashboard() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground">
-            Painel do Organizer
+            Painel do Organizador
           </p>
           <h1 className="font-display text-3xl font-bold">{organizer.name}</h1>
         </div>
@@ -232,7 +232,7 @@ export function OrganizerDashboard() {
                 label="Equipes"
                 value={activeTournament.approvedTeams}
               />
-              <FeaturedStat icon={CalendarDays} label="Proximas" value={upcoming.length} />
+              <FeaturedStat icon={CalendarDays} label="Próximas" value={upcoming.length} />
               <FeaturedStat icon={History} label="Disputadas" value={recent.length} />
             </div>
           </div>
@@ -240,7 +240,7 @@ export function OrganizerDashboard() {
       ) : (
         <div className="rounded-xl border border-dashed border-border bg-card/50 p-8 text-center">
           <p className="text-sm text-muted-foreground">
-            Nenhum torneio esta em andamento no momento.
+            Nenhum torneio está em andamento no momento.
           </p>
           <Button asChild variant="outline" size="sm" className="mt-3">
             <Link to="/tournaments">Ir para torneios</Link>
@@ -250,7 +250,7 @@ export function OrganizerDashboard() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section>
-          <SectionHeader icon={CalendarDays} title="Proximas partidas" count={upcoming.length} />
+          <SectionHeader icon={CalendarDays} title="Próximas partidas" count={upcoming.length} />
           <MatchesList matches={upcoming} emptyLabel="Nenhuma partida futura agendada." />
         </section>
 

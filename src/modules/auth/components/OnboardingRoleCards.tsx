@@ -20,17 +20,17 @@ const roleCards: RoleCard[] = [
   },
   {
     key: "coach",
-    label: "Tecnico",
+    label: "Técnico",
     icon: Users,
     tagline: "No banco",
     description: "Gerencie equipes, convide jogadores e avalie performances.",
   },
   {
     key: "organization",
-    label: "Organizer",
+    label: "Organizador",
     icon: Building2,
-    tagline: "Na competicao",
-    description: "Crie torneios, gerencie partidas e organize competicoes.",
+    tagline: "Na competição",
+    description: "Crie torneios, gerencie partidas e organize competições.",
   },
 ];
 

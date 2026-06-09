@@ -40,7 +40,7 @@ export function useInvitations() {
         setError(
           fetchError instanceof Error
             ? fetchError.message
-            : "Nao foi possivel carregar os convites.",
+            : "Não foi possível carregar os convites.",
         );
       } finally {
         if (mounted) {
@@ -83,15 +83,15 @@ export function useInvitations() {
         variant: "success",
         title: "Convite aceito",
         description: teamName
-          ? `Voce aceitou o convite de ${teamName}.`
-          : "Voce aceitou o convite.",
+          ? `Você aceitou o convite de ${teamName}.`
+          : "Você aceitou o convite.",
       });
       void queryClient.invalidateQueries({ queryKey: invitationKeys.pendingCount() });
     } catch (err) {
       const apiErr = normalizeApiError(err);
       setFeedback({
         variant: "error",
-        title: "Nao foi possivel aceitar o convite",
+        title: "Não foi possível aceitar o convite",
         description: apiErr.message,
       });
     } finally {
@@ -115,15 +115,15 @@ export function useInvitations() {
         variant: "success",
         title: "Convite recusado",
         description: teamName
-          ? `Voce recusou o convite de ${teamName}.`
-          : "Voce recusou o convite.",
+          ? `Você recusou o convite de ${teamName}.`
+          : "Você recusou o convite.",
       });
       void queryClient.invalidateQueries({ queryKey: invitationKeys.pendingCount() });
     } catch (err) {
       const apiErr = normalizeApiError(err);
       setFeedback({
         variant: "error",
-        title: "Nao foi possivel recusar o convite",
+        title: "Não foi possível recusar o convite",
         description: apiErr.message,
       });
     } finally {

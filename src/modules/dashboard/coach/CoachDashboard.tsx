@@ -90,7 +90,7 @@ export function CoachDashboard() {
   const [isSubmittingInvite, setIsSubmittingInvite] = useState(false);
 
   const hasTeam = Boolean(data?.team);
-  const coachName = data?.coach.user.name ?? user?.name ?? "Tecnico";
+  const coachName = data?.coach.user.name ?? user?.name ?? "Técnico";
   const teamName = data?.team?.name ?? "Meu clube";
   const apiPendingInvites = data?.team?.pendingInvites ?? [];
 
@@ -168,7 +168,7 @@ export function CoachDashboard() {
         const msg =
           err instanceof ApiError
             ? err.message
-            : "Nao foi possivel buscar jogadores. Tente novamente.";
+            : "Não foi possível buscar jogadores. Tente novamente.";
         setSearchError(msg);
         setSearchResults([]);
       })
@@ -218,13 +218,13 @@ export function CoachDashboard() {
                   <Shield className="h-7 w-7 text-primary" aria-hidden />
                 </div>
                 <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
-                  Dashboard do tecnico
+                  Dashboard do técnico
                 </p>
                 <h1 className="mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">
-                  Voce precisa de um clube antes de entrar em campo.
+                  Você precisa de um clube antes de entrar em campo.
                 </h1>
                 <p className="mt-3 max-w-lg text-sm text-muted-foreground">
-                  Campeonatos, convites de jogadores e avaliacoes de partida comecam pelo seu
+                  Campeonatos, convites de jogadores e avaliações de partida começam pelo seu
                   clube. Crie o seu em menos de um minuto e comece a gerenciar o elenco.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
@@ -297,7 +297,7 @@ export function CoachDashboard() {
       const msg =
         err instanceof ApiError
           ? err.message
-          : "Nao foi possivel enviar o convite. Tente novamente.";
+          : "Não foi possível enviar o convite. Tente novamente.";
       setFeedback({
         variant: "error",
         title: "Falha ao enviar convite",
@@ -368,8 +368,8 @@ export function CoachDashboard() {
                         Status
                       </th>
                       <th className="px-3 py-2.5 text-left font-medium">Data</th>
-                      <th className="px-3 py-2.5 text-left font-medium">Avaliacao</th>
-                      <th className="px-3 py-2.5 text-right font-medium">Acao</th>
+                      <th className="px-3 py-2.5 text-left font-medium">Avaliação</th>
+                      <th className="px-3 py-2.5 text-right font-medium">Ação</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">

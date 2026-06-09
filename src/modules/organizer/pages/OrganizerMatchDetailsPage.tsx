@@ -129,13 +129,13 @@ export function OrganizerMatchDetailsPage() {
           teamA: {
             id: "preview-team-a",
             name: previewMatch.teamA,
-            coach: { id: "preview-coach-a", name: "Tecnico A" },
+            coach: { id: "preview-coach-a", name: "Técnico A" },
             players: [],
           },
           teamB: {
             id: "preview-team-b",
             name: previewMatch.teamB,
-            coach: { id: "preview-coach-b", name: "Tecnico B" },
+            coach: { id: "preview-coach-b", name: "Técnico B" },
             players: [],
           },
         }
@@ -221,7 +221,7 @@ export function OrganizerMatchDetailsPage() {
       <div className="mx-auto max-w-3xl px-4 py-12">
         <FeedbackBox
           variant="error"
-          title="Nao foi possivel carregar a partida"
+          title="Não foi possível carregar a partida"
           description={error ?? undefined}
         />
       </div>
@@ -231,9 +231,9 @@ export function OrganizerMatchDetailsPage() {
   if (!localDraft || !effectiveMatch || !effectiveTournament) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 text-center">
-        <h1 className="font-display text-3xl font-bold">Partida nao encontrada</h1>
+        <h1 className="font-display text-3xl font-bold">Partida não encontrada</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Esta partida nao existe ou foi removida.
+          Esta partida não existe ou foi removida.
         </p>
         <Button asChild variant="outline" className="mt-4">
           <Link to="/tournaments">
@@ -329,7 +329,7 @@ export function OrganizerMatchDetailsPage() {
     setFeedback({
       variant: "info",
       title: "Rascunho salvo",
-      description: "Salvo nesta sessao. Voce pode continuar editando antes de finalizar.",
+      description: "Salvo nesta sessão. Você pode continuar editando antes de finalizar.",
     });
   };
 
@@ -346,13 +346,13 @@ export function OrganizerMatchDetailsPage() {
       setFeedback({
         variant: "success",
         title: "Partida finalizada",
-        description: "Resultado e estatisticas bloqueados para edicao.",
+        description: "Resultado e estatísticas bloqueados para edição.",
       });
     } catch (finalizeError) {
       const message =
         finalizeError instanceof Error
           ? finalizeError.message
-          : "Nao foi possivel confirmar a finalizacao da partida. Tente novamente.";
+          : "Não foi possível confirmar a finalização da partida. Tente novamente.";
       setFeedback({
         variant: "error",
         title: "Erro ao finalizar",
@@ -402,7 +402,7 @@ export function OrganizerMatchDetailsPage() {
           {readOnly ? (
             <div className="mt-4 inline-flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
               <Lock className="h-3.5 w-3.5" aria-hidden />
-              Partida finalizada - somente visualizacao
+              Partida finalizada - somente visualização
             </div>
           ) : null}
         </div>
@@ -428,7 +428,7 @@ export function OrganizerMatchDetailsPage() {
                   Eventos da partida
                 </h2>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Registre gols e cartoes para atualizar automaticamente as estatisticas.
+                  Registre gols e cartões para atualizar automaticamente as estatísticas.
                 </p>
               </div>
               {!readOnly ? (
@@ -481,7 +481,7 @@ export function OrganizerMatchDetailsPage() {
             </div>
             <div className="mt-4 space-y-2 text-sm">
               <SummaryRow label="Total de gols" value={summary.goals} />
-              <SummaryRow label="Total de assistencias" value={summary.assists} />
+              <SummaryRow label="Total de assistências" value={summary.assists} />
               <SummaryRow label="Jogadores ativos" value={summary.active} />
               <div className="flex items-center justify-between gap-2 pt-1">
                 <span className="text-xs text-muted-foreground">MVP</span>
@@ -491,7 +491,7 @@ export function OrganizerMatchDetailsPage() {
                     {summary.mvpName}
                   </span>
                 ) : (
-                  <span className="text-xs text-muted-foreground/70">Nao selecionado</span>
+                  <span className="text-xs text-muted-foreground/70">Não selecionado</span>
                 )}
               </div>
             </div>

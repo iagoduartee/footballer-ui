@@ -168,8 +168,8 @@ function buildHubContent(item: FeedItem, now: Date): HubContent | null {
       icon: Zap,
       containerClass: "border-sky-400/30 bg-gradient-to-r from-sky-400/10 to-transparent",
       iconClass: "bg-sky-400/15 text-sky-300",
-      title: `Lider de assistencias — ${tournamentName}`,
-      subtitle: [`${assists} assistencias`, timestamp].filter(Boolean).join(" · "),
+      title: `Líder de assistências — ${tournamentName}`,
+      subtitle: [`${assists} assistências`, timestamp].filter(Boolean).join(" · "),
     };
   }
 

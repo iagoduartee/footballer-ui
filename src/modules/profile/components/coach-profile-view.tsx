@@ -40,7 +40,7 @@ function formatLocation(city: string | null | undefined, state: string | null | 
   }
   if (cityTrimmed) return cityTrimmed;
   if (stateTrimmed) return stateTrimmed;
-  return "Localizacao nao informada";
+  return "Localização não informada";
 }
 
 function StatBlock({ label, value }: { label: string; value: ReactNode }) {
@@ -81,14 +81,14 @@ export function CoachProfileView({
   const displayName = user.name;
   const avatarInitials = initialsFromName(displayName);
   const usernameLabel = user.username?.trim() || "@sem-username";
-  const roleLabel = coach.licenseLevel?.trim() || "Tecnico";
+  const roleLabel = coach.licenseLevel?.trim() || "Técnico";
   const age = getAgeFromBirthdate(user.birthdate);
-  const ageLabel = age !== null ? `${age} anos` : "Idade nao informada";
+  const ageLabel = age !== null ? `${age} anos` : "Idade não informada";
   const offersLabel = coach.isAvailableForOffers
-    ? "Disponivel para propostas"
-    : "Indisponivel para propostas";
+    ? "Disponível para propostas"
+    : "Indisponível para propostas";
   const locationLabel = formatLocation(user.city, user.state);
-  const locationIsMissing = locationLabel === "Localizacao nao informada";
+  const locationIsMissing = locationLabel === "Localização não informada";
   const aboutText = user.about?.trim();
   const avgRating = stats.teamAverageRating;
 
@@ -151,7 +151,7 @@ export function CoachProfileView({
         <StatBlock label="Derrotas" value={stats.losses} />
         <StatBlock label="Aproveitamento" value={`${stats.winRate}%`} />
         <StatBlock
-          label="Nota Media do Elenco"
+          label="Nota Média do Elenco"
           value={avgRating != null ? <RatingBadge rating={avgRating} /> : "-"}
         />
       </div>
@@ -177,7 +177,7 @@ export function CoachProfileView({
                     {team.name}
                   </EntityLink>
                   <div className="mt-0.5 text-sm text-foreground">
-                    Tecnico:{" "}
+                    Técnico:{" "}
                     <EntityLink to={entityPaths.coach(team.coach.id)}>{team.coach.name}</EntityLink>
                   </div>
                 </>
@@ -222,7 +222,7 @@ export function CoachProfileView({
           />
         ) : (
           <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-            Nenhuma partida registrada no historico.
+            Nenhuma partida registrada no histórico.
           </p>
         )}
       </div>

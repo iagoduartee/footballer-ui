@@ -35,7 +35,7 @@ export function PlayerProfileShareAction({
 
   const handleCopyUrl = async () => {
     if (typeof navigator === "undefined" || !navigator.clipboard) {
-      toast.error("Nao foi possivel copiar o link");
+      toast.error("Não foi possível copiar o link");
       return;
     }
 
@@ -43,13 +43,13 @@ export function PlayerProfileShareAction({
       await navigator.clipboard.writeText(profileUrl);
       toast.success("Copiado para a área de transferência");
     } catch {
-      toast.error("Nao foi possivel copiar o link");
+      toast.error("Não foi possível copiar o link");
     }
   };
 
   const handleShare = async () => {
     if (!nativeShareAvailable) {
-      toast.error("Compartilhamento nativo nao disponivel neste dispositivo");
+      toast.error("Compartilhamento nativo não disponível neste dispositivo");
       return;
     }
 
@@ -62,7 +62,7 @@ export function PlayerProfileShareAction({
       if (error instanceof DOMException && error.name === "AbortError") {
         return;
       }
-      toast.error("Nao foi possivel compartilhar o perfil");
+      toast.error("Não foi possível compartilhar o perfil");
     }
   };
 

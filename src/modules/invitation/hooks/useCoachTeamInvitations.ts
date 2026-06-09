@@ -26,7 +26,7 @@ export function useCoachTeamInvitations() {
         setError(
           fetchError instanceof Error
             ? fetchError.message
-            : "Nao foi possivel carregar os convites.",
+            : "Não foi possível carregar os convites.",
         );
       } finally {
         if (mounted) {
@@ -46,7 +46,7 @@ export function useCoachTeamInvitations() {
       setError(null);
     } catch (fetchError) {
       setError(
-        fetchError instanceof Error ? fetchError.message : "Nao foi possivel carregar os convites.",
+        fetchError instanceof Error ? fetchError.message : "Não foi possível carregar os convites.",
       );
     }
   }, [load]);

@@ -30,7 +30,7 @@ export function PlayerProfileFeedSection({
   if (feedQuery.isError) {
     return (
       <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-center">
-        <p className="text-sm text-destructive">Nao foi possivel carregar a atividade.</p>
+        <p className="text-sm text-destructive">Não foi possível carregar a atividade.</p>
         <Button
           onClick={() => {
             void feedQuery.refetch();
@@ -51,7 +51,7 @@ export function PlayerProfileFeedSection({
         <Newspaper className="mx-auto h-8 w-8 text-muted-foreground/60" aria-hidden />
         <p className="mt-3 text-sm font-medium">Nenhuma atividade recente</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          MVPs, conquistas e premios de campeonato aparecerao aqui.
+          MVPs, conquistas e prêmios de campeonato aparecerão aqui.
         </p>
       </div>
     );

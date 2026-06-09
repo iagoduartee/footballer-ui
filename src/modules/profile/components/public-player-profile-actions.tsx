@@ -49,7 +49,7 @@ export function PublicPlayerProfileActions({
       setInviteMessage("");
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Nao foi possivel enviar o convite.";
+        error instanceof Error ? error.message : "Não foi possível enviar o convite.";
       setSubmitError(message);
     } finally {
       setIsSubmitting(false);

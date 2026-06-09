@@ -74,9 +74,9 @@ export function MatchDetailsPage() {
     return (
       <div className="mx-auto flex min-h-[50vh] max-w-4xl flex-col items-center justify-center px-4 py-12 text-center sm:px-6">
         <div className="rounded-lg border border-border/60 bg-card p-5">
-          <h1 className="font-display text-lg font-bold">Partida nao encontrada</h1>
+          <h1 className="font-display text-lg font-bold">Partida não encontrada</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            {error?.message ?? "Nao foi possivel carregar os detalhes desta partida."}
+            {error?.message ?? "Não foi possível carregar os detalhes desta partida."}
           </p>
           <div className="mt-3 flex justify-center gap-2">
             <Button type="button" variant="outline" size="sm" onClick={handleBack}>

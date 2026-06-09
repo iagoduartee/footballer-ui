@@ -36,7 +36,7 @@ export function TeamPage() {
       await removeCoachTeamPlayer(rosterPlayerId);
       await refetch();
     } catch (e) {
-      setRemoveError(e instanceof Error ? e.message : "Nao foi possivel remover o jogador.");
+      setRemoveError(e instanceof Error ? e.message : "Não foi possível remover o jogador.");
     } finally {
       setRemovingPlayerId(null);
     }
@@ -56,7 +56,7 @@ export function TeamPage() {
     return (
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">
-          {error ?? "Nao foi possivel carregar o time."}
+          {error ?? "Não foi possível carregar o time."}
         </div>
       </div>
     );
@@ -101,7 +101,7 @@ export function TeamPage() {
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <UserIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  Tecnico{" "}
+                  Técnico{" "}
                   <EntityLink to={entityPaths.coach(team.coach.id)}>{team.coach.user.name}</EntityLink>
                 </span>
                 <span className="inline-flex items-center gap-1.5">

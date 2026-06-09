@@ -95,11 +95,11 @@ export function AddMatchEventModal({
       return;
     }
     if (Number.isNaN(parsedMinute) || parsedMinute < 0 || parsedMinute > 120) {
-      setError("Informe um minuto valido entre 0 e 120.");
+      setError("Informe um minuto válido entre 0 e 120.");
       return;
     }
     if (eventType === "GOAL" && relatedPlayerId && relatedPlayerId === playerId) {
-      setError("O jogador nao pode assistir o proprio gol.");
+      setError("O jogador não pode assistir o próprio gol.");
       return;
     }
     if (
@@ -107,7 +107,7 @@ export function AddMatchEventModal({
       relatedPlayerId &&
       !playedPlayerIds.has(relatedPlayerId)
     ) {
-      setError("O jogador da assistencia precisa ter jogado a partida.");
+      setError("O jogador da assistência precisa ter jogado a partida.");
       return;
     }
 
@@ -129,7 +129,7 @@ export function AddMatchEventModal({
         <DialogHeader>
           <DialogTitle>Adicionar evento</DialogTitle>
           <DialogDescription>
-            Registre um gol ou cartao para atualizar automaticamente as estatisticas.
+            Registre um gol ou cartão para atualizar automaticamente as estatísticas.
           </DialogDescription>
         </DialogHeader>
 
@@ -197,7 +197,7 @@ export function AddMatchEventModal({
           </Field>
 
           {eventType === "GOAL" ? (
-            <Field label="Assistencia (opcional)">
+            <Field label="Assistência (opcional)">
               <Select
                 value={relatedPlayerId || "none"}
                 onValueChange={(value) =>
@@ -205,10 +205,10 @@ export function AddMatchEventModal({
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Sem assistencia" />
+                  <SelectValue placeholder="Sem assistência" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Sem assistencia</SelectItem>
+                  <SelectItem value="none">Sem assistência</SelectItem>
                   {activePlayers
                     .filter((player) => player.id !== playerId)
                     .map((player) => (

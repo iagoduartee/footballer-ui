@@ -110,9 +110,9 @@ export function CoachChampionshipsPage() {
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
           <Lock className="h-5 w-5 text-muted-foreground" aria-hidden />
         </div>
-        <h1 className="font-display text-2xl font-bold">Area do tecnico</h1>
+        <h1 className="font-display text-2xl font-bold">Área do técnico</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Troque para o papel de tecnico para explorar e inscrever sua equipe em campeonatos.
+          Troque para o papel de técnico para explorar e inscrever sua equipe em campeonatos.
         </p>
       </div>
     );
@@ -132,13 +132,13 @@ export function CoachChampionshipsPage() {
       await register(confirmTarget.id);
       setFeedback({
         variant: "success",
-        title: "Inscricao enviada",
-        description: `${teamName} solicitou participacao no campeonato ${confirmTarget.name}. Aguarde aprovacao do organizador.`,
+        title: "Inscrição enviada",
+        description: `${teamName} solicitou participação no campeonato ${confirmTarget.name}. Aguarde aprovação do organizador.`,
       });
       setConfirmTarget(null);
     } catch (error) {
       const description =
-        error instanceof ApiError ? error.message : "Nao foi possivel enviar a inscricao. Tente novamente.";
+        error instanceof ApiError ? error.message : "Não foi possível enviar a inscrição. Tente novamente.";
       setFeedback({
         variant: "error",
         title: "Falha ao inscrever equipe",
@@ -151,17 +151,17 @@ export function CoachChampionshipsPage() {
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Tecnico - Campeonatos</p>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">Técnico - Campeonatos</p>
           <h1 className="font-display text-3xl font-bold">Campeonatos</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Explore competicoes abertas e acompanhe as inscricoes de{" "}
+            Explore competições abertas e acompanhe as inscrições de{" "}
             <span className="font-medium text-foreground">{teamName}</span>.
           </p>
         </div>
         <div className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">
           <Trophy className="h-3.5 w-3.5 text-primary" aria-hidden />
           <span className="font-mono tabular-nums text-foreground">{discoverChampionships.length}</span>
-          <span>campeonatos visiveis</span>
+          <span>campeonatos visíveis</span>
         </div>
       </div>
 
@@ -187,7 +187,7 @@ export function CoachChampionshipsPage() {
           </TabsTrigger>
           <TabsTrigger value="registrations" className="gap-1.5 text-xs data-[state=active]:bg-card">
             <ClipboardList className="h-3.5 w-3.5" aria-hidden />
-            Minhas inscricoes
+            Minhas inscrições
             <span className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-muted-foreground/20 px-1 text-[10px] font-semibold">
               {myRegistrations.length}
             </span>
@@ -274,7 +274,7 @@ export function CoachChampionshipsPage() {
               </div>
               <h3 className="font-display text-lg font-semibold">Nenhum campeonato encontrado</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Tente ampliar os filtros ou remover os criterios de localizacao.
+                Tente ampliar os filtros ou remover os critérios de localização.
               </p>
               <Button variant="outline" size="sm" className="mt-4" onClick={clearFilters}>
                 Limpar filtros
@@ -300,20 +300,20 @@ export function CoachChampionshipsPage() {
             <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">
               {registrationsError instanceof Error
                 ? registrationsError.message
-                : "Nao foi possivel carregar as inscricoes."}
+                : "Não foi possível carregar as inscrições."}
             </div>
           ) : isLoadingRegistrations ? (
             <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-              Carregando inscricoes...
+              Carregando inscrições...
             </div>
           ) : myRegistrations.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
               <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                 <ClipboardList className="h-5 w-5 text-muted-foreground" aria-hidden />
               </div>
-              <h3 className="font-display text-lg font-semibold">Nenhuma inscricao ainda</h3>
+              <h3 className="font-display text-lg font-semibold">Nenhuma inscrição ainda</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Voce ainda nao inscreveu {teamName} em campeonatos.
+                Você ainda não inscreveu {teamName} em campeonatos.
               </p>
               <Button
                 variant="outline"
@@ -417,7 +417,7 @@ export function CoachChampionshipsPage() {
               <div>
                 <div className="mb-2 flex items-center justify-between border-b border-border pb-1.5">
                   <h4 className="text-xs uppercase tracking-widest text-muted-foreground">
-                    Proximas partidas
+                    Próximas partidas
                   </h4>
                   <span className="text-[10px] text-muted-foreground">
                     {detailsTarget.upcomingMatches.length} agendadas
