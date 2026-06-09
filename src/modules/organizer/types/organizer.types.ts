@@ -1,6 +1,6 @@
-export type TournamentStatus = "Draft" | "Upcoming" | "In Progress" | "Finished";
+export type TournamentStatus = "Draft" | "Upcoming" | "In Progress" | "Finished" | "Canceled";
 
-export type MatchStatus = "Scheduled" | "Live" | "Finished" | "Postponed";
+export type MatchStatus = "Scheduled" | "Finished" | "Cancelled";
 
 export type RegistrationStatus = "Pending" | "Approved" | "Rejected";
 
@@ -127,6 +127,10 @@ export type Tournament = {
   readonly city: string;
   readonly state: string;
   readonly status: TournamentStatus;
+  readonly championTeamId?: string | null;
+  readonly championTeamName?: string | null;
+  readonly startedAt?: string | null;
+  readonly finishedAt?: string | null;
   readonly createdAt: string;
   readonly startDate?: string | null;
   readonly endDate?: string | null;
@@ -164,6 +168,12 @@ export type ScheduleOrganizerMatchInput = {
   readonly matchDate?: string;
   readonly location?: string;
   readonly participatingTeams: readonly ParticipatingTeam[];
+};
+
+export type FinishOrganizerTournamentInput = {
+  readonly tournamentId: string;
+  readonly championTeamId: string;
+  readonly bestPlayerId: string;
 };
 
 export type OrganizerHomeData = {

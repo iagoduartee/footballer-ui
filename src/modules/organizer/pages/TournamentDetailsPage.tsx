@@ -1,40 +1,46 @@
 import { useMemo, useState, type ComponentType } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   CalendarDays,
   CalendarPlus,
   Eye,
+  Flag,
   Loader2,
   MapPin,
-  Pencil,
+  Play,
   Plus,
   Trophy,
   Users,
+  XCircle,
 } from "lucide-react";
 import { ApiError } from "@/core/api/errors";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/components/ui/alert-dialog";
 import { Button } from "@/shared/components/ui/button";
 import { FeedbackBox, type FeedbackVariant } from "@/shared/components/FeedbackBox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
 import { formatMatchDate } from "@/shared/utils";
 import { CreateMatchDialog } from "@/modules/organizer/components/CreateMatchDialog";
+import { FinishTournamentDialog } from "@/modules/organizer/components/FinishTournamentDialog";
 import { TournamentParticipatingTeamsSection } from "@/modules/organizer/components/TournamentParticipatingTeamsSection";
 import { TournamentRegistrationsSection } from "@/modules/organizer/components/TournamentRegistrationsSection";
-import {
-  getMatchStatusLabel,
-  MatchStatusBadge,
-  TournamentStatusBadge,
-} from "@/modules/organizer/components/OrganizerStatusBadges";
+import { MatchStatusBadge, TournamentStatusBadge } from "@/modules/organizer/components/OrganizerStatusBadges";
 import { useOrganizerTournament } from "@/modules/organizer/hooks/useOrganizerTournament";
-import type { MatchStatus, OrganizerMatch } from "@/modules/organizer/types/organizer.types";
-
-const statusOptions: readonly MatchStatus[] = ["Scheduled", "Live", "Finished", "Postponed"];
+import type { OrganizerMatch, Tournament } from "@/modules/organizer/types/organizer.types";
+import {
+  fetchTournamentHubRankings,
+  fetchTournamentPlayerParticipants,
+} from "@/modules/tournament-hub/services/tournament-hub.service";
+import { tournamentHubKeys } from "@/modules/tournament-hub/queries/tournament-hub.keys";
 
 type StatProps = {
   readonly icon: ComponentType<{ className?: string }>;
@@ -59,8 +65,11 @@ type MatchesSectionProps = {
   readonly subtitle: string;
   readonly matches: readonly OrganizerMatch[];
   readonly mode: "upcoming" | "recent";
-  readonly onStatusChange: (match: OrganizerMatch, status: MatchStatus) => void;
+  readonly tournament: Tournament;
   readonly onView: (match: OrganizerMatch) => void;
+  readonly onFinalize: (match: OrganizerMatch) => void;
+  readonly onCancel: (match: OrganizerMatch) => void;
+  readonly cancellingMatchId: string | null;
   readonly emptyText: string;
 };
 
@@ -69,10 +78,16 @@ function MatchesSection({
   subtitle,
   matches,
   mode,
-  onStatusChange,
+  tournament,
   onView,
+  onFinalize,
+  onCancel,
+  cancellingMatchId,
   emptyText,
 }: MatchesSectionProps) {
+  const isFinishedTournament =
+    tournament.status === "Finished" || tournament.status === "Canceled";
+
   return (
     <section className="mt-6">
       <div className="mb-2 flex items-end justify-between">
@@ -109,59 +124,80 @@ function MatchesSection({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {matches.map((match) => (
-                  <tr key={match.id} className="transition-colors hover:bg-accent/40">
-                    <td className="px-3 py-2.5 font-medium">{match.teamA}</td>
-                    <td className="px-3 py-2.5 text-center">
-                      {match.scoreA !== undefined && match.scoreB !== undefined ? (
-                        <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
-                          {match.scoreA} - {match.scoreB}
+                {matches.map((match) => {
+                  const canFinalize =
+                    tournament.status === "In Progress" && match.status === "Scheduled";
+                  const canCancel =
+                    !isFinishedTournament && match.status === "Scheduled";
+
+                  return (
+                    <tr key={match.id} className="transition-colors hover:bg-accent/40">
+                      <td className="px-3 py-2.5 font-medium">{match.teamA}</td>
+                      <td className="px-3 py-2.5 text-center">
+                        {match.scoreA !== undefined && match.scoreB !== undefined ? (
+                          <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
+                            {match.scoreA} - {match.scoreB}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">vs</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5 font-medium">{match.teamB}</td>
+                      <td className="hidden px-3 py-2.5 text-xs md:table-cell">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3 w-3 text-muted-foreground" aria-hidden />
+                          {match.location}
                         </span>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">vs</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2.5 font-medium">{match.teamB}</td>
-                    <td className="hidden px-3 py-2.5 text-xs md:table-cell">
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3 w-3 text-muted-foreground" aria-hidden />
-                        {match.location}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-xs tabular-nums">{formatMatchDate(match.date)}</td>
-                    <td className="px-3 py-2.5">
-                      <MatchStatusBadge status={match.status} />
-                    </td>
-                    <td className="px-3 py-2.5 text-right">
-                      <div className="inline-flex items-center justify-end gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 px-2 text-xs"
-                          onClick={() => onView(match)}
-                        >
-                          <Eye className="mr-1 h-3.5 w-3.5" aria-hidden />
-                          Ver
-                        </Button>
-                        <Select
-                          value={match.status}
-                          onValueChange={(value) => onStatusChange(match, value as MatchStatus)}
-                        >
-                          <SelectTrigger className="h-8 w-[130px] text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {statusOptions.map((status) => (
-                              <SelectItem key={status} value={status} className="text-xs">
-                                {getMatchStatusLabel(status)}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="px-3 py-2.5 font-mono text-xs tabular-nums">
+                        {match.date ? formatMatchDate(match.date) : "A definir"}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <MatchStatusBadge status={match.status} />
+                      </td>
+                      <td className="px-3 py-2.5 text-right">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 px-2 text-xs"
+                            onClick={() => onView(match)}
+                          >
+                            <Eye className="mr-1 h-3.5 w-3.5" aria-hidden />
+                            Ver
+                          </Button>
+                          {canFinalize ? (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 px-2 text-xs text-primary"
+                              onClick={() => onFinalize(match)}
+                            >
+                              <Flag className="mr-1 h-3.5 w-3.5" aria-hidden />
+                              Finalizar
+                            </Button>
+                          ) : null}
+                          {canCancel ? (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 px-2 text-xs text-destructive"
+                              disabled={cancellingMatchId === match.id}
+                              onClick={() => onCancel(match)}
+                            >
+                              {cancellingMatchId === match.id ? (
+                                <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" aria-hidden />
+                              ) : (
+                                <XCircle className="mr-1 h-3.5 w-3.5" aria-hidden />
+                              )}
+                              Cancelar
+                            </Button>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -184,24 +220,51 @@ export function TournamentDetailsPage() {
     registrationsError,
     scheduleMatch,
     isSchedulingMatch,
-    updateMatchStatus,
+    startTournament,
+    isStartingTournament,
+    finishTournament,
+    isFinishingTournament,
+    cancelTournament,
+    isCancelingTournament,
+    cancelMatch,
+    isCancellingMatch,
+    cancellingMatchId,
     approveRegistration,
     rejectRegistration,
     processingRegistrationId,
   } = useOrganizerTournament(tournamentId);
   const [createOpen, setCreateOpen] = useState(false);
+  const [finishOpen, setFinishOpen] = useState(false);
+  const [cancelTournamentOpen, setCancelTournamentOpen] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<OrganizerMatch | null>(null);
   const [feedback, setFeedback] = useState<{
     variant: FeedbackVariant;
     title: string;
     description?: string;
   } | null>(null);
 
+  const finishPreviewQuery = useQuery({
+    queryKey: [...tournamentHubKeys.all, "finish-preview", tournamentId],
+    queryFn: async ({ signal }) => {
+      const [participants, rankings] = await Promise.all([
+        fetchTournamentPlayerParticipants(tournamentId, signal),
+        fetchTournamentHubRankings(tournamentId, signal),
+      ]);
+      return { participants, rankings };
+    },
+    enabled: finishOpen && Boolean(tournamentId),
+    staleTime: 10_000,
+  });
+
   const matchGroups = useMemo(() => {
     const list = (data?.matches ?? []).slice().sort((a, b) => a.date.localeCompare(b.date));
 
     return {
-      upcoming: list.filter((match) => match.status !== "Finished"),
+      upcoming: list.filter(
+        (match) => match.status !== "Finished" && match.status !== "Cancelled",
+      ),
       recent: list.filter((match) => match.status === "Finished").reverse(),
+      cancelled: list.filter((match) => match.status === "Cancelled"),
       total: list.length,
     };
   }, [data?.matches]);
@@ -261,6 +324,16 @@ export function TournamentDetailsPage() {
   }
 
   const { tournament } = data;
+  const isUpcoming = tournament.status === "Upcoming";
+  const isInProgress = tournament.status === "In Progress";
+  const isFinished = tournament.status === "Finished";
+  const isCanceled = tournament.status === "Canceled";
+  const canStart =
+    isUpcoming &&
+    tournament.participatingTeams.length >= 2 &&
+    matchGroups.total >= 1;
+  const canCancel = isUpcoming || isInProgress;
+  const canManageMatches = !isFinished && !isCanceled;
 
   const notify = (variant: FeedbackVariant, title: string, description?: string) => {
     setFeedback({ variant, title, description });
@@ -308,6 +381,14 @@ export function TournamentDetailsPage() {
               <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
                 {tournament.description || "Nenhuma descrição informada."}
               </p>
+              {isFinished && tournament.championTeamName ? (
+                <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2">
+                  <Trophy className="h-4 w-4 text-primary" aria-hidden />
+                  <span className="text-sm font-semibold">
+                    Campeão: {tournament.championTeamName}
+                  </span>
+                </div>
+              ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button asChild variant="outline">
@@ -316,23 +397,58 @@ export function TournamentDetailsPage() {
                   Ver torneio
                 </Link>
               </Button>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  notify(
-                    "info",
-                    "Edição em breve",
-                    "As configurações do campeonato poderão ser editadas em uma versão futura.",
-                  )
-                }
-              >
-                <Pencil className="mr-1 h-4 w-4" aria-hidden />
-                Editar campeonato
-              </Button>
-              <Button onClick={() => setCreateOpen(true)}>
-                <Plus className="mr-1 h-4 w-4" aria-hidden />
-                Criar partida
-              </Button>
+              {canStart ? (
+                <Button
+                  disabled={isStartingTournament}
+                  onClick={async () => {
+                    try {
+                      await startTournament();
+                      notify(
+                        "success",
+                        "Campeonato iniciado",
+                        "O torneio está oficialmente em andamento.",
+                      );
+                    } catch (startError) {
+                      notify(
+                        "error",
+                        "Não foi possível iniciar o campeonato",
+                        startError instanceof ApiError
+                          ? startError.message
+                          : "Tente novamente em alguns instantes.",
+                      );
+                    }
+                  }}
+                >
+                  {isStartingTournament ? (
+                    <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden />
+                  ) : (
+                    <Play className="mr-1 h-4 w-4" aria-hidden />
+                  )}
+                  Iniciar campeonato
+                </Button>
+              ) : null}
+              {isInProgress ? (
+                <Button onClick={() => setFinishOpen(true)}>
+                  <Trophy className="mr-1 h-4 w-4" aria-hidden />
+                  Encerrar campeonato
+                </Button>
+              ) : null}
+              {canManageMatches ? (
+                <Button onClick={() => setCreateOpen(true)}>
+                  <Plus className="mr-1 h-4 w-4" aria-hidden />
+                  Criar partida
+                </Button>
+              ) : null}
+              {canCancel ? (
+                <Button
+                  variant="outline"
+                  className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => setCancelTournamentOpen(true)}
+                >
+                  <XCircle className="mr-1 h-4 w-4" aria-hidden />
+                  Cancelar campeonato
+                </Button>
+              ) : null}
             </div>
           </div>
 
@@ -350,58 +466,64 @@ export function TournamentDetailsPage() {
         teams={tournament.participatingTeams}
       />
 
-      {registrationsError ? (
-        <div className="mt-6">
-          <FeedbackBox
-            variant="error"
-            title="Não foi possível carregar as inscrições"
-            description={registrationsError}
+      {!isFinished && !isCanceled ? (
+        registrationsError ? (
+          <div className="mt-6">
+            <FeedbackBox
+              variant="error"
+              title="Não foi possível carregar as inscrições"
+              description={registrationsError}
+            />
+          </div>
+        ) : isLoadingRegistrations ? (
+          <div className="mt-6 rounded-xl border border-border bg-card/40 p-8 text-center text-xs text-muted-foreground">
+            <Loader2 className="mx-auto h-6 w-6 animate-spin" aria-hidden />
+            <p className="mt-2">Carregando inscrições…</p>
+          </div>
+        ) : (
+          <TournamentRegistrationsSection
+            pending={pendingRegistrations}
+            decided={decidedRegistrations}
+            processingRegistrationId={processingRegistrationId}
+            onApprove={async (registration) => {
+              try {
+                await approveRegistration(registration.id);
+                notify(
+                  "success",
+                  "Inscrição aprovada",
+                  `${registration.teamName} agora está inscrito neste torneio.`,
+                );
+              } catch (approveError) {
+                notify(
+                  "error",
+                  "Não foi possível aprovar a inscrição",
+                  approveError instanceof ApiError
+                    ? approveError.message
+                    : "Tente novamente em alguns instantes.",
+                );
+              }
+            }}
+            onReject={async (registration) => {
+              try {
+                await rejectRegistration(registration.id);
+                notify(
+                  "warning",
+                  "Inscrição rejeitada",
+                  `O pedido de ${registration.teamName} foi rejeitado.`,
+                );
+              } catch (rejectError) {
+                notify(
+                  "error",
+                  "Não foi possível rejeitar a inscrição",
+                  rejectError instanceof ApiError
+                    ? rejectError.message
+                    : "Tente novamente em alguns instantes.",
+                );
+              }
+            }}
           />
-        </div>
-      ) : isLoadingRegistrations ? (
-        <div className="mt-6 rounded-xl border border-border bg-card/40 p-8 text-center text-xs text-muted-foreground">
-          <Loader2 className="mx-auto h-6 w-6 animate-spin" aria-hidden />
-          <p className="mt-2">Carregando inscrições…</p>
-        </div>
-      ) : (
-        <TournamentRegistrationsSection
-          pending={pendingRegistrations}
-          decided={decidedRegistrations}
-          processingRegistrationId={processingRegistrationId}
-          onApprove={async (registration) => {
-            try {
-              await approveRegistration(registration.id);
-              notify(
-                "success",
-                "Inscrição aprovada",
-                `${registration.teamName} agora está inscrito neste torneio.`,
-              );
-            } catch (error) {
-              notify(
-                "error",
-                "Não foi possível aprovar a inscrição",
-                error instanceof ApiError ? error.message : "Tente novamente em alguns instantes.",
-              );
-            }
-          }}
-          onReject={async (registration) => {
-            try {
-              await rejectRegistration(registration.id);
-              notify(
-                "warning",
-                "Inscrição rejeitada",
-                `O pedido de ${registration.teamName} foi rejeitado.`,
-              );
-            } catch (error) {
-              notify(
-                "error",
-                "Não foi possível rejeitar a inscrição",
-                error instanceof ApiError ? error.message : "Tente novamente em alguns instantes.",
-              );
-            }
-          }}
-        />
-      )}
+        )
+      ) : null}
 
       {matchGroups.total === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-border bg-card/40 p-12 text-center">
@@ -410,40 +532,57 @@ export function TournamentDetailsPage() {
           </div>
           <h3 className="mt-3 font-display text-lg font-semibold">Nenhuma partida criada ainda</h3>
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-            Comece o campeonato agendando a primeira partida.
+            Agende a primeira partida antes de iniciar o campeonato.
           </p>
-          <Button className="mt-4" onClick={() => setCreateOpen(true)}>
-            <Plus className="mr-1 h-4 w-4" aria-hidden />
-            Criar partida
-          </Button>
+          {canManageMatches ? (
+            <Button className="mt-4" onClick={() => setCreateOpen(true)}>
+              <Plus className="mr-1 h-4 w-4" aria-hidden />
+              Criar partida
+            </Button>
+          ) : null}
         </div>
       ) : (
         <>
           <MatchesSection
             title="Próximas partidas"
-            subtitle="Partidas agendadas, ao vivo e adiadas"
+            subtitle="Partidas agendadas"
             matches={matchGroups.upcoming}
             mode="upcoming"
-            onStatusChange={(match, status) => {
-              updateMatchStatus(match.id, status);
-              notify("success", "Status da partida atualizado", "O registro foi atualizado com sucesso.");
-            }}
+            tournament={tournament}
             onView={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
-            emptyText="Nenhuma partida próxima agendada."
+            onFinalize={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
+            onCancel={(match) => setCancelTarget(match)}
+            cancellingMatchId={cancellingMatchId}
+            emptyText="Nenhuma partida agendada."
           />
 
           <MatchesSection
             title="Partidas recentes"
-            subtitle="Partidas finalizadas mais recentes"
+            subtitle="Partidas finalizadas"
             matches={matchGroups.recent}
             mode="recent"
-            onStatusChange={(match, status) => {
-              updateMatchStatus(match.id, status);
-              notify("success", "Status da partida atualizado", "O registro foi atualizado com sucesso.");
-            }}
+            tournament={tournament}
             onView={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
+            onFinalize={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
+            onCancel={(match) => setCancelTarget(match)}
+            cancellingMatchId={cancellingMatchId}
             emptyText="Nenhuma partida foi disputada ainda."
           />
+
+          {matchGroups.cancelled.length > 0 ? (
+            <MatchesSection
+              title="Partidas canceladas"
+              subtitle="Partidas removidas da competição"
+              matches={matchGroups.cancelled}
+              mode="upcoming"
+              tournament={tournament}
+              onView={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
+              onFinalize={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
+              onCancel={(match) => setCancelTarget(match)}
+              cancellingMatchId={cancellingMatchId}
+              emptyText=""
+            />
+          ) : null}
         </>
       )}
 
@@ -456,6 +595,117 @@ export function TournamentDetailsPage() {
         isSubmitting={isSchedulingMatch}
         onCreated={() => notify("success", "Partida criada", "A partida foi agendada com sucesso.")}
       />
+
+      <FinishTournamentDialog
+        open={finishOpen}
+        onOpenChange={setFinishOpen}
+        tournamentName={tournament.name}
+        teams={tournament.participatingTeams}
+        participants={finishPreviewQuery.data?.participants ?? []}
+        topScorer={finishPreviewQuery.data?.rankings.scorers[0] ?? null}
+        topAssist={finishPreviewQuery.data?.rankings.assists[0] ?? null}
+        isLoadingPreview={finishPreviewQuery.isLoading}
+        isSubmitting={isFinishingTournament}
+        onConfirm={async ({ championTeamId, bestPlayerId }) => {
+          try {
+            await finishTournament({ tournamentId, championTeamId, bestPlayerId });
+            notify(
+              "success",
+              "Campeonato encerrado",
+              "O campeão e as premiações foram registrados com sucesso.",
+            );
+          } catch (finishError) {
+            notify(
+              "error",
+              "Não foi possível encerrar o campeonato",
+              finishError instanceof ApiError
+                ? finishError.message
+                : "Tente novamente em alguns instantes.",
+            );
+            throw finishError;
+          }
+        }}
+      />
+
+      <AlertDialog open={cancelTournamentOpen} onOpenChange={setCancelTournamentOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancelar campeonato?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O campeonato <span className="font-medium text-foreground">{tournament.name}</span>{" "}
+              será encerrado sem campeão. Partidas agendadas pendentes serão canceladas e não será
+              possível reativar o torneio.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isCancelingTournament}>Voltar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isCancelingTournament}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={async (event) => {
+                event.preventDefault();
+                try {
+                  await cancelTournament();
+                  setCancelTournamentOpen(false);
+                  notify(
+                    "warning",
+                    "Campeonato cancelado",
+                    "O torneio foi encerrado e as partidas pendentes foram canceladas.",
+                  );
+                } catch (cancelError) {
+                  notify(
+                    "error",
+                    "Não foi possível cancelar o campeonato",
+                    cancelError instanceof ApiError
+                      ? cancelError.message
+                      : "Tente novamente em alguns instantes.",
+                  );
+                }
+              }}
+            >
+              {isCancelingTournament ? "Cancelando…" : "Confirmar cancelamento"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={cancelTarget != null} onOpenChange={(open) => !open && setCancelTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancelar partida?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {cancelTarget
+                ? `A partida ${cancelTarget.teamA} x ${cancelTarget.teamB} será cancelada e não afetará rankings nem estatísticas.`
+                : null}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isCancellingMatch}>Voltar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isCancellingMatch || !cancelTarget}
+              onClick={async (event) => {
+                event.preventDefault();
+                if (!cancelTarget) return;
+                try {
+                  await cancelMatch(cancelTarget.id);
+                  notify("success", "Partida cancelada", "A partida foi removida da competição.");
+                  setCancelTarget(null);
+                } catch (cancelError) {
+                  notify(
+                    "error",
+                    "Não foi possível cancelar a partida",
+                    cancelError instanceof ApiError
+                      ? cancelError.message
+                      : "Tente novamente em alguns instantes.",
+                  );
+                }
+              }}
+            >
+              {isCancellingMatch ? "Cancelando…" : "Confirmar cancelamento"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

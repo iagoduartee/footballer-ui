@@ -310,6 +310,10 @@ type TournamentDetailMatchApi = {
 };
 
 type TournamentDetailWithParticipatingTeamsApi = OrganizerDashboardTournamentApi & {
+  readonly championTeamId?: string | null;
+  readonly championTeamName?: string | null;
+  readonly startedAt?: string | null;
+  readonly finishedAt?: string | null;
   readonly participatingTeams?: readonly ParticipatingTeamApi[];
   readonly matches?: readonly TournamentDetailMatchApi[];
 };
@@ -344,11 +348,13 @@ function mapTournamentStatus(status: string | undefined): TournamentStatus {
   if (normalized === "IN_PROGRESS") return "In Progress";
   if (normalized === "FINISHED") return "Finished";
   if (normalized === "UPCOMING") return "Upcoming";
+  if (normalized === "CANCELED" || normalized === "CANCELLED") return "Canceled";
   if (normalized === "DRAFT") return "Draft";
 
   if (
     status === "In Progress" ||
     status === "Finished" ||
+    status === "Canceled" ||
     status === "Draft" ||
     status === "Upcoming"
   ) {
@@ -369,7 +375,12 @@ function mapParticipatingTeam(dto: ParticipatingTeamApi): ParticipatingTeam {
   };
 }
 
-function mapApiTournamentToTournament(api: OrganizerDashboardTournamentApi): Tournament {
+function mapApiTournamentToTournament(api: OrganizerDashboardTournamentApi & {
+  championTeamId?: string | null;
+  championTeamName?: string | null;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+}): Tournament {
   return {
     id: api.id,
     name: api.name,
@@ -377,6 +388,10 @@ function mapApiTournamentToTournament(api: OrganizerDashboardTournamentApi): Tou
     city: api.city ?? "",
     state: api.state ?? "",
     status: mapTournamentStatus(api.status),
+    championTeamId: api.championTeamId ?? null,
+    championTeamName: api.championTeamName ?? null,
+    startedAt: api.startedAt ?? null,
+    finishedAt: api.finishedAt ?? null,
     createdAt: api.createdAt,
     startDate: api.startDate,
     endDate: api.endDate,
@@ -400,16 +415,15 @@ function mapTournamentDetailApiToTournament(api: TournamentDetailWithParticipati
 function mapMatchStatus(status: string | undefined): MatchStatus {
   const normalized = status?.trim().toUpperCase().replace(/\s+/g, "_");
 
-  if (normalized === "LIVE" || normalized === "IN_PROGRESS") return "Live";
   if (normalized === "FINISHED" || normalized === "COMPLETED") return "Finished";
-  if (normalized === "POSTPONED" || normalized === "DELAYED") return "Postponed";
+  if (normalized === "CANCELLED" || normalized === "CANCELED") return "Cancelled";
+  if (normalized === "POSTPONED" || normalized === "DELAYED") return "Scheduled";
   if (normalized === "SCHEDULED" || normalized === "CREATED") return "Scheduled";
 
   if (
     status === "Scheduled" ||
-    status === "Live" ||
     status === "Finished" ||
-    status === "Postponed"
+    status === "Cancelled"
   ) {
     return status;
   }
@@ -470,10 +484,8 @@ function mapTournamentDetailMatchToOrganizerMatch(
 
   const teamA = item.teamA?.name?.trim();
   const teamB = item.teamB?.name?.trim();
-  const date = item.matchDate ?? undefined;
-  const location = item.location?.trim() ?? "";
 
-  if (!teamA || !teamB || !date || !location) {
+  if (!teamA || !teamB) {
     return null;
   }
 
@@ -482,8 +494,8 @@ function mapTournamentDetailMatchToOrganizerMatch(
     tournamentId: item.tournamentId ?? fallbackTournamentId,
     teamA,
     teamB,
-    date,
-    location,
+    date: item.matchDate ?? "",
+    location: item.location?.trim() || "—",
     status: mapMatchStatus(item.status ?? undefined),
     scoreA: item.teamAScore ?? undefined,
     scoreB: item.teamBScore ?? undefined,
@@ -617,6 +629,36 @@ export async function rejectOrganizerRegistration(
   );
 
   return response.data;
+}
+
+export async function startOrganizerTournament(tournamentId: string): Promise<Tournament> {
+  const response = await httpClient.post<TournamentDetailWithParticipatingTeamsApi>(
+    `/competition-organizers/me/tournaments/${tournamentId}/start`,
+  );
+  return mapTournamentDetailApiToTournament(response.data);
+}
+
+export async function finishOrganizerTournament(
+  tournamentId: string,
+  championTeamId: string,
+  bestPlayerId: string,
+): Promise<Tournament> {
+  const response = await httpClient.post<TournamentDetailWithParticipatingTeamsApi>(
+    `/competition-organizers/me/tournaments/${tournamentId}/finish`,
+    { championTeamId, bestPlayerId },
+  );
+  return mapTournamentDetailApiToTournament(response.data);
+}
+
+export async function cancelOrganizerTournament(tournamentId: string): Promise<Tournament> {
+  const response = await httpClient.post<TournamentDetailWithParticipatingTeamsApi>(
+    `/competition-organizers/me/tournaments/${tournamentId}/cancel`,
+  );
+  return mapTournamentDetailApiToTournament(response.data);
+}
+
+export async function cancelOrganizerMatch(matchId: string): Promise<void> {
+  await httpClient.post(`/matches/organizer/${matchId}/cancel`);
 }
 
 function toIsoDateTime(value: string, fieldName: string): string {

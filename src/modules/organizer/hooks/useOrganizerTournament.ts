@@ -1,42 +1,53 @@
 import { useCallback } from "react";
 import { useApproveOrganizerRegistrationMutation } from "@/modules/organizer/queries/useApproveOrganizerRegistrationMutation";
+import { useCancelOrganizerMatchMutation } from "@/modules/organizer/queries/useCancelOrganizerMatchMutation";
+import { useCancelOrganizerTournamentMutation } from "@/modules/organizer/queries/useCancelOrganizerTournamentMutation";
+import { useFinishOrganizerTournamentMutation } from "@/modules/organizer/queries/useFinishOrganizerTournamentMutation";
 import { useRejectOrganizerRegistrationMutation } from "@/modules/organizer/queries/useRejectOrganizerRegistrationMutation";
 import { useOrganizerTournamentRegistrationsQuery } from "@/modules/organizer/queries/useOrganizerTournamentRegistrationsQuery";
 import { useOrganizerTournamentQuery } from "@/modules/organizer/queries/useOrganizerTournamentQuery";
 import { useScheduleOrganizerMatchMutation } from "@/modules/organizer/queries/useScheduleOrganizerMatchMutation";
-import { updateOrganizerMatchStatus } from "@/modules/organizer/services/organizer.service";
+import { useStartOrganizerTournamentMutation } from "@/modules/organizer/queries/useStartOrganizerTournamentMutation";
 import type {
-  MatchStatus,
+  FinishOrganizerTournamentInput,
   ScheduleOrganizerMatchInput,
 } from "@/modules/organizer/types/organizer.types";
-import { useQueryClient } from "@tanstack/react-query";
-import { organizerKeys } from "@/modules/organizer/queries/organizer.keys";
 
 export function useOrganizerTournament(tournamentId: string) {
-  const queryClient = useQueryClient();
   const { data, isLoading, isError, error } = useOrganizerTournamentQuery(tournamentId);
   const registrationsQuery = useOrganizerTournamentRegistrationsQuery(tournamentId);
   const approveMutation = useApproveOrganizerRegistrationMutation(tournamentId);
   const rejectMutation = useRejectOrganizerRegistrationMutation(tournamentId);
   const scheduleMatchMutation = useScheduleOrganizerMatchMutation();
-
-  const invalidateTournament = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: organizerKeys.tournament(tournamentId) });
-    void queryClient.invalidateQueries({ queryKey: organizerKeys.home() });
-  }, [queryClient, tournamentId]);
+  const startMutation = useStartOrganizerTournamentMutation(tournamentId);
+  const finishMutation = useFinishOrganizerTournamentMutation(tournamentId);
+  const cancelMatchMutation = useCancelOrganizerMatchMutation();
+  const cancelTournamentMutation = useCancelOrganizerTournamentMutation(tournamentId);
 
   const scheduleMatch = useCallback(
     (input: ScheduleOrganizerMatchInput) => scheduleMatchMutation.mutateAsync(input),
     [scheduleMatchMutation],
   );
 
-  const updateMatchStatus = useCallback(
-    (matchId: string, status: MatchStatus) => {
-      const match = updateOrganizerMatchStatus(matchId, status);
-      invalidateTournament();
-      return match;
-    },
-    [invalidateTournament],
+  const startTournament = useCallback(
+    () => startMutation.mutateAsync(),
+    [startMutation],
+  );
+
+  const finishTournament = useCallback(
+    (input: FinishOrganizerTournamentInput) => finishMutation.mutateAsync(input),
+    [finishMutation],
+  );
+
+  const cancelMatch = useCallback(
+    (matchId: string) =>
+      cancelMatchMutation.mutateAsync({ matchId, tournamentId }),
+    [cancelMatchMutation, tournamentId],
+  );
+
+  const cancelTournament = useCallback(
+    () => cancelTournamentMutation.mutateAsync(),
+    [cancelTournamentMutation],
   );
 
   const approveRegistration = useCallback(
@@ -68,7 +79,15 @@ export function useOrganizerTournament(tournamentId: string) {
           : null,
     scheduleMatch,
     isSchedulingMatch: scheduleMatchMutation.isPending,
-    updateMatchStatus,
+    startTournament,
+    isStartingTournament: startMutation.isPending,
+    finishTournament,
+    isFinishingTournament: finishMutation.isPending,
+    cancelMatch,
+    isCancellingMatch: cancelMatchMutation.isPending,
+    cancellingMatchId: cancelMatchMutation.isPending ? cancelMatchMutation.variables?.matchId ?? null : null,
+    cancelTournament,
+    isCancelingTournament: cancelTournamentMutation.isPending,
     approveRegistration,
     rejectRegistration,
     processingRegistrationId:

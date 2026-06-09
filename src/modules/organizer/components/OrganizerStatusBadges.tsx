@@ -8,9 +8,8 @@ import type {
 
 const matchStatusStyles: Record<MatchStatus, string> = {
   Scheduled: "border-border bg-muted/50 text-muted-foreground",
-  Live: "border-primary/30 bg-primary/10 text-primary animate-pulse",
   Finished: "border-border bg-muted text-foreground",
-  Postponed: "border-yellow-500/30 bg-yellow-500/10 text-yellow-600 dark:text-yellow-500",
+  Cancelled: "border-destructive/30 bg-destructive/10 text-destructive",
 };
 
 const tournamentStatusStyles: Record<TournamentStatus, string> = {
@@ -18,6 +17,7 @@ const tournamentStatusStyles: Record<TournamentStatus, string> = {
   Upcoming: "border-info/30 bg-info/15 text-info",
   "In Progress": "border-primary/30 bg-primary/10 text-primary",
   Finished: "border-border bg-muted text-foreground",
+  Canceled: "border-destructive/30 bg-destructive/10 text-destructive",
 };
 
 type MatchStatusBadgeProps = {
@@ -26,9 +26,8 @@ type MatchStatusBadgeProps = {
 
 export function getMatchStatusLabel(status: MatchStatus) {
   if (status === "Scheduled") return "Agendada";
-  if (status === "Live") return "Ao vivo";
   if (status === "Finished") return "Finalizada";
-  return "Adiada";
+  return "Cancelada";
 }
 
 export function MatchStatusBadge({ status }: MatchStatusBadgeProps) {
@@ -39,7 +38,6 @@ export function MatchStatusBadge({ status }: MatchStatusBadgeProps) {
         matchStatusStyles[status],
       )}
     >
-      {status === "Live" && <span className="h-1.5 w-1.5 rounded-full bg-current" />}
       {getMatchStatusLabel(status)}
     </span>
   );
@@ -53,6 +51,7 @@ function getTournamentStatusLabel(status: TournamentStatus) {
   if (status === "Draft") return "Rascunho";
   if (status === "Upcoming") return "Em breve";
   if (status === "In Progress") return "Em andamento";
+  if (status === "Canceled") return "Cancelado";
   return "Finalizado";
 }
 

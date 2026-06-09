@@ -14,5 +14,6 @@ export type Match = {
   rating: number;
   goals: number;
   assists: number;
+  isMvp?: boolean;
   date: string;
 };
