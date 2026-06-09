@@ -1,6 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  Activity,
   LayoutDashboard,
   Users,
   Mail,
@@ -9,6 +8,7 @@ import {
   LogOut,
   Medal,
   Sparkles,
+  Newspaper,
 } from "lucide-react";
 import {
   Sidebar,
@@ -25,7 +25,7 @@ import {
 import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
 import { useAuth } from "@/core/auth/AuthContext";
 import type { UserRole } from "@/core/auth/types";
-import { invitations } from "@/shared/lib/mock-data";
+import { usePendingInvitationCountQuery } from "@/modules/invitation/queries/use-pending-invitation-count-query";
 
 type NavItem = {
   title: string;
@@ -41,14 +41,14 @@ const items: NavItem[] = [
     icon: LayoutDashboard,
     roles: ["player", "coach", "team", "organization"],
   },
-  { title: "Campeonatos", url: "/tournaments", icon: Trophy, roles: ["organization"] },
-  { title: "Campeonatos", url: "/championships", icon: Medal, roles: ["coach"] },
   {
     title: "Feed",
     url: APP_ROUTE_PATHS.feed,
-    icon: Activity,
+    icon: Newspaper,
     roles: ["player", "coach", "organization"],
   },
+  { title: "Campeonatos", url: "/tournaments", icon: Trophy, roles: ["organization"] },
+  { title: "Campeonatos", url: "/championships", icon: Medal, roles: ["coach"] },
   {
     title: "Descobrir",
     url: APP_ROUTE_PATHS.discover,
@@ -70,7 +70,8 @@ export function AppSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const pathname = location.pathname;
-  const pendingCount = invitations.filter((i) => i.status === "Pending").length;
+  const pendingCountQuery = usePendingInvitationCountQuery(role === "player");
+  const pendingCount = pendingCountQuery.data ?? 0;
   const displayName = user?.name ?? "Usuario";
   const roleLabel =
     role === "coach"

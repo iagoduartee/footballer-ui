@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { normalizeApiError } from "@/core/api/errors";
+import { invitationKeys } from "@/modules/invitation/queries/invitation.keys";
 import type { InviteStatus } from "@/shared/types";
 import {
   acceptTeamInvitation,
@@ -16,6 +18,7 @@ export type InvitationFeedback = {
 };
 
 export function useInvitations() {
+  const queryClient = useQueryClient();
   const [invites, setInvites] = useState<Invite[]>([]);
   const [active, setActive] = useState<InviteStatus>("PENDING");
   const [isLoading, setIsLoading] = useState(true);
@@ -83,6 +86,7 @@ export function useInvitations() {
           ? `Voce aceitou o convite de ${teamName}.`
           : "Voce aceitou o convite.",
       });
+      void queryClient.invalidateQueries({ queryKey: invitationKeys.pendingCount() });
     } catch (err) {
       const apiErr = normalizeApiError(err);
       setFeedback({
@@ -114,6 +118,7 @@ export function useInvitations() {
           ? `Voce recusou o convite de ${teamName}.`
           : "Voce recusou o convite.",
       });
+      void queryClient.invalidateQueries({ queryKey: invitationKeys.pendingCount() });
     } catch (err) {
       const apiErr = normalizeApiError(err);
       setFeedback({
