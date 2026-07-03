@@ -15,7 +15,6 @@ import {
   copyMatchShareCaption,
   createMatchShareImage,
   downloadMatchShareImage,
-  openInstagramApp,
   shareMatchImageBestEffort,
 } from "@/modules/match/services/match-share-image.service";
 
@@ -142,13 +141,13 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
             {!isGenerating && previewUrl ? (
               <img
                 src={previewUrl}
-                alt="Preview do card para compartilhar"
+                alt="Visualização do card para compartilhar"
                 className="h-full w-full object-cover"
               />
             ) : null}
             {!isGenerating && !previewUrl ? (
               <div className="flex h-full items-center justify-center px-4 text-center text-xs text-muted-foreground">
-                Preview indisponível
+                Visualização indisponível
               </div>
             ) : null}
           </div>

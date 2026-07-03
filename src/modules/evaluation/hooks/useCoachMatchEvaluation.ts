@@ -29,6 +29,7 @@ type UseCoachMatchEvaluationState = {
   completedCount: number;
   isComplete: boolean;
   updateRating: (playerId: string, field: PlayerRatingField, value: number) => void;
+  updateNotes: (playerId: string, notes: string) => void;
   saveDraft: () => void;
   submit: () => Promise<void>;
 };
@@ -38,6 +39,7 @@ function clonePlayers(players: EvaluationPlayer[]): EvaluationPlayer[] {
     ...player,
     matchStats: { ...player.matchStats },
     ratings: { ...player.ratings },
+    notes: player.notes ?? "",
   }));
 }
 
@@ -111,6 +113,16 @@ export function useCoachMatchEvaluation({
     [isReadOnly],
   );
 
+  const updateNotes = useCallback(
+    (playerId: string, notes: string) => {
+      if (isReadOnly) return;
+      setPlayers((current) =>
+        current.map((player) => (player.id === playerId ? { ...player, notes } : player)),
+      );
+    },
+    [isReadOnly],
+  );
+
   const saveDraft = useCallback(() => {
     if (!context || isReadOnly) return;
     const draft = buildCoachMatchEvaluationDraft(context.evaluationId, players, false);
@@ -144,6 +156,7 @@ export function useCoachMatchEvaluation({
     completedCount,
     isComplete,
     updateRating,
+    updateNotes,
     saveDraft,
     submit,
   };

@@ -4,9 +4,16 @@ import {
   RequireAuthenticated,
   RequireOnboarding,
 } from "@/core/auth/AuthRouteGuards";
+import { RequireBackofficeEnabled } from "@/core/auth/RequireBackofficeEnabled";
 import { RequireRole } from "@/core/auth/RequireRole";
 import { APP_ROUTE_PATHS, ROUTE_ALLOWED_ROLES } from "@/core/auth/role-config";
 import { AppLayout } from "@/layouts/AppLayout";
+import { BackofficeLayout } from "@/modules/backoffice/layouts/BackofficeLayout";
+import { BackofficeDashboardPage } from "@/modules/backoffice/pages/BackofficeDashboardPage";
+import { BackofficeTournamentDetailPage } from "@/modules/backoffice/pages/BackofficeTournamentDetailPage";
+import { BackofficeTournamentsPage } from "@/modules/backoffice/pages/BackofficeTournamentsPage";
+import { BackofficeUserDetailPage } from "@/modules/backoffice/pages/BackofficeUserDetailPage";
+import { BackofficeUsersPage } from "@/modules/backoffice/pages/BackofficeUsersPage";
 import { LoginPage } from "@/modules/auth/pages/LoginPage";
 import { OnboardingPage } from "@/modules/auth/pages/OnboardingPage";
 import { RegisterPage } from "@/modules/auth/pages/RegisterPage";
@@ -26,6 +33,7 @@ import { MatchDetailsPage } from "@/modules/match/pages/MatchDetailsPage";
 import { DiscoverPage } from "@/modules/discover/pages/DiscoverPage";
 import { FeedPage } from "@/modules/feed/pages/FeedPage";
 import { TournamentHubPage } from "@/modules/tournament-hub/pages/TournamentHubPage";
+import { MediaStudioPage } from "@/modules/media-studio/pages/MediaStudioPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 
 export function App() {
@@ -127,6 +135,14 @@ export function App() {
           }
         />
         <Route
+          path={APP_ROUTE_PATHS.mediaStudio}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.mediaStudio}>
+              <MediaStudioPage />
+            </RequireRole>
+          }
+        />
+        <Route
           path={APP_ROUTE_PATHS.invitations}
           element={
             <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.invitations}>
@@ -199,6 +215,32 @@ export function App() {
           }
         />
         <Route path="/home" element={<Navigate to={APP_ROUTE_PATHS.dashboard} replace />} />
+      </Route>
+      <Route
+        element={
+          <RequireAuthenticated>
+            <RequireBackofficeEnabled>
+              <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.backoffice}>
+                <BackofficeLayout />
+              </RequireRole>
+            </RequireBackofficeEnabled>
+          </RequireAuthenticated>
+        }
+      >
+        <Route path={APP_ROUTE_PATHS.backoffice} element={<BackofficeDashboardPage />} />
+        <Route path={APP_ROUTE_PATHS.backofficeUsers} element={<BackofficeUsersPage />} />
+        <Route
+          path={`${APP_ROUTE_PATHS.backofficeUserDetail}/:id`}
+          element={<BackofficeUserDetailPage />}
+        />
+        <Route
+          path={APP_ROUTE_PATHS.backofficeTournaments}
+          element={<BackofficeTournamentsPage />}
+        />
+        <Route
+          path={`${APP_ROUTE_PATHS.backofficeTournamentDetail}/:id`}
+          element={<BackofficeTournamentDetailPage />}
+        />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

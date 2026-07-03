@@ -1,11 +1,16 @@
 import type { FeedItem } from "@/modules/feed/types/feed.types";
 import type { MatchStatus, TournamentStatus } from "@/modules/organizer/types/organizer.types";
 
+import type { TeamBrandingColors } from "@/modules/team/lib/team-branding";
+
 export type TournamentHubTeam = {
   readonly id: string;
   readonly name: string;
   readonly coachId: string;
   readonly coachName: string;
+  readonly primaryColor?: string | null;
+  readonly secondaryColor?: string | null;
+  readonly accentColor?: string | null;
 };
 
 export type TournamentHubMatch = {
@@ -15,6 +20,8 @@ export type TournamentHubMatch = {
   readonly teamBId: string;
   readonly teamA: string;
   readonly teamB: string;
+  readonly teamABranding?: TeamBrandingColors;
+  readonly teamBBranding?: TeamBrandingColors;
   readonly date: string;
   readonly location: string;
   readonly status: MatchStatus;

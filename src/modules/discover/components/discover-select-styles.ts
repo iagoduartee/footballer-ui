@@ -7,8 +7,8 @@ export const discoverSelectTriggerClass = (variant: "header" | "sidebar") =>
     "data-[placeholder]:text-muted-foreground",
     "[&>svg]:text-muted-foreground",
     variant === "header"
-      ? "h-10 rounded-xl bg-card text-sm"
-      : "h-9 rounded-lg bg-background text-sm",
+      ? "h-10 rounded-xl bg-card text-base md:text-sm"
+      : "h-9 rounded-lg bg-background text-base md:text-sm",
   );
 
 export const discoverSelectContentClass = cn(

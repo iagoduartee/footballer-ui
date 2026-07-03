@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Search } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { GlobalSearchDropdown } from "@/modules/global-search/components/global-search-dropdown";
 import {
   globalSearchInputClass,
@@ -13,6 +14,7 @@ type GlobalSearchBarProps = {
 };
 
 export function GlobalSearchBar({ className }: GlobalSearchBarProps) {
+  const isMobile = useIsMobile();
   const listId = useId();
   const {
     containerRef,
@@ -51,7 +53,7 @@ export function GlobalSearchBar({ className }: GlobalSearchBarProps) {
           }}
           onFocus={() => setIsPanelOpen(true)}
           onKeyDown={handleInputKeyDown}
-          placeholder="Buscar jogadores, técnicos, times, campeonatos…"
+          placeholder={isMobile ? "Buscar…" : "Buscar jogadores, técnicos, times…"}
           className={globalSearchInputClass}
         />
         <kbd className="absolute right-2 hidden h-6 items-center gap-0.5 rounded-md border border-border bg-muted/60 px-1.5 font-mono text-[10px] font-semibold text-muted-foreground sm:inline-flex">

@@ -41,7 +41,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isBackendUserRole(value: unknown): value is BackendUserRole {
   return (
-    value === "PLAYER" || value === "COACH" || value === "TEAM" || value === "COMPETITION_ORGANIZER"
+    value === "PLAYER" ||
+    value === "COACH" ||
+    value === "TEAM" ||
+    value === "COMPETITION_ORGANIZER" ||
+    value === "PLATFORM_ADMIN"
   );
 }
 

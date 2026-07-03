@@ -126,7 +126,7 @@ export function PlayerRatingEvolutionChart({ matches }: PlayerRatingEvolutionCha
   }
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5">
+    <section className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-5">
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-px"
         style={{
@@ -146,7 +146,7 @@ export function PlayerRatingEvolutionChart({ matches }: PlayerRatingEvolutionCha
             Notas por partida com média móvel de 3 jogos
           </p>
         </div>
-        <div className="flex gap-2 text-[11px]">
+        <div className="hidden flex-wrap gap-2 text-[11px] sm:flex">
           {best ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 font-semibold text-amber-300">
               <TrendingUp className="h-3 w-3" /> Melhor {best.rating.toFixed(1)} · {best.short}
@@ -160,7 +160,7 @@ export function PlayerRatingEvolutionChart({ matches }: PlayerRatingEvolutionCha
         </div>
       </div>
 
-      <div className="mt-4 h-[260px] w-full">
+      <div className="mt-4 h-[220px] w-full min-w-0 sm:h-[260px]">
         <ResponsiveContainer>
           <ComposedChart data={chartPoints} margin={{ top: 16, right: 8, bottom: 0, left: 4 }}>
             <defs>

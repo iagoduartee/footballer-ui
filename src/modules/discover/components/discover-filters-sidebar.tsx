@@ -180,7 +180,7 @@ export function DiscoverFiltersSidebar({
           value={city}
           onChange={(e) => onCityChange(e.target.value)}
           placeholder="Ex.: São Paulo"
-          className="h-9 w-full rounded-lg border border-border bg-background px-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          className="h-9 w-full rounded-lg border border-border bg-background px-2 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary md:text-sm"
         />
       </div>
 

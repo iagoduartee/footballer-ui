@@ -15,6 +15,12 @@ export const APP_ROUTE_PATHS: Record<AppRouteKey, string> = {
   championships: "/championships",
   evaluations: "/evaluations",
   matches: "/matches",
+  mediaStudio: "/media-studio",
+  backoffice: "/backoffice",
+  backofficeUsers: "/backoffice/usuarios",
+  backofficeUserDetail: "/backoffice/usuarios",
+  backofficeTournaments: "/backoffice/campeonatos",
+  backofficeTournamentDetail: "/backoffice/campeonatos",
 };
 
 export const ROUTE_ALLOWED_ROLES: Record<AppRouteKey, UserRole[]> = {
@@ -32,4 +38,10 @@ export const ROUTE_ALLOWED_ROLES: Record<AppRouteKey, UserRole[]> = {
   championships: ["coach"],
   evaluations: ["coach"],
   matches: ["player", "coach", "organization"],
+  mediaStudio: ["player"],
+  backoffice: ["platform_admin"],
+  backofficeUsers: ["platform_admin"],
+  backofficeUserDetail: ["platform_admin"],
+  backofficeTournaments: ["platform_admin"],
+  backofficeTournamentDetail: ["platform_admin"],
 };

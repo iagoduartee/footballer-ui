@@ -157,11 +157,11 @@ export function PlayerDashboard() {
       )}
 
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Dashboard</p>
-          <h1 className="font-display text-3xl font-bold">
-            {currentPlayer.user.name}
-            <span className="ml-2 text-sm font-medium text-muted-foreground">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">Painel</p>
+          <h1 className="font-display text-2xl font-bold sm:text-3xl">
+            <span className="break-words">{currentPlayer.user.name}</span>
+            <span className="mt-1 block text-sm font-medium text-muted-foreground sm:mt-0 sm:ml-2 sm:inline">
               · {currentPlayer.position} · {currentTeam?.name ?? "Sem time"}
             </span>
           </h1>

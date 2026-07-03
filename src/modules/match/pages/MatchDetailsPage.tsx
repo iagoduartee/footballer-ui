@@ -60,7 +60,7 @@ export function MatchDetailsPage() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full min-w-0 max-w-4xl overflow-x-hidden px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
         <div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
           Carregando...
@@ -92,7 +92,7 @@ export function MatchDetailsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-4xl overflow-x-hidden px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
       <button
         type="button"
         onClick={handleBack}

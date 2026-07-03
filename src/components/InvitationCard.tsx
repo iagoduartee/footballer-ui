@@ -32,7 +32,7 @@ export function InvitationCard({
   return (
     <div className="group rounded-xl border border-border bg-card p-4 shadow-sm transition-all hover:border-primary/40 hover:shadow-md">
       <div className="flex items-start gap-4">
-        <TeamCrest short={teamShort || "TM"} size="md" />
+        <TeamCrest short={teamShort || "TM"} size="md" branding={invitation.team} />
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">

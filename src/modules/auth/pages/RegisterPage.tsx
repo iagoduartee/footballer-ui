@@ -45,7 +45,7 @@ export function RegisterPage() {
         />
         <AuthField
           icon={AtSign}
-          label="Username"
+          label="Nome de usuário"
           value={form.username}
           onChange={setField("username")}
           placeholder="greice.dias"
@@ -53,7 +53,7 @@ export function RegisterPage() {
         />
         <AuthField
           icon={Mail}
-          label="Email"
+          label="E-mail"
           type="email"
           value={form.email}
           onChange={setField("email")}

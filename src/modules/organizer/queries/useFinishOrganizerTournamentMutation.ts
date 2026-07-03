@@ -11,8 +11,8 @@ export function useFinishOrganizerTournamentMutation(tournamentId: string) {
     mutationFn: (input: FinishOrganizerTournamentInput) =>
       finishOrganizerTournament(
         input.tournamentId,
-        input.championTeamId,
         input.bestPlayerId,
+        input.championTeamId,
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: organizerKeys.tournament(tournamentId) });
@@ -21,6 +21,7 @@ export function useFinishOrganizerTournamentMutation(tournamentId: string) {
       void queryClient.invalidateQueries({ queryKey: tournamentHubKeys.detail(tournamentId) });
       void queryClient.invalidateQueries({ queryKey: tournamentHubKeys.awards(tournamentId) });
       void queryClient.invalidateQueries({ queryKey: tournamentHubKeys.feed(tournamentId) });
+      void queryClient.invalidateQueries({ queryKey: tournamentHubKeys.standings(tournamentId) });
     },
   });
 }

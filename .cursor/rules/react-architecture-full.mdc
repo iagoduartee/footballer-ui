@@ -57,11 +57,11 @@ src/
     types/
 
   modules/
-    player/
-    team/
-    match/
-    invitation/
-    evaluation/
+    clients/
+    construction-sites/
+    equipments/
+    assets/
+    allocations/
     dashboard/
 
   layouts/

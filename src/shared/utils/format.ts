@@ -1,5 +1,5 @@
 // Deterministic date formatting (UTC) to avoid SSR/CSR hydration mismatches.
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 export function formatMatchDate(iso: string): string {
   const d = new Date(iso);

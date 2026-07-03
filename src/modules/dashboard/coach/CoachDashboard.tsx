@@ -324,7 +324,7 @@ export function CoachDashboard() {
       />
       <div className="mb-6">
         <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Coach Dashboard</p>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">Painel do técnico</p>
           <h1 className="font-display text-3xl font-bold">
             {coachName} — {teamName}
           </h1>

@@ -30,32 +30,70 @@ import { Button } from "@/shared/components/ui/button";
 import { FeedbackBox, type FeedbackVariant } from "@/shared/components/FeedbackBox";
 import { formatMatchDate } from "@/shared/utils";
 import { CreateMatchDialog } from "@/modules/organizer/components/CreateMatchDialog";
+import { ScheduleFixtureDialog } from "@/modules/organizer/components/ScheduleFixtureDialog";
 import { FinishTournamentDialog } from "@/modules/organizer/components/FinishTournamentDialog";
 import { TournamentParticipatingTeamsSection } from "@/modules/organizer/components/TournamentParticipatingTeamsSection";
+import { StandingsTable } from "@/modules/organizer/components/StandingsTable";
 import { TournamentRegistrationsSection } from "@/modules/organizer/components/TournamentRegistrationsSection";
 import { MatchStatusBadge, TournamentStatusBadge } from "@/modules/organizer/components/OrganizerStatusBadges";
 import { useOrganizerTournament } from "@/modules/organizer/hooks/useOrganizerTournament";
 import type { OrganizerMatch, Tournament } from "@/modules/organizer/types/organizer.types";
 import {
   fetchTournamentHubRankings,
+  fetchTournamentHubStandings,
   fetchTournamentPlayerParticipants,
 } from "@/modules/tournament-hub/services/tournament-hub.service";
 import { tournamentHubKeys } from "@/modules/tournament-hub/queries/tournament-hub.keys";
+import {
+  computeLeaguePreview,
+  formatLeagueFormatLabel,
+  formatTournamentTypeLabel,
+} from "@/modules/organizer/utils/league-tournament.utils";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import { cn } from "@/shared/utils";
+
+function isMatchUnscheduled(match: OrganizerMatch): boolean {
+  return (
+    match.status === "Scheduled" &&
+    !match.date &&
+    (!match.location || match.location === "—")
+  );
+}
 
 type StatProps = {
   readonly icon: ComponentType<{ className?: string }>;
   readonly label: string;
   readonly value: number;
+  readonly highlight?: boolean;
 };
 
-function Stat({ icon: Icon, label, value }: StatProps) {
+function Stat({ icon: Icon, label, value, highlight = false }: StatProps) {
   return (
-    <div className="rounded-lg border border-border bg-background/40 p-3">
-      <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted-foreground">
+    <div
+      className={cn(
+        "rounded-lg border p-3",
+        highlight
+          ? "border-yellow-500/40 bg-yellow-500/10"
+          : "border-border bg-background/40",
+      )}
+    >
+      <div
+        className={cn(
+          "flex items-center gap-2 text-[10px] uppercase tracking-widest",
+          highlight ? "text-yellow-700 dark:text-yellow-500" : "text-muted-foreground",
+        )}
+      >
         <Icon className="h-3.5 w-3.5" aria-hidden />
         {label}
       </div>
-      <div className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</div>
+      <div
+        className={cn(
+          "mt-1 font-display text-2xl font-bold tabular-nums",
+          highlight && "text-yellow-700 dark:text-yellow-500",
+        )}
+      >
+        {value}
+      </div>
     </div>
   );
 }
@@ -69,8 +107,10 @@ type MatchesSectionProps = {
   readonly onView: (match: OrganizerMatch) => void;
   readonly onFinalize: (match: OrganizerMatch) => void;
   readonly onCancel: (match: OrganizerMatch) => void;
+  readonly onSchedule?: (match: OrganizerMatch) => void;
   readonly cancellingMatchId: string | null;
   readonly emptyText: string;
+  readonly emphasis?: "attention";
 };
 
 function MatchesSection({
@@ -82,22 +122,37 @@ function MatchesSection({
   onView,
   onFinalize,
   onCancel,
+  onSchedule,
   cancellingMatchId,
   emptyText,
+  emphasis,
 }: MatchesSectionProps) {
   const isFinishedTournament =
     tournament.status === "Finished" || tournament.status === "Canceled";
+  const isAttention = emphasis === "attention";
 
   return (
     <section className="mt-6">
       <div className="mb-2 flex items-end justify-between">
         <div>
-          <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h2
+            className={cn(
+              "font-display text-sm font-semibold uppercase tracking-wider",
+              isAttention ? "text-yellow-600 dark:text-yellow-500" : "text-muted-foreground",
+            )}
+          >
             {title}
           </h2>
           <p className="text-[11px] text-muted-foreground/80">{subtitle}</p>
         </div>
-        <span className="text-xs">{matches.length}</span>
+        <span
+          className={cn(
+            "text-xs tabular-nums",
+            isAttention ? "font-semibold text-yellow-600 dark:text-yellow-500" : undefined,
+          )}
+        >
+          {matches.length}
+        </span>
       </div>
 
       {matches.length === 0 ? (
@@ -105,7 +160,12 @@ function MatchesSection({
           {emptyText}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div
+          className={cn(
+            "overflow-hidden rounded-xl border bg-card",
+            isAttention ? "border-yellow-500/40" : "border-border",
+          )}
+        >
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
@@ -129,9 +189,16 @@ function MatchesSection({
                     tournament.status === "In Progress" && match.status === "Scheduled";
                   const canCancel =
                     !isFinishedTournament && match.status === "Scheduled";
+                  const unscheduled = isMatchUnscheduled(match);
 
                   return (
-                    <tr key={match.id} className="transition-colors hover:bg-accent/40">
+                    <tr
+                      key={match.id}
+                      className={cn(
+                        "transition-colors hover:bg-accent/40",
+                        unscheduled && "bg-yellow-500/5",
+                      )}
+                    >
                       <td className="px-3 py-2.5 font-medium">{match.teamA}</td>
                       <td className="px-3 py-2.5 text-center">
                         {match.scoreA !== undefined && match.scoreB !== undefined ? (
@@ -150,7 +217,13 @@ function MatchesSection({
                         </span>
                       </td>
                       <td className="px-3 py-2.5 font-mono text-xs tabular-nums">
-                        {match.date ? formatMatchDate(match.date) : "A definir"}
+                        {match.date ? (
+                          formatMatchDate(match.date)
+                        ) : (
+                          <span className="font-medium text-yellow-600 dark:text-yellow-500">
+                            Não agendada
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-2.5">
                         <MatchStatusBadge status={match.status} />
@@ -175,6 +248,21 @@ function MatchesSection({
                             >
                               <Flag className="mr-1 h-3.5 w-3.5" aria-hidden />
                               Finalizar
+                            </Button>
+                          ) : null}
+                          {onSchedule && canCancel ? (
+                            <Button
+                              variant={unscheduled ? "outline" : "ghost"}
+                              size="sm"
+                              className={cn(
+                                "h-8 px-2 text-xs",
+                                unscheduled &&
+                                  "border-yellow-500/50 text-yellow-700 hover:bg-yellow-500/10 hover:text-yellow-700 dark:text-yellow-500 dark:hover:text-yellow-500",
+                              )}
+                              onClick={() => onSchedule(match)}
+                            >
+                              <CalendarDays className="mr-1 h-3.5 w-3.5" aria-hidden />
+                              {unscheduled ? "Agendar" : "Reagendar"}
                             </Button>
                           ) : null}
                           {canCancel ? (
@@ -229,11 +317,14 @@ export function TournamentDetailsPage() {
     cancelMatch,
     isCancellingMatch,
     cancellingMatchId,
+    updateMatchSchedule,
+    isUpdatingMatchSchedule,
     approveRegistration,
     rejectRegistration,
     processingRegistrationId,
   } = useOrganizerTournament(tournamentId);
   const [createOpen, setCreateOpen] = useState(false);
+  const [scheduleTarget, setScheduleTarget] = useState<OrganizerMatch | null>(null);
   const [finishOpen, setFinishOpen] = useState(false);
   const [cancelTournamentOpen, setCancelTournamentOpen] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<OrganizerMatch | null>(null);
@@ -246,26 +337,48 @@ export function TournamentDetailsPage() {
   const finishPreviewQuery = useQuery({
     queryKey: [...tournamentHubKeys.all, "finish-preview", tournamentId],
     queryFn: async ({ signal }) => {
-      const [participants, rankings] = await Promise.all([
+      const [participants, rankings, standings] = await Promise.all([
         fetchTournamentPlayerParticipants(tournamentId, signal),
         fetchTournamentHubRankings(tournamentId, signal),
+        fetchTournamentHubStandings(tournamentId, signal),
       ]);
-      return { participants, rankings };
+      return { participants, rankings, standings };
     },
     enabled: finishOpen && Boolean(tournamentId),
     staleTime: 10_000,
   });
 
+  const standingsQuery = useQuery({
+    queryKey: tournamentHubKeys.standings(tournamentId),
+    queryFn: ({ signal }) => fetchTournamentHubStandings(tournamentId, signal),
+    enabled: Boolean(tournamentId),
+    staleTime: 30_000,
+  });
+
   const matchGroups = useMemo(() => {
-    const list = (data?.matches ?? []).slice().sort((a, b) => a.date.localeCompare(b.date));
+    const list = (data?.matches ?? []).slice().sort((left, right) => {
+      const roundLeft = left.roundNumber ?? Number.MAX_SAFE_INTEGER;
+      const roundRight = right.roundNumber ?? Number.MAX_SAFE_INTEGER;
+      if (roundLeft !== roundRight) {
+        return roundLeft - roundRight;
+      }
+      return (left.date || "").localeCompare(right.date || "");
+    });
+
+    const upcoming = list.filter(
+      (match) => match.status !== "Finished" && match.status !== "Cancelled",
+    );
+    const unscheduledMatches = upcoming.filter(isMatchUnscheduled);
+    const scheduledUpcoming = upcoming.filter((match) => !isMatchUnscheduled(match));
 
     return {
-      upcoming: list.filter(
-        (match) => match.status !== "Finished" && match.status !== "Cancelled",
-      ),
+      upcoming,
+      scheduledUpcoming,
+      unscheduledMatches,
       recent: list.filter((match) => match.status === "Finished").reverse(),
       cancelled: list.filter((match) => match.status === "Cancelled"),
       total: list.length,
+      unscheduled: unscheduledMatches.length,
     };
   }, [data?.matches]);
 
@@ -328,13 +441,100 @@ export function TournamentDetailsPage() {
   const isInProgress = tournament.status === "In Progress";
   const isFinished = tournament.status === "Finished";
   const isCanceled = tournament.status === "Canceled";
+  const hasCompetitionStarted = !isUpcoming;
+  const isLeague = tournament.type === "LEAGUE";
+  const leaguePreview = computeLeaguePreview(tournament.participatingTeams.length);
   const canStart =
     isUpcoming &&
     tournament.participatingTeams.length >= 2 &&
-    matchGroups.total >= 1;
+    (isLeague || matchGroups.total >= 1);
   const canCancel = isUpcoming || isInProgress;
   const canManageMatches = !isFinished && !isCanceled;
-  const canCreateMatch = canManageMatches && tournament.participatingTeams.length > 0;
+  const canCreateMatch = canManageMatches && !isLeague && tournament.participatingTeams.length > 0;
+  const canScheduleFixtures = canManageMatches && isLeague && matchGroups.total > 0;
+  const standingTeams = tournament.participatingTeams.map((team) => team.name);
+
+  const defaultTab =
+    isInProgress && matchGroups.unscheduled > 0
+      ? "matches"
+      : hasCompetitionStarted && (isFinished || (isLeague && isInProgress))
+        ? "standings"
+        : "matches";
+
+  const unscheduledAlert =
+    isInProgress && matchGroups.unscheduled > 0 ? (
+      <FeedbackBox
+        variant="warning"
+        title={
+          matchGroups.unscheduled === 1
+            ? "Você tem 1 partida sem data definida"
+            : `Você tem ${matchGroups.unscheduled} partidas sem data definida`
+        }
+        description="Defina data e local nos confrontos pendentes para que os times possam se preparar."
+      />
+    ) : null;
+
+  const registrationsSection =
+    !isFinished && !isCanceled ? (
+      registrationsError ? (
+        <div className={hasCompetitionStarted ? "mt-8" : "mt-6"}>
+          <FeedbackBox
+            variant="error"
+            title="Não foi possível carregar as inscrições"
+            description={registrationsError}
+          />
+        </div>
+      ) : isLoadingRegistrations ? (
+        <div
+          className={`${hasCompetitionStarted ? "mt-8" : "mt-6"} rounded-xl border border-border bg-card/40 p-8 text-center text-xs text-muted-foreground`}
+        >
+          <Loader2 className="mx-auto h-6 w-6 animate-spin" aria-hidden />
+          <p className="mt-2">Carregando inscrições…</p>
+        </div>
+      ) : (
+        <TournamentRegistrationsSection
+          pending={pendingRegistrations}
+          decided={decidedRegistrations}
+          processingRegistrationId={processingRegistrationId}
+          onApprove={async (registration) => {
+            try {
+              await approveRegistration(registration.id);
+              notify(
+                "success",
+                "Inscrição aprovada",
+                `${registration.teamName} agora está inscrito neste torneio.`,
+              );
+            } catch (approveError) {
+              notify(
+                "error",
+                "Não foi possível aprovar a inscrição",
+                approveError instanceof ApiError
+                  ? approveError.message
+                  : "Tente novamente em alguns instantes.",
+              );
+            }
+          }}
+          onReject={async (registration) => {
+            try {
+              await rejectRegistration(registration.id);
+              notify(
+                "warning",
+                "Inscrição rejeitada",
+                `O pedido de ${registration.teamName} foi rejeitado.`,
+              );
+            } catch (rejectError) {
+              notify(
+                "error",
+                "Não foi possível rejeitar a inscrição",
+                rejectError instanceof ApiError
+                  ? rejectError.message
+                  : "Tente novamente em alguns instantes.",
+              );
+            }
+          }}
+        />
+      )
+    ) : null;
 
   const notify = (variant: FeedbackVariant, title: string, description?: string) => {
     setFeedback({ variant, title, description });
@@ -367,6 +567,14 @@ export function TournamentDetailsPage() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <TournamentStatusBadge status={tournament.status} />
+                <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                  {formatTournamentTypeLabel(tournament.type)}
+                </span>
+                {isLeague ? (
+                  <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                    {formatLeagueFormatLabel(tournament.leagueFormat)}
+                  </span>
+                ) : null}
                 <span className="text-[11px] uppercase tracking-widest">
                   <span className="text-muted-foreground">Competição | Criado em </span>
                   {formatMatchDate(tournament.createdAt)}
@@ -456,84 +664,83 @@ export function TournamentDetailsPage() {
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat icon={Trophy} label="Partidas" value={matchGroups.total} />
             <Stat icon={Users} label="Equipes" value={tournament.participatingTeams.length} />
-            <Stat icon={CalendarDays} label="Próximas" value={matchGroups.upcoming.length} />
-            <Stat icon={CalendarDays} label="Finalizadas" value={matchGroups.recent.length} />
+            <Stat
+              icon={CalendarDays}
+              label={isLeague && isUpcoming ? "Rodadas previstas" : "Próximas"}
+              value={isLeague && isUpcoming ? leaguePreview.rounds : matchGroups.upcoming.length}
+            />
+            <Stat
+              icon={CalendarDays}
+              label={isLeague && isInProgress ? "Sem agendar" : "Finalizadas"}
+              value={isLeague && isInProgress ? matchGroups.unscheduled : matchGroups.recent.length}
+              highlight={isLeague && isInProgress && matchGroups.unscheduled > 0}
+            />
           </div>
+          {isLeague && isUpcoming && tournament.participatingTeams.length >= 2 ? (
+            <p className="mt-4 text-xs text-muted-foreground">
+              Ao iniciar, o sistema gerará automaticamente {leaguePreview.rounds} rodadas e{" "}
+              {leaguePreview.matches} partidas com os times aprovados.
+            </p>
+          ) : null}
         </div>
       </header>
 
-      <TournamentParticipatingTeamsSection
-        tournamentName={tournament.name}
-        teams={tournament.participatingTeams}
-      />
+      {unscheduledAlert ? <div className="mt-4">{unscheduledAlert}</div> : null}
 
-      {!isFinished && !isCanceled ? (
-        registrationsError ? (
-          <div className="mt-6">
-            <FeedbackBox
-              variant="error"
-              title="Não foi possível carregar as inscrições"
-              description={registrationsError}
-            />
-          </div>
-        ) : isLoadingRegistrations ? (
-          <div className="mt-6 rounded-xl border border-border bg-card/40 p-8 text-center text-xs text-muted-foreground">
-            <Loader2 className="mx-auto h-6 w-6 animate-spin" aria-hidden />
-            <p className="mt-2">Carregando inscrições…</p>
-          </div>
-        ) : (
-          <TournamentRegistrationsSection
-            pending={pendingRegistrations}
-            decided={decidedRegistrations}
-            processingRegistrationId={processingRegistrationId}
-            onApprove={async (registration) => {
-              try {
-                await approveRegistration(registration.id);
-                notify(
-                  "success",
-                  "Inscrição aprovada",
-                  `${registration.teamName} agora está inscrito neste torneio.`,
-                );
-              } catch (approveError) {
-                notify(
-                  "error",
-                  "Não foi possível aprovar a inscrição",
-                  approveError instanceof ApiError
-                    ? approveError.message
-                    : "Tente novamente em alguns instantes.",
-                );
-              }
-            }}
-            onReject={async (registration) => {
-              try {
-                await rejectRegistration(registration.id);
-                notify(
-                  "warning",
-                  "Inscrição rejeitada",
-                  `O pedido de ${registration.teamName} foi rejeitado.`,
-                );
-              } catch (rejectError) {
-                notify(
-                  "error",
-                  "Não foi possível rejeitar a inscrição",
-                  rejectError instanceof ApiError
-                    ? rejectError.message
-                    : "Tente novamente em alguns instantes.",
-                );
-              }
-            }}
-          />
-        )
+      {!hasCompetitionStarted ? (
+        <TournamentParticipatingTeamsSection
+          tournamentName={tournament.name}
+          teams={tournament.participatingTeams}
+        />
       ) : null}
 
+      {!hasCompetitionStarted ? registrationsSection : null}
+
+      <section className="mt-6">
+        <Tabs defaultValue={defaultTab}>
+          <TabsList>
+            {hasCompetitionStarted && isLeague ? (
+              <>
+                <TabsTrigger value="standings">Classificação</TabsTrigger>
+                <TabsTrigger value="matches" className="gap-1.5">
+                  Partidas
+                  {matchGroups.unscheduled > 0 ? (
+                    <span className="rounded-full bg-yellow-500/20 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-yellow-700 dark:text-yellow-500">
+                      {matchGroups.unscheduled}
+                    </span>
+                  ) : null}
+                </TabsTrigger>
+              </>
+            ) : (
+              <>
+                <TabsTrigger value="matches" className="gap-1.5">
+                  Partidas
+                  {matchGroups.unscheduled > 0 ? (
+                    <span className="rounded-full bg-yellow-500/20 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-yellow-700 dark:text-yellow-500">
+                      {matchGroups.unscheduled}
+                    </span>
+                  ) : null}
+                </TabsTrigger>
+                <TabsTrigger value="standings">Classificação</TabsTrigger>
+              </>
+            )}
+          </TabsList>
+
+          <TabsContent value="matches" className="mt-4">
       {matchGroups.total === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-border bg-card/40 p-12 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <CalendarPlus className="h-6 w-6" aria-hidden />
           </div>
-          <h3 className="mt-3 font-display text-lg font-semibold">Nenhuma partida criada ainda</h3>
+          <h3 className="mt-3 font-display text-lg font-semibold">
+            {isLeague && isUpcoming
+              ? "Nenhuma partida gerada ainda"
+              : "Nenhuma partida criada ainda"}
+          </h3>
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-            Agende a primeira partida antes de iniciar o campeonato.
+            {isLeague && isUpcoming
+              ? "Inicie o campeonato para gerar automaticamente o calendário de confrontos."
+              : "Agende a primeira partida antes de iniciar o campeonato."}
           </p>
           {canCreateMatch ? (
             <Button className="mt-4" onClick={() => setCreateOpen(true)}>
@@ -544,17 +751,45 @@ export function TournamentDetailsPage() {
         </div>
       ) : (
         <>
+          {matchGroups.unscheduledMatches.length > 0 ? (
+            <MatchesSection
+              title="Aguardando agendamento"
+              subtitle="Defina data e local para liberar estes confrontos"
+              matches={matchGroups.unscheduledMatches}
+              mode="upcoming"
+              tournament={tournament}
+              emphasis="attention"
+              onView={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
+              onFinalize={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
+              onCancel={(match) => setCancelTarget(match)}
+              onSchedule={canScheduleFixtures ? (match) => setScheduleTarget(match) : undefined}
+              cancellingMatchId={cancellingMatchId}
+              emptyText=""
+            />
+          ) : null}
+
           <MatchesSection
             title="Próximas partidas"
-            subtitle="Partidas agendadas"
-            matches={matchGroups.upcoming}
+            subtitle={
+              isLeague
+                ? matchGroups.unscheduledMatches.length > 0
+                  ? "Confrontos já com data e local definidos"
+                  : "Confrontos gerados — agende data e local"
+                : "Partidas agendadas"
+            }
+            matches={matchGroups.scheduledUpcoming}
             mode="upcoming"
             tournament={tournament}
             onView={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
             onFinalize={(match) => navigate(`/tournaments/${tournamentId}/matches/${match.id}`)}
             onCancel={(match) => setCancelTarget(match)}
+            onSchedule={canScheduleFixtures ? (match) => setScheduleTarget(match) : undefined}
             cancellingMatchId={cancellingMatchId}
-            emptyText="Nenhuma partida agendada."
+            emptyText={
+              matchGroups.unscheduledMatches.length > 0
+                ? "Nenhuma partida agendada ainda — comece pelos confrontos pendentes acima."
+                : "Nenhuma partida agendada."
+            }
           />
 
           <MatchesSection
@@ -586,6 +821,15 @@ export function TournamentDetailsPage() {
           ) : null}
         </>
       )}
+          </TabsContent>
+
+          <TabsContent value="standings" className="mt-4">
+            <StandingsTable rows={standingsQuery.data} teams={standingTeams} matches={data.matches} />
+          </TabsContent>
+        </Tabs>
+      </section>
+
+      {hasCompetitionStarted ? registrationsSection : null}
 
       <CreateMatchDialog
         open={createOpen}
@@ -597,11 +841,25 @@ export function TournamentDetailsPage() {
         onCreated={() => notify("success", "Partida criada", "A partida foi agendada com sucesso.")}
       />
 
+      <ScheduleFixtureDialog
+        open={scheduleTarget != null}
+        onOpenChange={(open) => !open && setScheduleTarget(null)}
+        match={scheduleTarget}
+        tournamentId={tournamentId}
+        isSubmitting={isUpdatingMatchSchedule}
+        onSchedule={async (input) => {
+          await updateMatchSchedule(input);
+          notify("success", "Partida agendada", "Data e local atualizados com sucesso.");
+        }}
+      />
+
       <FinishTournamentDialog
         open={finishOpen}
         onOpenChange={setFinishOpen}
         tournamentName={tournament.name}
+        isLeague={isLeague}
         teams={tournament.participatingTeams}
+        standings={finishPreviewQuery.data?.standings ?? standingsQuery.data}
         participants={finishPreviewQuery.data?.participants ?? []}
         topScorer={finishPreviewQuery.data?.rankings.scorers[0] ?? null}
         topAssist={finishPreviewQuery.data?.rankings.assists[0] ?? null}

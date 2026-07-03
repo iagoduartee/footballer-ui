@@ -9,7 +9,9 @@ import {
   Medal,
   Sparkles,
   Newspaper,
+  ImageIcon,
 } from "lucide-react";
+import { AppBrand } from "@/components/AppBrand";
 import {
   Sidebar,
   SidebarContent,
@@ -36,7 +38,7 @@ type NavItem = {
 
 const items: NavItem[] = [
   {
-    title: "Dashboard",
+    title: "Painel",
     url: "/",
     icon: LayoutDashboard,
     roles: ["player", "coach", "team", "organization"],
@@ -54,6 +56,12 @@ const items: NavItem[] = [
     url: APP_ROUTE_PATHS.discover,
     icon: Sparkles,
     roles: ["player", "coach", "organization"],
+  },
+  {
+    title: "Meus Cards",
+    url: APP_ROUTE_PATHS.mediaStudio,
+    icon: ImageIcon,
+    roles: ["player"],
   },
   { title: "Meu Time", url: "/team", icon: Users, roles: ["player", "coach"] },
   { title: "Convites", url: "/invitations", icon: Mail, roles: ["player", "coach"] },
@@ -101,18 +109,8 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-2 px-2 py-2">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Trophy className="h-5 w-5" />
-          </div>
-          <div className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="font-display text-base font-semibold tracking-wide">
-              Footballer<span className="text-primary">+</span>
-            </span>
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              Rede de Futebol
-            </span>
-          </div>
+        <div className="px-2 py-2">
+          <AppBrand textClassName="group-data-[collapsible=icon]:hidden" />
         </div>
       </SidebarHeader>
 

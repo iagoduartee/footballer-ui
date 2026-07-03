@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Lock, Swords, Trophy } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { DatePickerField } from "@/shared/components/DatePickerField";
 import {
@@ -12,6 +13,8 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
 import type { CreateTournamentInput, Tournament } from "@/modules/organizer/types/organizer.types";
+import type { LeagueFormat, TournamentType } from "@/modules/organizer/types/organizer.types";
+import { cn } from "@/shared/utils";
 
 type CreateTournamentDialogProps = {
   readonly open: boolean;
@@ -34,6 +37,8 @@ export function CreateTournamentDialog({
   const [city, setCity] = useState("");
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
+  const [type, setType] = useState<TournamentType>("LEAGUE");
+  const [leagueFormat, setLeagueFormat] = useState<LeagueFormat>("SINGLE_LEG");
   const [error, setError] = useState<string | null>(null);
 
   const reset = () => {
@@ -43,6 +48,8 @@ export function CreateTournamentDialog({
     setCity("");
     setStartDate(undefined);
     setEndDate(undefined);
+    setType("LEAGUE");
+    setLeagueFormat("SINGLE_LEG");
     setError(null);
   };
 
@@ -85,6 +92,8 @@ export function CreateTournamentDialog({
         city: city.trim(),
         startDate: startDateTime,
         endDate: endDateTime,
+        type,
+        leagueFormat,
       });
       onCreated?.(tournament);
       reset();
@@ -107,7 +116,7 @@ export function CreateTournamentDialog({
           <DialogHeader>
             <DialogTitle className="font-display">Criar campeonato</DialogTitle>
             <DialogDescription>
-              Defina os dados do campeonato. Partidas e equipes podem ser adicionadas depois.
+              Defina os dados do campeonato. As partidas de liga serão geradas automaticamente ao iniciar.
             </DialogDescription>
           </DialogHeader>
 
@@ -184,6 +193,52 @@ export function CreateTournamentDialog({
             />
           </div>
 
+          <div>
+            <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              Tipo de competição
+            </label>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <FormatOption
+                icon={Trophy}
+                title="Pontos corridos"
+                description="Todos os times se enfrentam"
+                selected={type === "LEAGUE"}
+                onClick={() => setType("LEAGUE")}
+              />
+              <FormatOption
+                icon={Swords}
+                title="Mata-mata"
+                description="Chaveamento eliminatório"
+                selected={false}
+                disabled
+                disabledLabel="Em breve"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              Formato da liga
+            </label>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <FormatOption
+                icon={Trophy}
+                title="Turno único"
+                description="Cada time joga uma vez contra os demais"
+                selected={leagueFormat === "SINGLE_LEG"}
+                onClick={() => setLeagueFormat("SINGLE_LEG")}
+              />
+              <FormatOption
+                icon={Swords}
+                title="Ida e volta"
+                description="Confrontos em casa e fora"
+                selected={false}
+                disabled
+                disabledLabel="Em breve"
+              />
+            </div>
+          </div>
+
           {error && <p className="text-xs text-destructive">{error}</p>}
 
           <DialogFooter>
@@ -202,5 +257,55 @@ export function CreateTournamentDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function FormatOption({
+  icon: Icon,
+  title,
+  description,
+  selected,
+  onClick,
+  disabled,
+  disabledLabel,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  description: string;
+  selected: boolean;
+  onClick?: () => void;
+  disabled?: boolean;
+  disabledLabel?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={disabled ? undefined : onClick}
+      disabled={disabled}
+      aria-pressed={selected}
+      className={cn(
+        "rounded-lg border p-3 text-left transition-colors",
+        selected
+          ? "border-primary bg-primary/10"
+          : "border-border bg-background/40 hover:border-primary/40",
+        disabled && "cursor-not-allowed opacity-60 hover:border-border",
+      )}
+    >
+      <div className="flex items-start gap-2">
+        <Icon className={cn("mt-0.5 h-4 w-4", selected ? "text-primary" : "text-muted-foreground")} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <p className="text-sm font-semibold">{title}</p>
+            {disabled ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-1.5 py-0.5 text-[9px] uppercase tracking-widest text-muted-foreground">
+                <Lock className="h-2.5 w-2.5" aria-hidden />
+                {disabledLabel ?? "Em breve"}
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">{description}</p>
+        </div>
+      </div>
+    </button>
   );
 }

@@ -3,6 +3,9 @@ import type { FeedItemApi, ListFeedResponseApi } from "@/modules/feed/types/feed
 export type TournamentHubTeamApi = {
   readonly id: string;
   readonly name: string;
+  readonly primaryColor?: string | null;
+  readonly secondaryColor?: string | null;
+  readonly accentColor?: string | null;
   readonly coach: {
     readonly id: string;
     readonly name: string;

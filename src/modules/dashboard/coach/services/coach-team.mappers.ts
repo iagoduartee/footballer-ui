@@ -10,5 +10,12 @@ export function mapCreateCoachTeamInputToApi(
     city: input.city.trim(),
     state: input.state.trim().toUpperCase().slice(0, 2),
     ...(about ? { about } : {}),
+    ...(input.branding
+      ? {
+          primaryColor: input.branding.primaryColor,
+          secondaryColor: input.branding.secondaryColor,
+          accentColor: input.branding.accentColor,
+        }
+      : {}),
   };
 }

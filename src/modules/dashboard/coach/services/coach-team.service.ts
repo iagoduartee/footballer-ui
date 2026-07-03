@@ -5,6 +5,9 @@ export type CreateCoachTeamApi = {
   readonly city: string;
   readonly state: string;
   readonly about?: string;
+  readonly primaryColor?: string | null;
+  readonly secondaryColor?: string | null;
+  readonly accentColor?: string | null;
 };
 
 export async function createCoachTeam(input: CreateCoachTeamApi): Promise<void> {

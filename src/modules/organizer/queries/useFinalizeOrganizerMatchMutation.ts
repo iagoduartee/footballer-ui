@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { organizerKeys } from "@/modules/organizer/queries/organizer.keys";
+import { tournamentHubKeys } from "@/modules/tournament-hub/queries/tournament-hub.keys";
 import {
   finalizeOrganizerMatch,
   mapDraftToFinalizePayload,
@@ -38,6 +39,12 @@ export function useFinalizeOrganizerMatchMutation() {
         queryKey: organizerKeys.tournament(variables.tournamentId),
       });
       void queryClient.invalidateQueries({ queryKey: organizerKeys.home() });
+      void queryClient.invalidateQueries({
+        queryKey: tournamentHubKeys.standings(variables.tournamentId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: tournamentHubKeys.detail(variables.tournamentId),
+      });
     },
   });
 }

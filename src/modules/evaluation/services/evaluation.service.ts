@@ -18,6 +18,9 @@ export function buildCoachMatchEvaluationDraft(
     playerRatings: Object.fromEntries(
       players.map((player) => [player.id, { ...player.ratings }]),
     ),
+    playerNotes: Object.fromEntries(
+      players.map((player) => [player.id, player.notes ?? ""]),
+    ),
     submitted,
   };
 }
@@ -36,6 +39,7 @@ export function getCoachMatchEvaluationDraft(
     playerRatings: Object.fromEntries(
       playerIds.map((playerId) => [playerId, createEmptyRatings()]),
     ),
+    playerNotes: Object.fromEntries(playerIds.map((playerId) => [playerId, ""])),
     submitted: false,
   };
   matchEvaluationDrafts.set(evaluationId, draft);
@@ -60,5 +64,6 @@ export function applyDraftToPlayers(
       ...createEmptyRatings(),
       ...(draft.playerRatings[player.id] ?? player.ratings),
     },
+    notes: draft.playerNotes[player.id] ?? player.notes ?? "",
   }));
 }

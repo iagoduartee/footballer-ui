@@ -8,9 +8,11 @@ import { useOrganizerTournamentRegistrationsQuery } from "@/modules/organizer/qu
 import { useOrganizerTournamentQuery } from "@/modules/organizer/queries/useOrganizerTournamentQuery";
 import { useScheduleOrganizerMatchMutation } from "@/modules/organizer/queries/useScheduleOrganizerMatchMutation";
 import { useStartOrganizerTournamentMutation } from "@/modules/organizer/queries/useStartOrganizerTournamentMutation";
+import { useUpdateOrganizerMatchScheduleMutation } from "@/modules/organizer/queries/useUpdateOrganizerMatchScheduleMutation";
 import type {
   FinishOrganizerTournamentInput,
   ScheduleOrganizerMatchInput,
+  UpdateOrganizerMatchScheduleInput,
 } from "@/modules/organizer/types/organizer.types";
 
 export function useOrganizerTournament(tournamentId: string) {
@@ -23,6 +25,7 @@ export function useOrganizerTournament(tournamentId: string) {
   const finishMutation = useFinishOrganizerTournamentMutation(tournamentId);
   const cancelMatchMutation = useCancelOrganizerMatchMutation();
   const cancelTournamentMutation = useCancelOrganizerTournamentMutation(tournamentId);
+  const updateScheduleMutation = useUpdateOrganizerMatchScheduleMutation();
 
   const scheduleMatch = useCallback(
     (input: ScheduleOrganizerMatchInput) => scheduleMatchMutation.mutateAsync(input),
@@ -48,6 +51,11 @@ export function useOrganizerTournament(tournamentId: string) {
   const cancelTournament = useCallback(
     () => cancelTournamentMutation.mutateAsync(),
     [cancelTournamentMutation],
+  );
+
+  const updateMatchSchedule = useCallback(
+    (input: UpdateOrganizerMatchScheduleInput) => updateScheduleMutation.mutateAsync(input),
+    [updateScheduleMutation],
   );
 
   const approveRegistration = useCallback(
@@ -88,6 +96,8 @@ export function useOrganizerTournament(tournamentId: string) {
     cancellingMatchId: cancelMatchMutation.isPending ? cancelMatchMutation.variables?.matchId ?? null : null,
     cancelTournament,
     isCancelingTournament: cancelTournamentMutation.isPending,
+    updateMatchSchedule,
+    isUpdatingMatchSchedule: updateScheduleMutation.isPending,
     approveRegistration,
     rejectRegistration,
     processingRegistrationId:

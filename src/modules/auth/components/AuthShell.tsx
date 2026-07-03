@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Trophy } from "lucide-react";
+import { AppBrand } from "@/components/AppBrand";
 
 type AuthShellProps = {
   children: ReactNode;
@@ -14,16 +14,7 @@ type AuthShellProps = {
 };
 
 function Brand() {
-  return (
-    <div className="inline-flex items-center gap-2">
-      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
-        <Trophy className="h-5 w-5" />
-      </div>
-      <span className="font-display text-lg">
-        Footballer<span className="text-primary">+</span>
-      </span>
-    </div>
-  );
+  return <AppBrand size="sm" />;
 }
 
 function Aside({

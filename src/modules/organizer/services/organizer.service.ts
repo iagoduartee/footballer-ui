@@ -29,7 +29,9 @@ import type {
   TeamRegistration,
   Tournament,
   TournamentStatus,
+  UpdateOrganizerMatchScheduleInput,
 } from "@/modules/organizer/types/organizer.types";
+import type { TournamentStandingRow } from "@/modules/organizer/utils/league-tournament.utils";
 
 export const organizerTeams: readonly string[] = [
   "FC Porto",
@@ -72,6 +74,8 @@ const initialTournaments: Tournament[] = [
     city: "Porto",
     state: "PT",
     status: "In Progress",
+    type: "LEAGUE",
+    leagueFormat: "SINGLE_LEG",
     createdAt: "2026-03-12",
     teams: ["FC Porto", "SL Benfica", "Sporting CP", "Braga", "Vitoria SC", "Boavista"],
     participatingTeams: [],
@@ -85,6 +89,8 @@ const initialTournaments: Tournament[] = [
     city: "Lisboa",
     state: "PT",
     status: "Draft",
+    type: "LEAGUE",
+    leagueFormat: "SINGLE_LEG",
     createdAt: "2026-04-02",
     teams: ["FC Porto", "Flamengo", "Palmeiras", "Boca Juniors"],
     participatingTeams: [],
@@ -98,6 +104,8 @@ const initialTournaments: Tournament[] = [
     city: "Braga",
     state: "PT",
     status: "Finished",
+    type: "LEAGUE",
+    leagueFormat: "SINGLE_LEG",
     createdAt: "2025-11-20",
     teams: ["SL Benfica", "Sporting CP", "Braga", "Estoril"],
     participatingTeams: [],
@@ -262,6 +270,8 @@ type CreateTournamentRequestDto = {
   state: string;
   startDate: string;
   endDate: string;
+  type?: "LEAGUE" | "KNOCKOUT";
+  leagueFormat?: "SINGLE_LEG" | "DOUBLE_LEG";
 };
 
 type CreateTournamentResponseDto = {
@@ -271,6 +281,8 @@ type CreateTournamentResponseDto = {
   city?: string;
   state?: string;
   status?: Tournament["status"];
+  type?: "LEAGUE" | "KNOCKOUT";
+  leagueFormat?: "SINGLE_LEG" | "DOUBLE_LEG";
   createdAt?: string;
   startDate?: string | null;
   endDate?: string | null;
@@ -307,9 +319,12 @@ type TournamentDetailMatchApi = {
   readonly teamAScore?: number | null;
   readonly teamBScore?: number | null;
   readonly status?: string | null;
+  readonly roundNumber?: number | null;
 };
 
 type TournamentDetailWithParticipatingTeamsApi = OrganizerDashboardTournamentApi & {
+  readonly type?: "LEAGUE" | "KNOCKOUT";
+  readonly leagueFormat?: "SINGLE_LEG" | "DOUBLE_LEG";
   readonly championTeamId?: string | null;
   readonly championTeamName?: string | null;
   readonly startedAt?: string | null;
@@ -375,7 +390,17 @@ function mapParticipatingTeam(dto: ParticipatingTeamApi): ParticipatingTeam {
   };
 }
 
+function mapTournamentType(type: string | undefined): Tournament["type"] {
+  return type === "KNOCKOUT" ? "KNOCKOUT" : "LEAGUE";
+}
+
+function mapLeagueFormat(format: string | undefined): Tournament["leagueFormat"] {
+  return format === "DOUBLE_LEG" ? "DOUBLE_LEG" : "SINGLE_LEG";
+}
+
 function mapApiTournamentToTournament(api: OrganizerDashboardTournamentApi & {
+  type?: "LEAGUE" | "KNOCKOUT";
+  leagueFormat?: "SINGLE_LEG" | "DOUBLE_LEG";
   championTeamId?: string | null;
   championTeamName?: string | null;
   startedAt?: string | null;
@@ -388,6 +413,8 @@ function mapApiTournamentToTournament(api: OrganizerDashboardTournamentApi & {
     city: api.city ?? "",
     state: api.state ?? "",
     status: mapTournamentStatus(api.status),
+    type: mapTournamentType(api.type),
+    leagueFormat: mapLeagueFormat(api.leagueFormat),
     championTeamId: api.championTeamId ?? null,
     championTeamName: api.championTeamName ?? null,
     startedAt: api.startedAt ?? null,
@@ -509,6 +536,7 @@ function mapTournamentDetailMatchToOrganizerMatch(
     status: mapMatchStatus(item.status ?? undefined),
     scoreA: item.teamAScore ?? undefined,
     scoreB: item.teamBScore ?? undefined,
+    roundNumber: item.roundNumber ?? null,
   };
 }
 
@@ -652,12 +680,15 @@ export async function startOrganizerTournament(tournamentId: string): Promise<To
 
 export async function finishOrganizerTournament(
   tournamentId: string,
-  championTeamId: string,
   bestPlayerId: string,
+  championTeamId?: string,
 ): Promise<Tournament> {
   const response = await httpClient.post<TournamentDetailWithParticipatingTeamsApi>(
     `/competition-organizers/me/tournaments/${tournamentId}/finish`,
-    { championTeamId, bestPlayerId },
+    {
+      bestPlayerId,
+      ...(championTeamId ? { championTeamId } : {}),
+    },
   );
   return mapTournamentDetailApiToTournament(response.data);
 }
@@ -689,6 +720,8 @@ function mapCreateInputToRequest(input: CreateTournamentInput): CreateTournament
     state: input.state.trim().toUpperCase(),
     startDate: toIsoDateTime(input.startDate, "data de início"),
     endDate: toIsoDateTime(input.endDate, "data de fim"),
+    type: input.type ?? "LEAGUE",
+    leagueFormat: input.leagueFormat ?? "SINGLE_LEG",
   };
 }
 
@@ -704,6 +737,8 @@ function mapCreateResponseToTournament(
     city: response.city?.trim() || payload.city,
     state: response.state?.trim().toUpperCase() || payload.state,
     status: mapTournamentStatus(response.status),
+    type: mapTournamentType(response.type),
+    leagueFormat: mapLeagueFormat(response.leagueFormat),
     createdAt: response.createdAt ?? nowDate,
     startDate: response.startDate ?? payload.startDate,
     endDate: response.endDate ?? payload.endDate,
@@ -730,6 +765,7 @@ type MatchDetailDto = {
   readonly teamAScore: number | null;
   readonly teamBScore: number | null;
   readonly status: string | null;
+  readonly roundNumber?: number | null;
 };
 
 type ScheduleMatchRequestDto = {
@@ -809,6 +845,7 @@ function mapMatchDetailToOrganizerMatch(
     status: mapMatchStatus(api.status ?? undefined),
     scoreA: api.teamAScore ?? undefined,
     scoreB: api.teamBScore ?? undefined,
+    roundNumber: api.roundNumber ?? null,
   };
 }
 
@@ -891,6 +928,39 @@ export async function scheduleOrganizerMatch(
   );
 
   return mapMatchDetailToOrganizerMatch(response.data, participatingTeams);
+}
+
+type UpdateMatchScheduleRequestDto = {
+  readonly matchDate?: string;
+  readonly location?: string;
+};
+
+export async function updateOrganizerMatchSchedule(
+  input: UpdateOrganizerMatchScheduleInput,
+): Promise<OrganizerMatch> {
+  const trimmedLocation = input.location?.trim();
+  const body: UpdateMatchScheduleRequestDto = {
+    ...(input.matchDate ? { matchDate: input.matchDate } : {}),
+    ...(trimmedLocation ? { location: trimmedLocation } : {}),
+  };
+  const response = await httpClient.patch<MatchDetailDto>(
+    `/matches/organizer/${input.matchId}/schedule`,
+    body,
+  );
+  const tournament = await fetchOrganizerTournamentById(input.tournamentId);
+  return mapMatchDetailToOrganizerMatch(
+    response.data,
+    tournament?.tournament.participatingTeams ?? [],
+  );
+}
+
+export async function fetchOrganizerTournamentStandings(
+  tournamentId: string,
+): Promise<readonly TournamentStandingRow[]> {
+  const response = await httpClient.get<readonly TournamentStandingRow[]>(
+    `/tournaments/${tournamentId}/standings`,
+  );
+  return response.data;
 }
 
 type LegacyCreateMatchInput = Omit<OrganizerMatch, "id" | "status"> & {

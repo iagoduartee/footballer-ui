@@ -1,6 +1,6 @@
 # Capacidades da plataforma (estado atual)
 
-> Apenas funcionalidades integradas com a API. Atualizado em: junho de 2026.  
+> Apenas funcionalidades integradas com a API. Atualizado em: julho de 2026.  
 > Para comparar com o escopo do MVP — não substitui a spec de produto.
 
 ## Conta (todos os papéis com onboarding)
@@ -123,12 +123,17 @@ A criação de clube é feita pelo técnico no dashboard (listado em Técnico).
 ### Campeonatos (`/tournaments`, `/tournaments/:id`)
 
 - Listar campeonatos
-- Criar campeonato (nome, descrição, local, datas)
-- Ver detalhe do campeonato: dados, equipes participantes e partidas
+- Criar campeonato (nome, descrição, local, datas, **tipo** pontos corridos/mata-mata, **formato** turno único/ida-e-volta)
+- Ver detalhe do campeonato: dados, equipes participantes, partidas e badges de tipo/formato
 - Listar inscrições de equipes
-- Aprovar inscrição de equipe
-- Rejeitar inscrição de equipe
-- Agendar partida entre equipes participantes
+- Aprovar / rejeitar inscrição de equipe
+- **Iniciar campeonato** — valida equipes aprovadas; em liga, gera rodadas e confrontos automaticamente
+- **Encerrar campeonato** — campeão automático (liga) ou manual (mata-mata); seleção de craque; prêmios de artilheiro e garçom automáticos
+- **Cancelar campeonato**
+- Ver **classificação** (aba no detalhe) via `GET /tournaments/:id/standings`
+- Agendar fixtures gerados (data e local) ou criar partida manual (mata-mata)
+- Cancelar partida
+- Acessar **Hub público** do campeonato (`/tournaments/:id/hub`)
 
 ### Partida do organizador (`/tournaments/:id/matches/:matchId`)
 
@@ -157,7 +162,6 @@ Itens presentes na UI ou planejados, mas **sem** integração real com a API (ou
 - Badge de convites pendentes na sidebar — contagem mock
 - Rascunho local de avaliação (técnico) e de estatísticas (organizador) antes de submeter/finalizar
 - Editar campeonato (organizador)
-- Alterar status de partida manualmente na tela do torneio (organizador) — mock em memória
 - Contagem de partidas na listagem de campeonatos e campos extras no perfil do organizador (cargo, organização, about, total de partidas) — mock ou placeholder
 - Links do histórico de partidas do jogador para detalhe — integrado com API de detalhe
 

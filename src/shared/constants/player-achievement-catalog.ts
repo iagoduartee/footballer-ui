@@ -71,7 +71,7 @@ export const PLAYER_ACHIEVEMENT_CATALOG: Record<PlayerAchievementType, Achieveme
     shortLabel: "Garçom da partida",
     icon: Zap,
     tone: "info",
-    usesNumericValue: true,
+    usesNumericValue: false,
   },
   CLEAN_SHEET: {
     label: "CLEAN SHEET",

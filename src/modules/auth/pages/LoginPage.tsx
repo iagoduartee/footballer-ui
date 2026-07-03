@@ -34,7 +34,7 @@ export function LoginPage() {
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <AuthField
           icon={Mail}
-          label="Email"
+          label="E-mail"
           type="email"
           value={form.email}
           onChange={setField("email")}

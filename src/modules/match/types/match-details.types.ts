@@ -9,6 +9,9 @@ export type MatchDetailsTeam = {
   readonly id: string;
   readonly name: string;
   readonly short: string;
+  readonly primaryColor?: string | null;
+  readonly secondaryColor?: string | null;
+  readonly accentColor?: string | null;
 };
 
 export type MatchDetailsMvp = {

@@ -63,6 +63,9 @@ function mapTeam(api: TournamentHubTeamApi): TournamentHubTeam {
     name: api.name,
     coachId: api.coach.id,
     coachName: api.coach.name,
+    primaryColor: api.primaryColor ?? null,
+    secondaryColor: api.secondaryColor ?? null,
+    accentColor: api.accentColor ?? null,
   };
 }
 
@@ -86,6 +89,16 @@ function mapMatch(api: TournamentHubMatchApi, fallbackTournamentId: string): Tou
     teamBId,
     teamA,
     teamB,
+    teamABranding: {
+      primaryColor: api.teamA.primaryColor ?? null,
+      secondaryColor: api.teamA.secondaryColor ?? null,
+      accentColor: api.teamA.accentColor ?? null,
+    },
+    teamBBranding: {
+      primaryColor: api.teamB.primaryColor ?? null,
+      secondaryColor: api.teamB.secondaryColor ?? null,
+      accentColor: api.teamB.accentColor ?? null,
+    },
     date,
     location,
     status: mapMatchStatus(api.status),

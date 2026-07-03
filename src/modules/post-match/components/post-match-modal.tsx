@@ -259,7 +259,7 @@ export function PostMatchModal({ experience, open, onOpenChange }: PostMatchModa
               className="h-11 w-full gap-2 rounded-full bg-gradient-to-r from-primary via-primary to-emerald-400 font-semibold text-primary-foreground shadow-md shadow-primary/25 hover:opacity-95"
             >
               <Share2 className="h-4 w-4" aria-hidden />
-              Compartilhar Performance
+              Compartilhar performance
             </Button>
             <div className="grid grid-cols-2 gap-2">
               <Button

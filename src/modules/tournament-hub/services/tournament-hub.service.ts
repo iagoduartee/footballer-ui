@@ -22,6 +22,7 @@ import {
   mapTournamentHubHighlightsApi,
   mapTournamentHubRankingsApi,
 } from "@/modules/tournament-hub/services/tournament-hub.mappers";
+import type { TournamentStandingRow } from "@/modules/organizer/utils/league-tournament.utils";
 
 export async function fetchTournamentHubDetail(
   tournamentId: string,
@@ -49,6 +50,17 @@ export async function fetchTournamentHubRankings(
     { signal },
   );
   return mapTournamentHubRankingsApi(response.data);
+}
+
+export async function fetchTournamentHubStandings(
+  tournamentId: string,
+  signal?: AbortSignal,
+): Promise<readonly TournamentStandingRow[]> {
+  const response = await httpClient.get<readonly TournamentStandingRow[]>(
+    `/tournaments/${tournamentId}/standings`,
+    { signal },
+  );
+  return response.data;
 }
 
 export async function fetchTournamentHubHighlights(

@@ -21,6 +21,9 @@ export type TeamPageTeam = {
   readonly city?: string;
   readonly state?: string;
   readonly about?: string | null;
+  readonly primaryColor?: string | null;
+  readonly secondaryColor?: string | null;
+  readonly accentColor?: string | null;
   owner: {
     id: string;
     name: string;

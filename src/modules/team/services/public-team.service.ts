@@ -15,6 +15,9 @@ export type PublicTeamResponse = {
   readonly city: string | null;
   readonly state: string | null;
   readonly about: string | null;
+  readonly primaryColor?: string | null;
+  readonly secondaryColor?: string | null;
+  readonly accentColor?: string | null;
   readonly owner: PublicTeamApiUser;
   readonly coach: {
     readonly id: string;
@@ -37,6 +40,9 @@ export function mapPublicTeamToTeamPage(api: PublicTeamResponse): TeamPageTeam {
     city: api.city ?? undefined,
     state: api.state ?? undefined,
     about: api.about,
+    primaryColor: api.primaryColor ?? null,
+    secondaryColor: api.secondaryColor ?? null,
+    accentColor: api.accentColor ?? null,
     owner: { ...api.owner },
     coach: {
       id: api.coach.id,

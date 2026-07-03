@@ -40,7 +40,7 @@ export function TournamentHubTeamsSection({ teams }: TournamentHubTeamsSectionPr
                 to={entityPaths.team(team.id)}
                 className="flex items-center gap-2.5 rounded-xl border border-border bg-background/40 p-2 hover:border-primary/30"
               >
-                <TeamCrest short={shortOf(team.name)} size="sm" />
+                <TeamCrest short={shortOf(team.name)} size="sm" branding={team} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold">{team.name}</div>
                   <EntityLink

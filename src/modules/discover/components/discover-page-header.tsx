@@ -46,7 +46,7 @@ export function DiscoverPageHeader({
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
               placeholder="Buscar por nome, time, técnico…"
-              className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary sm:w-80"
+              className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-base placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary md:text-sm sm:w-80"
             />
           </div>
           {activeTab === "players" ? (

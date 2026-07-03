@@ -1,6 +1,11 @@
-export type UserRole = "player" | "coach" | "team" | "organization";
+export type UserRole = "player" | "coach" | "team" | "organization" | "platform_admin";
 
-export type BackendUserRole = "PLAYER" | "COACH" | "TEAM" | "COMPETITION_ORGANIZER";
+export type BackendUserRole =
+  | "PLAYER"
+  | "COACH"
+  | "TEAM"
+  | "COMPETITION_ORGANIZER"
+  | "PLATFORM_ADMIN";
 
 export type AuthUser = {
   id: string;
@@ -61,6 +66,7 @@ export const backendRoleByUserRole: Record<UserRole, BackendUserRole> = {
   coach: "COACH",
   team: "TEAM",
   organization: "COMPETITION_ORGANIZER",
+  platform_admin: "PLATFORM_ADMIN",
 };
 
 export const userRoleByBackendRole: Record<BackendUserRole, UserRole> = {
@@ -68,6 +74,7 @@ export const userRoleByBackendRole: Record<BackendUserRole, UserRole> = {
   COACH: "coach",
   TEAM: "team",
   COMPETITION_ORGANIZER: "organization",
+  PLATFORM_ADMIN: "platform_admin",
 };
 
 export function mapBackendRoleToUserRole(role: BackendUserRole | null): UserRole | null {
@@ -88,4 +95,10 @@ export type AppRouteKey =
   | "tournamentHub"
   | "championships"
   | "evaluations"
-  | "matches";
+  | "matches"
+  | "mediaStudio"
+  | "backoffice"
+  | "backofficeUsers"
+  | "backofficeUserDetail"
+  | "backofficeTournaments"
+  | "backofficeTournamentDetail";

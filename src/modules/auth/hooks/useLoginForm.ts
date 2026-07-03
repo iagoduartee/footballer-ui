@@ -42,7 +42,13 @@ export function useLoginForm() {
         password: form.password,
       });
       startSession(session);
-      navigate(session.user.defaultRole === null ? "/onboarding" : "/", { replace: true });
+      const destination =
+        session.user.defaultRole === null
+          ? "/onboarding"
+          : session.user.defaultRole === "PLATFORM_ADMIN"
+            ? "/backoffice"
+            : "/";
+      navigate(destination, { replace: true });
     } catch (submitError) {
       setError(normalizeApiError(submitError).message);
     } finally {

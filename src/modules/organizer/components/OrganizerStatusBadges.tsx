@@ -47,7 +47,7 @@ type TournamentStatusBadgeProps = {
   readonly status: TournamentStatus;
 };
 
-function getTournamentStatusLabel(status: TournamentStatus) {
+export function getTournamentStatusLabel(status: TournamentStatus) {
   if (status === "Draft") return "Rascunho";
   if (status === "Upcoming") return "Em breve";
   if (status === "In Progress") return "Em andamento";

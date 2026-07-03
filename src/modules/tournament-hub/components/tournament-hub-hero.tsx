@@ -1,5 +1,8 @@
 import { CalendarDays, MapPin, Sparkles, Trophy, Users } from "lucide-react";
-import { TournamentStatusBadge } from "@/modules/organizer/components/OrganizerStatusBadges";
+import {
+  getTournamentStatusLabel,
+  TournamentStatusBadge,
+} from "@/modules/organizer/components/OrganizerStatusBadges";
 import type { TournamentHubDetail } from "@/modules/tournament-hub/types/tournament-hub.types";
 import { cn } from "@/shared/utils";
 
@@ -92,7 +95,12 @@ export function TournamentHubHero({ tournament, matchCount }: TournamentHubHeroP
           <HeroStat icon={Trophy} label="Partidas" value={matchCount} />
           <HeroStat icon={Users} label="Times" value={tournament.teams.length} />
           <HeroStat icon={CalendarDays} label="Temporada" value={seasonYear} />
-          <HeroStat icon={Sparkles} label="Status" value={tournament.status} small />
+          <HeroStat
+            icon={Sparkles}
+            label="Status"
+            value={getTournamentStatusLabel(tournament.status)}
+            small
+          />
         </div>
       </div>
     </header>

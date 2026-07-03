@@ -20,6 +20,9 @@ export type MatchDetailsCoachApi = {
 export type MatchDetailsTeamApi = {
   readonly id: string;
   readonly name: string;
+  readonly primaryColor?: string | null;
+  readonly secondaryColor?: string | null;
+  readonly accentColor?: string | null;
   readonly coach?: MatchDetailsCoachApi;
 };
 
@@ -106,6 +109,9 @@ function mapTeam(team: MatchDetailsTeamApi): MatchDetailsTeam {
     id: team.id,
     name: team.name,
     short: toOpponentShort(team.name),
+    primaryColor: team.primaryColor ?? null,
+    secondaryColor: team.secondaryColor ?? null,
+    accentColor: team.accentColor ?? null,
   };
 }
 

@@ -28,6 +28,8 @@ export type EvaluationPlayer = {
   readonly teamId: string;
   readonly matchStats: EvaluationPlayerMatchStats;
   ratings: PlayerRatingScores;
+  /** Mock/local — ainda não enviado à API no submit. */
+  notes?: string;
 };
 
 export type CoachMatchEvaluationDetail = MatchEvaluationContext;
@@ -83,5 +85,6 @@ export function isPlayerFullyRated(ratings: PlayerRatingScores): boolean {
 export type CoachMatchEvaluationDraft = {
   readonly evaluationId: string;
   readonly playerRatings: Record<string, PlayerRatingScores>;
+  readonly playerNotes: Record<string, string>;
   readonly submitted: boolean;
 };

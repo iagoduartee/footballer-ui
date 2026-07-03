@@ -69,7 +69,7 @@ export function PlayerProfileShareAction({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button size="sm" variant="ghost" className="rounded-full">
+        <Button size="sm" variant="ghost" className="w-full rounded-full sm:w-auto">
           <Share2 className="mr-1.5 h-3.5 w-3.5" />
           Compartilhar perfil
         </Button>

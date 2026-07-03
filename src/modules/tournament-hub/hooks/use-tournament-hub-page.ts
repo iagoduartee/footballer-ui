@@ -7,6 +7,7 @@ import {
   fetchTournamentHubFeedPage,
   fetchTournamentHubHighlights,
   fetchTournamentHubRankings,
+  fetchTournamentHubStandings,
 } from "@/modules/tournament-hub/services/tournament-hub.service";
 import type { TournamentAward } from "@/modules/tournament-hub/types/tournament-award.types";
 import type { FeedItem } from "@/modules/feed/types/feed.types";
@@ -18,6 +19,7 @@ import {
 type UseTournamentHubPageResult = {
   readonly detailQuery: ReturnType<typeof useQuery<Awaited<ReturnType<typeof fetchTournamentHubDetail>>>>;
   readonly rankingsQuery: ReturnType<typeof useQuery<Awaited<ReturnType<typeof fetchTournamentHubRankings>>>>;
+  readonly standingsQuery: ReturnType<typeof useQuery<Awaited<ReturnType<typeof fetchTournamentHubStandings>>>>;
   readonly highlightsQuery: ReturnType<
     typeof useQuery<Awaited<ReturnType<typeof fetchTournamentHubHighlights>>>
   >;
@@ -39,6 +41,12 @@ export function useTournamentHubPage(tournamentId: string): UseTournamentHubPage
   const rankingsQuery = useQuery({
     queryKey: tournamentHubKeys.rankings(tournamentId),
     queryFn: ({ signal }) => fetchTournamentHubRankings(tournamentId, signal),
+    enabled,
+    staleTime: 30_000,
+  });
+  const standingsQuery = useQuery({
+    queryKey: tournamentHubKeys.standings(tournamentId),
+    queryFn: ({ signal }) => fetchTournamentHubStandings(tournamentId, signal),
     enabled,
     staleTime: 30_000,
   });
@@ -96,6 +104,7 @@ export function useTournamentHubPage(tournamentId: string): UseTournamentHubPage
   return {
     detailQuery,
     rankingsQuery,
+    standingsQuery,
     highlightsQuery,
     feedQuery,
     finishedMatches,

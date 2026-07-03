@@ -16,6 +16,7 @@ import { PlayerRecentHighlightsSection } from "@/modules/profile/components/play
 import type { PlayerProfile } from "@/modules/profile/services/profile.service";
 import { buildPlayerRecentHighlights } from "@/modules/profile/utils/build-player-recent-highlights";
 import { PlayerProfileShareAction } from "@/modules/profile/components/player-profile-share-action";
+import { ProfileEntityBanner } from "@/shared/components/profile-entity-banner";
 import { EntityLink } from "@/shared/components/navigation/entity-link";
 import { entityPaths } from "@/shared/navigation/entity-paths";
 import { toOpponentShort } from "@/shared/utils";
@@ -66,7 +67,7 @@ function StatBlock({ label, value }: { label: string; value: ReactNode }) {
 
 export function PlayerProfileViewSkeleton() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-6xl overflow-x-hidden px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
       <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
         Carregando perfil...
       </div>
@@ -114,39 +115,40 @@ export function PlayerProfileView({
   const playerId = historyPlayerId ?? player.id;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
-        <div className="pitch-stripes h-28 w-full opacity-60" />
-        <div className="flex flex-wrap items-end justify-between gap-4 px-5 pb-5">
-          <div className="flex min-w-0 flex-1 flex-wrap items-end gap-4">
-            <div className="-mt-12 flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-card bg-accent font-display text-3xl font-bold">
-              {avatarInitials}
-            </div>
-            <div className="min-w-0 flex-1">
-              <h1 className="font-display text-3xl font-bold">{displayName}</h1>
-              <p className="text-sm text-muted-foreground">{usernameLabel}</p>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <Trophy className="h-3.5 w-3.5" /> {player.position}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5" /> {locationLabel}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5" /> {ageLabel}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Mail className="h-3.5 w-3.5" /> {offersLabel}
-                </span>
-              </div>
-              {headerActions ? <div className="mt-4">{headerActions}</div> : null}
-            </div>
+    <div className="mx-auto w-full min-w-0 max-w-6xl overflow-x-hidden px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+      <ProfileEntityBanner
+        rounded="2xl"
+        cover={<div className="pitch-stripes h-20 w-full opacity-60 sm:h-28" />}
+        avatar={
+          <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-card bg-accent font-display text-2xl font-bold sm:h-24 sm:w-24 sm:text-3xl">
+            {avatarInitials}
           </div>
-          <div className="shrink-0 self-end">
-            <PlayerProfileShareAction playerId={player.id} playerName={displayName} />
-          </div>
-        </div>
-      </div>
+        }
+        info={
+          <>
+            <h1 className="font-display text-2xl font-bold sm:text-3xl">{displayName}</h1>
+            <p className="text-sm text-muted-foreground">{usernameLabel}</p>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <Trophy className="h-3.5 w-3.5" /> {player.position}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5" /> {locationLabel}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5" /> {ageLabel}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Mail className="h-3.5 w-3.5" /> {offersLabel}
+              </span>
+            </div>
+            {headerActions ? <div className="mt-4">{headerActions}</div> : null}
+          </>
+        }
+        actions={
+          <PlayerProfileShareAction playerId={player.id} playerName={displayName} />
+        }
+      />
 
       <PlayerProfileTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
@@ -188,7 +190,7 @@ export function PlayerProfileView({
                 Clube Atual
               </h2>
               <div className="mt-3 flex items-center gap-3">
-                {team ? <TeamCrest short={toOpponentShort(team.name)} size="lg" /> : null}
+                {team ? <TeamCrest short={toOpponentShort(team.name)} size="lg" branding={team} /> : null}
                 <div>
                   {team ? (
                     <>

@@ -40,6 +40,7 @@ export function CoachMatchEvaluationPage() {
     completedCount,
     isComplete,
     updateRating,
+    updateNotes,
     saveDraft,
     submit,
   } = useCoachMatchEvaluation({ evaluationId });
@@ -164,12 +165,13 @@ export function CoachMatchEvaluationPage() {
                 <th className="px-3 py-2 text-left font-medium">#</th>
                 <th className="px-3 py-2 text-left font-medium">Jogador</th>
                 <th className="px-3 py-2 text-left font-medium">Pos</th>
-                <th className="px-3 py-2 text-center font-medium">Stats</th>
+                <th className="px-3 py-2 text-center font-medium">Estatísticas</th>
                 {RATING_FIELDS.map(({ label }) => (
                   <th key={label} className="px-3 py-2 text-center font-medium">
                     {label}
                   </th>
                 ))}
+                <th className="px-3 py-2 text-center font-medium">Notas</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -179,6 +181,7 @@ export function CoachMatchEvaluationPage() {
                   player={player}
                   readOnly={isReadOnly}
                   onRatingChange={updateRating}
+                  onNotesChange={updateNotes}
                 />
               ))}
             </tbody>

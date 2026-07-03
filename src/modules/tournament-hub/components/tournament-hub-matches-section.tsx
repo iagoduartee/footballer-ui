@@ -5,6 +5,7 @@ import { EntityLink } from "@/shared/components/navigation/entity-link";
 import { MatchStatusBadge } from "@/modules/organizer/components/OrganizerStatusBadges";
 import { TournamentHubEmptyState } from "@/modules/tournament-hub/components/tournament-hub-empty-state";
 import { TournamentHubSectionHeader } from "@/modules/tournament-hub/components/tournament-hub-section-header";
+import type { TeamBrandingColors } from "@/modules/team/lib/team-branding";
 import type { TournamentHubMatch } from "@/modules/tournament-hub/types/tournament-hub.types";
 import { entityPaths } from "@/shared/navigation/entity-paths";
 import { formatMatchDate } from "@/shared/utils";
@@ -24,14 +25,15 @@ function shortOf(team: string): string {
 type TeamRowProps = {
   readonly teamId: string;
   readonly name: string;
+  readonly branding?: TeamBrandingColors;
   readonly dim: boolean;
   readonly align: "left" | "right";
 };
 
-function TeamRow({ teamId, name, dim, align }: TeamRowProps) {
+function TeamRow({ teamId, name, branding, dim, align }: TeamRowProps) {
   return (
     <div className={cn("flex min-w-0 items-center gap-2", align === "right" && "flex-row-reverse")}>
-      <TeamCrest short={shortOf(name)} size="sm" />
+      <TeamCrest short={shortOf(name)} size="sm" branding={branding} />
       <EntityLink
         to={entityPaths.team(teamId)}
         className={cn("truncate text-sm font-semibold", dim && "text-muted-foreground")}
@@ -63,13 +65,25 @@ function RecentMatchCard({ match }: RecentMatchCardProps) {
           <MatchStatusBadge status={match.status} />
         </div>
         <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <TeamRow teamId={match.teamAId} name={match.teamA} dim={winsB} align="left" />
+          <TeamRow
+            teamId={match.teamAId}
+            name={match.teamA}
+            branding={match.teamABranding}
+            dim={winsB}
+            align="left"
+          />
           <div className="font-mono text-2xl font-extrabold tabular-nums">
             <span className={winsA ? "text-primary" : "text-foreground/70"}>{match.scoreA}</span>
             <span className="mx-1 text-muted-foreground">×</span>
             <span className={winsB ? "text-primary" : "text-foreground/70"}>{match.scoreB}</span>
           </div>
-          <TeamRow teamId={match.teamBId} name={match.teamB} dim={winsA} align="right" />
+          <TeamRow
+            teamId={match.teamBId}
+            name={match.teamB}
+            branding={match.teamBBranding}
+            dim={winsA}
+            align="right"
+          />
         </div>
         <p className="mt-3 truncate text-[11px] text-muted-foreground">
           <MapPin className="mr-1 inline h-3 w-3" aria-hidden />

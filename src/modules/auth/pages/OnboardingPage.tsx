@@ -1,4 +1,5 @@
-import { ArrowLeft, LogOut, Trophy } from "lucide-react";
+import { ArrowLeft, LogOut } from "lucide-react";
+import { AppBrand } from "@/components/AppBrand";
 import { CoachProfileForm } from "@/modules/auth/components/CoachProfileForm";
 import { OnboardingRoleCards } from "@/modules/auth/components/OnboardingRoleCards";
 import { OrganizerProfileForm } from "@/modules/auth/components/OrganizerProfileForm";
@@ -32,14 +33,7 @@ export function OnboardingPage() {
     <div className="relative min-h-screen overflow-hidden bg-background">
       <div className="absolute inset-x-0 top-0 h-64 pitch-stripes opacity-[0.06]" />
       <header className="relative flex items-center justify-between border-b border-border px-6 py-4">
-        <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Trophy className="h-5 w-5" />
-          </div>
-          <span className="font-display text-lg">
-            Footballer<span className="text-primary">+</span>
-          </span>
-        </div>
+        <AppBrand size="sm" />
 
         <div className="flex items-center gap-4">
           {user && (

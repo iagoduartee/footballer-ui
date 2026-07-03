@@ -1,6 +1,7 @@
 import { Building2, ClipboardList, Trophy } from "lucide-react";
 import { MockValue } from "@/modules/organizer/components/MockValue";
 import { useOrganizerProfile } from "@/modules/organizer/hooks/useOrganizerProfile";
+import { ProfileEntityBanner } from "@/shared/components/profile-entity-banner";
 
 type StatBlockProps = {
   readonly label: string;
@@ -52,15 +53,17 @@ export function OrganizerProfile() {
     .join("");
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="pitch-stripes h-24 w-full opacity-60" />
-        <div className="flex flex-wrap items-end gap-4 px-5 pb-5">
-          <div className="-mt-12 flex h-24 w-24 items-center justify-center rounded-full border-4 border-card bg-accent font-display text-3xl font-bold">
+    <div className="mx-auto min-w-0 max-w-5xl overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">
+      <ProfileEntityBanner
+        cover={<div className="pitch-stripes h-20 w-full opacity-60 sm:h-24" />}
+        avatar={
+          <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-card bg-accent font-display text-2xl font-bold sm:h-24 sm:w-24 sm:text-3xl">
             {initials}
           </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display text-3xl font-bold">{organizer.name}</h1>
+        }
+        info={
+          <>
+            <h1 className="font-display text-2xl font-bold sm:text-3xl">{organizer.name}</h1>
             <p className="text-sm">
               <MockValue>{organizer.role}</MockValue>
             </p>
@@ -71,33 +74,33 @@ export function OrganizerProfile() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Trophy className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-                {stats.tournamentsCount} tournaments
+                {stats.tournamentsCount} campeonatos
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <ClipboardList className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-                <MockValue>{stats.matchesCount} matches organized</MockValue>
+                <MockValue>{stats.matchesCount} partidas organizadas</MockValue>
               </span>
             </div>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatBlock label="Tournaments" value={stats.tournamentsCount} />
-        <StatBlock label="Active" value={stats.activeCount} />
-        <StatBlock label="Finished" value={stats.finishedCount} />
-        <StatBlock label="Matches" value={stats.matchesCount} isMock />
+        <StatBlock label="Campeonatos" value={stats.tournamentsCount} />
+        <StatBlock label="Ativos" value={stats.activeCount} />
+        <StatBlock label="Finalizados" value={stats.finishedCount} />
+        <StatBlock label="Partidas" value={stats.matchesCount} isMock />
       </div>
 
       <section className="mt-6 rounded-xl border border-border bg-card p-5">
         <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          About
+          Sobre
         </h2>
         <p className="mt-3 text-sm leading-relaxed">
           <MockValue>
-            Tournament operator at {organizer.organization}. Coordinates fixtures, venues, and
-            competition rules across the Pitch11 network. Focused on operational excellence and
-            clean execution of match-day logistics.
+            Operador de campeonatos na {organizer.organization}. Coordena calendários, locais e
+            regras de competição na rede Pitch11. Focado em excelência operacional e execução
+            limpa da logística de dia de jogo.
           </MockValue>
         </p>
       </section>

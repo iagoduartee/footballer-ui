@@ -86,11 +86,15 @@ function incrementStat(
   playerId: string,
   field: keyof Pick<OrganizerPlayerStats, "goals" | "assists" | "yellow" | "red">,
 ): void {
-  const playerStats = statsA[playerId] ?? statsB[playerId];
-  if (!playerStats) {
+  const statsAEntry = statsA[playerId];
+  if (statsAEntry) {
+    statsA[playerId] = { ...statsAEntry, [field]: statsAEntry[field] + 1 };
     return;
   }
-  playerStats[field] += 1;
+  const statsBEntry = statsB[playerId];
+  if (statsBEntry) {
+    statsB[playerId] = { ...statsBEntry, [field]: statsBEntry[field] + 1 };
+  }
 }
 
 export function mapOrganizerEventsToFinalizeInput(

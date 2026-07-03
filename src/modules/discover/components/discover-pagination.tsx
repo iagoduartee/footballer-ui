@@ -20,7 +20,7 @@ export function DiscoverPagination({ page, pageCount, onPageChange }: DiscoverPa
             type="button"
             onClick={() => onPageChange(pageNumber)}
             className={cn(
-              "h-8 min-w-8 rounded-full px-3 text-xs font-bold transition-colors",
+              "h-8 min-w-8 rounded-full px-3 text-xs font-bold",
               isActive
                 ? "bg-primary text-primary-foreground"
                 : "border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",

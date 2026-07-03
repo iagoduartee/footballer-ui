@@ -56,7 +56,7 @@ function StatBlock({ label, value }: { label: string; value: ReactNode }) {
 
 export function CoachProfileViewSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-5xl overflow-x-hidden px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
       <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
         Carregando perfil...
       </div>
@@ -93,7 +93,7 @@ export function CoachProfileView({
   const avgRating = stats.teamAverageRating;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-5xl overflow-x-hidden px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="pitch-stripes h-24 w-full opacity-60" />
         <div className="flex flex-wrap items-end justify-between gap-4 px-5 pb-5">
@@ -166,7 +166,7 @@ export function CoachProfileView({
             Clube Atual
           </h2>
           <div className="mt-3 flex items-center gap-3">
-            {team ? <TeamCrest short={toOpponentShort(team.name)} size="lg" /> : null}
+            {team ? <TeamCrest short={toOpponentShort(team.name)} size="lg" branding={team} /> : null}
             <div>
               {team ? (
                 <>

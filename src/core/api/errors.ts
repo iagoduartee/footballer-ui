@@ -1,4 +1,5 @@
 import axios from "axios";
+import { translateApiErrorMessage } from "@/core/api/translate-api-error";
 
 export class ApiError extends Error {
   status?: number;
@@ -16,19 +17,24 @@ export class ApiError extends Error {
 
 export function normalizeApiError(error: unknown): ApiError {
   if (axios.isAxiosError(error)) {
-    const message =
+    const rawMessage =
       (error.response?.data as { message?: string } | undefined)?.message ||
       error.message ||
       "Unexpected API error";
 
-    return new ApiError(message, error.response?.status, error.response?.data, error.code);
+    return new ApiError(
+      translateApiErrorMessage(rawMessage),
+      error.response?.status,
+      error.response?.data,
+      error.code,
+    );
   }
 
   if (error instanceof Error) {
-    return new ApiError(error.message);
+    return new ApiError(translateApiErrorMessage(error.message));
   }
 
-  return new ApiError("Unknown error");
+  return new ApiError(translateApiErrorMessage("Unknown error"));
 }
 
 export function isAmbiguousApiFailure(error: unknown): boolean {

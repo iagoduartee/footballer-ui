@@ -17,6 +17,9 @@ export type CoachMyTeamResponse = {
   city: string;
   state: string;
   about?: string | null;
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
+  accentColor?: string | null;
   owner: TeamApiUser;
   coach: {
     id: string;
@@ -46,6 +49,9 @@ export function coachMyTeamToTeamPageTeam(api: CoachMyTeamResponse): TeamPageTea
     city: api.city,
     state: api.state,
     about: api.about ?? null,
+    primaryColor: api.primaryColor ?? null,
+    secondaryColor: api.secondaryColor ?? null,
+    accentColor: api.accentColor ?? null,
     owner: {
       id: api.owner.id,
       name: api.owner.name,

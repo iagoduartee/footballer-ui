@@ -71,7 +71,7 @@ function TeamLineTable({
   return (
     <div>
       <div className="flex items-center gap-2.5 bg-muted/30 px-4 py-2.5">
-        <TeamCrest short={team.short || shortTeamName(team.name)} size="sm" />
+        <TeamCrest short={team.short || shortTeamName(team.name)} size="sm" branding={team} />
         <EntityLink
           to={entityPaths.team(team.id)}
           className="font-display text-xs font-bold uppercase tracking-wider"

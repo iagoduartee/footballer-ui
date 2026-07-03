@@ -11,4 +11,6 @@ export const tournamentHubKeys = {
     [...tournamentHubKeys.all, "feed", tournamentId, TOURNAMENT_HUB_FEED_PAGE_SIZE] as const,
   awards: (tournamentId: string) =>
     [...tournamentHubKeys.all, "awards", tournamentId] as const,
+  standings: (tournamentId: string) =>
+    [...tournamentHubKeys.all, "standings", tournamentId] as const,
 };

@@ -14,6 +14,7 @@ import {
   TournamentHubUpcomingMatchesSection,
 } from "@/modules/tournament-hub/components/tournament-hub-matches-section";
 import { TournamentHubRankingsSection } from "@/modules/tournament-hub/components/tournament-hub-rankings-section";
+import { TournamentHubStandingsSection } from "@/modules/tournament-hub/components/tournament-hub-standings-section";
 import { TournamentHubTeamsSection } from "@/modules/tournament-hub/components/tournament-hub-teams-section";
 import { useTournamentHubPage } from "@/modules/tournament-hub/hooks/use-tournament-hub-page";
 
@@ -29,6 +30,7 @@ export function TournamentHubPage() {
   const {
     detailQuery,
     rankingsQuery,
+    standingsQuery,
     highlightsQuery,
     feedQuery,
     finishedMatches,
@@ -121,6 +123,13 @@ export function TournamentHubPage() {
       ) : null}
 
       <TournamentHubHero tournament={tournament} matchCount={tournament.matches.length} />
+
+      <div className="mt-6">
+        <TournamentHubStandingsSection
+          standings={standingsQuery.data}
+          isLoading={standingsQuery.isLoading}
+        />
+      </div>
 
       <TournamentHubAwardsSection
         tournament={tournament}

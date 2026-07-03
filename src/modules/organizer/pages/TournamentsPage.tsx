@@ -123,7 +123,7 @@ export function TournamentsPage() {
         onOpenChange={setOpen}
         onCreate={createTournament}
         isSubmitting={isCreatingTournament}
-        onCreated={(tournament) =>
+        onCreated={(tournament) => {
           setFeedback({
             variant: "success",
             title: "Campeonato criado",
@@ -131,8 +131,8 @@ export function TournamentsPage() {
               tournament.city && tournament.state
                 ? `${tournament.name} em ${tournament.city}, ${tournament.state} foi criado com sucesso.`
                 : "O campeonato foi criado com sucesso.",
-          })
-        }
+          });
+        }}
       />
     </div>
   );

@@ -26,7 +26,13 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
 import type { CreateCoachTeamSetupInput } from "@/modules/dashboard/coach/types/coach-team-setup.types";
-import { cn } from "@/shared/utils";
+import { cn, toOpponentShort } from "@/shared/utils";
+import { TeamBrandingFields } from "@/modules/team/components/TeamBrandingFields";
+import {
+  createDefaultBrandingDraft,
+  isBrandingDraftValid,
+  type TeamBrandingDraft,
+} from "@/modules/team/lib/team-branding";
 
 type Step = "intro" | "name" | "location" | "description" | "success";
 
@@ -52,6 +58,8 @@ export function CoachOnboardingModal({
   const [state, setState] = useState("");
   const [description, setDescription] = useState("");
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [brandingEnabled, setBrandingEnabled] = useState(false);
+  const [brandingDraft, setBrandingDraft] = useState<TeamBrandingDraft>(createDefaultBrandingDraft);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -62,6 +70,8 @@ export function CoachOnboardingModal({
       setState("");
       setDescription("");
       setLogoPreview(null);
+      setBrandingEnabled(false);
+      setBrandingDraft(createDefaultBrandingDraft());
       setError(null);
     }
   }, [open]);
@@ -77,6 +87,10 @@ export function CoachOnboardingModal({
       return;
     }
     if (step === "description") {
+      if (brandingEnabled && !isBrandingDraftValid(brandingDraft)) {
+        setError("Informe cores válidas na identidade visual ou desative a personalização.");
+        return;
+      }
       void (async () => {
         try {
           await onCreateTeam({
@@ -85,6 +99,15 @@ export function CoachOnboardingModal({
             state: state.trim().toUpperCase().slice(0, 2),
             description: description.trim() || undefined,
             logo: logoPreview,
+            ...(brandingEnabled
+              ? {
+                  branding: {
+                    primaryColor: brandingDraft.primaryColor,
+                    secondaryColor: brandingDraft.secondaryColor,
+                    accentColor: brandingDraft.accentColor,
+                  },
+                }
+              : {}),
           });
           setStep("success");
         } catch (submitError) {
@@ -159,6 +182,38 @@ export function CoachOnboardingModal({
                           <span className="text-muted-foreground/60">(opcional)</span>
                         </label>
                         <LogoPicker value={logoPreview} onChange={setLogoPreview} />
+                      </div>
+
+                      <div className="mt-5 border-t border-border/60 pt-5">
+                        <div className="mb-3 flex items-center justify-between gap-2">
+                          <div>
+                            <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                              Identidade visual{" "}
+                              <span className="text-muted-foreground/60">(opcional)</span>
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              Defina agora ou configure depois em Meu Time.
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant={brandingEnabled ? "secondary" : "outline"}
+                            size="sm"
+                            className="h-8 shrink-0 text-xs"
+                            onClick={() => setBrandingEnabled((current) => !current)}
+                          >
+                            {brandingEnabled ? "Ocultar" : "Personalizar cores"}
+                          </Button>
+                        </div>
+                        {brandingEnabled ? (
+                          <TeamBrandingFields
+                            draft={brandingDraft}
+                            onChange={setBrandingDraft}
+                            teamName={name.trim() || "Seu clube"}
+                            shortName={toOpponentShort(name.trim() || "SC")}
+                            compact
+                          />
+                        ) : null}
                       </div>
                     </StepShell>
                   )}
@@ -392,7 +447,7 @@ function LogoPicker({
         )}
       >
         {value ? (
-          <img src={value} alt="Preview do escudo" className="h-full w-full object-cover" />
+          <img src={value} alt="Visualização do escudo" className="h-full w-full object-cover" />
         ) : (
           <ImagePlus
             className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary"

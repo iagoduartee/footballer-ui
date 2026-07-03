@@ -4,6 +4,9 @@ import type { Position } from "@/shared/types";
 export type MyTeamResponse = {
   id: string;
   name: string;
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
+  accentColor?: string | null;
   owner: {
     id: string;
     name: string;
