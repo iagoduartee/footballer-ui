@@ -1,5 +1,7 @@
 import { Check, X, Calendar, User, Eye, Loader2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/shared/components/ui/button";
+import { entityPaths } from "@/shared/navigation/entity-paths";
 import { TeamCrest } from "./TeamCrest";
 import { InvitationBadge } from "./PositionBadge";
 import { cn, formatMatchDate } from "@/shared/utils";
@@ -9,13 +11,11 @@ export function InvitationCard({
   invitation,
   onAccept,
   onReject,
-  onViewTeam,
   actionsBusy = false,
 }: {
   invitation: Invite;
   onAccept?: (id: string) => void;
   onReject?: (id: string) => void;
-  onViewTeam?: (id: string) => void;
   /** Desabilita Aceitar/Recusar durante mutação neste convite */
   actionsBusy?: boolean;
 }) {
@@ -109,11 +109,13 @@ export function InvitationCard({
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => onViewTeam?.(invitation.id)}
+              asChild
               className="text-muted-foreground hover:text-foreground"
             >
-              <Eye className="mr-1 h-4 w-4" />
-              Ver time
+              <Link to={entityPaths.team(invitation.team.id)}>
+                <Eye className="mr-1 h-4 w-4" />
+                Ver time
+              </Link>
             </Button>
           </div>
         </div>
