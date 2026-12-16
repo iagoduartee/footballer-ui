@@ -1,11 +1,12 @@
+import { parseFutsalPosition } from "@/components/PositionBadge";
 import type {
   CareerStatsCardPayload,
   TeamPerformanceCardPayload,
 } from "@/modules/media-studio/types/social-card.types";
 
 function isDefensivePosition(position: string): boolean {
-  const p = position.trim();
-  return p === "Goleiro" || p === "Fixo";
+  const parsed = parseFutsalPosition(position);
+  return parsed === "Goleiro" || parsed === "Fixo";
 }
 
 function formatRating(rating: number | null | undefined): string {

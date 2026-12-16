@@ -28,7 +28,11 @@ type PlayerProfileFormProps = {
 };
 
 const positions: Position[] = ["Goleiro", "Fixo", "Ala Esquerda", "Ala Direita", "Pivo"];
-const feet = ["direita", "esquerda", "ambas"];
+const feet: readonly { value: string; label: string }[] = [
+  { value: "direita", label: "Direito" },
+  { value: "esquerda", label: "Esquerdo" },
+  { value: "ambas", label: "Ambos" },
+];
 
 export function PlayerProfileForm({ isSubmitting, onSubmit }: PlayerProfileFormProps) {
   const [form, setForm] = useState<PlayerProfileFormState>({
@@ -73,8 +77,8 @@ export function PlayerProfileForm({ isSubmitting, onSubmit }: PlayerProfileFormP
             onChange={(event) => setForm({ ...form, foot: event.target.value })}
           >
             {feet.map((foot) => (
-              <option key={foot} value={foot}>
-                {foot}
+              <option key={foot.value} value={foot.value}>
+                {foot.label}
               </option>
             ))}
           </select>

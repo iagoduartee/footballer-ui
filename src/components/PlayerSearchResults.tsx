@@ -1,15 +1,8 @@
 import { differenceInYears, parseISO } from "date-fns";
 import { Loader2, Search, UserPlus } from "lucide-react";
-import { PositionBadge } from "@/components/PositionBadge";
+import { FutsalPositionBadge } from "@/components/PositionBadge";
 import type { PlayerProfileSearchApiItem } from "@/modules/discover/services/discover-player-search.service";
 import { cn } from "@/shared/utils";
-import type { Position } from "@/shared/types";
-
-const POSITION_SET = new Set<string>(["Goleiro", "Fixo", "Ala Esquerda", "Ala Direita", "Pivo"]);
-
-function toPosition(value: string): Position | null {
-  return POSITION_SET.has(value) ? (value as Position) : null;
-}
 
 function ageFromBirthdate(birthdate: string): number | null {
   try {
@@ -50,17 +43,9 @@ export function PlayerSearchResults({
   if (!query.trim()) return null;
 
   const visible = results.slice(0, maxResults);
-  const positionColumn = (item: PlayerProfileSearchApiItem) => {
-    const pos = toPosition(String(item.player.position));
-    if (pos) {
-      return <PositionBadge position={pos} />;
-    }
-    return (
-      <span className="inline-flex h-6 max-w-[7rem] shrink-0 items-center justify-center truncate rounded-md border border-border bg-muted/50 px-1.5 text-[11px] font-semibold text-muted-foreground">
-        {item.player.position}
-      </span>
-    );
-  };
+  const positionColumn = (item: PlayerProfileSearchApiItem) => (
+    <FutsalPositionBadge value={String(item.player.position ?? "")} />
+  );
 
   const secondaryLine = (item: PlayerProfileSearchApiItem) => {
     const parts: string[] = [];

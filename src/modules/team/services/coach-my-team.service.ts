@@ -1,6 +1,11 @@
 import { httpClient } from "@/core/api/httpClient";
+import { parseFutsalPosition } from "@/components/PositionBadge";
 import type { Position } from "@/shared/types";
 import type { TeamPageTeam } from "@/modules/team/types/team-page.types";
+
+function mapRosterPosition(raw: string): Position {
+  return parseFutsalPosition(raw) ?? "Fixo";
+}
 
 type TeamApiUser = {
   id: string;
@@ -29,7 +34,7 @@ export type CoachMyTeamResponse = {
   };
   players: Array<{
     id: string;
-    position: Position;
+    position: string;
     foot: string;
     height: number;
     isAvailableForOffers?: boolean;
@@ -70,7 +75,7 @@ export function coachMyTeamToTeamPageTeam(api: CoachMyTeamResponse): TeamPageTea
     },
     players: api.players.map((p) => ({
       id: p.id,
-      position: p.position,
+      position: mapRosterPosition(p.position),
       foot: p.foot,
       height: p.height,
       user: {

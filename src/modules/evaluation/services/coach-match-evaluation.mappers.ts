@@ -1,4 +1,4 @@
-import { parseFutsalPosition } from "@/components/PositionBadge";
+import { formatStoredPositionLabel, parseFutsalPosition } from "@/components/PositionBadge";
 import type { Position } from "@/shared/types";
 import {
   createEmptyRatings,
@@ -31,7 +31,7 @@ function mapPosition(position: string): { position: Position; positionLabel: str
   const parsed = parseFutsalPosition(trimmed);
   return {
     position: parsed ?? "Fixo",
-    positionLabel: trimmed || "N/A",
+    positionLabel: formatStoredPositionLabel(trimmed) || "N/A",
   };
 }
 

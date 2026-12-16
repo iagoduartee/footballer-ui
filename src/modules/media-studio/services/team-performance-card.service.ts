@@ -1,3 +1,4 @@
+import { formatStoredPositionLabel } from "@/components/PositionBadge";
 import { getTeamBranding } from "@/modules/team/lib/team-branding";
 import type { SocialCardFormat } from "@/modules/media-studio/types/social-card.types";
 import type { TeamPerformanceCardPayload } from "@/modules/media-studio/types/social-card.types";
@@ -58,7 +59,7 @@ function squadInfoLine(payload: TeamPerformanceCardPayload): string | null {
 
 export function buildTeamPerformanceCaption(
   payload: TeamPerformanceCardPayload,
-  layout: TeamCardLayout = "narrative",
+  layout: TeamCardLayout = "classic",
 ): string {
   const hero = resolveTeamHero(payload);
   const mvpLine = payload.mvpCount > 0 ? `${payload.mvpCount}x MVP` : null;
@@ -118,7 +119,7 @@ export function mapTeamPerformanceApiToPayload(
 ): TeamPerformanceCardPayload {
   return {
     playerName: data.playerName,
-    position: data.playerPosition ?? "",
+    position: formatStoredPositionLabel(data.playerPosition),
     shirtNumber: 10, // TODO: wire from API roster
     teamName: data.team.name,
     teamInitials,
@@ -148,7 +149,7 @@ function teamCardZones(cardLayout: ReturnType<typeof createSocialCardCanvas>["la
 export async function createTeamPerformanceCardImage(
   payload: TeamPerformanceCardPayload,
   format: SocialCardFormat = "story",
-  layout: TeamCardLayout = "narrative",
+  layout: TeamCardLayout = "classic",
 ): Promise<Blob> {
   const branding = getTeamBranding({
     primaryColor: payload.primaryColor,

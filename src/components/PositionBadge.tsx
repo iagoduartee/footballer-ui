@@ -9,8 +9,27 @@ const positionStyles: Record<Position, string> = {
   Pivo: "bg-destructive/15 text-destructive border-destructive/30",
 };
 
+const POSITION_COMPACT_LABEL: Record<Position, string> = {
+  Goleiro: "Goleiro",
+  Fixo: "Fixo",
+  "Ala Esquerda": "Ala Esq.",
+  "Ala Direita": "Ala Dir.",
+  Pivo: "Pivo",
+};
+
+export function formatPositionLabel(position: Position): string {
+  return position;
+}
+
+export function formatStoredPositionLabel(value: string | null | undefined): string {
+  const trimmed = value?.trim() ?? "";
+  if (!trimmed) return "";
+  const parsed = parseFutsalPosition(trimmed);
+  return parsed ? formatPositionLabel(parsed) : trimmed;
+}
+
 type PositionBadgeProps = {
-  readonly position: Position;
+  readonly position: string;
   readonly size?: "default" | "compact";
 };
 
@@ -20,16 +39,24 @@ const positionSizeStyles = {
 } as const;
 
 export function PositionBadge({ position, size = "default" }: PositionBadgeProps) {
+  const parsed = parseFutsalPosition(position);
+  const label = parsed
+    ? size === "compact"
+      ? POSITION_COMPACT_LABEL[parsed]
+      : formatPositionLabel(parsed)
+    : position.trim();
   return (
     <span
       className={cn(
         "inline-flex items-center justify-center rounded-md border font-semibold",
         positionSizeStyles[size],
-        positionStyles[position],
+        parsed
+          ? positionStyles[parsed]
+          : "border-border bg-muted/50 text-muted-foreground",
       )}
-      title={position}
+      title={parsed ? formatPositionLabel(parsed) : position}
     >
-      {position}
+      {label}
     </span>
   );
 }
@@ -44,16 +71,22 @@ const FUTSAL_POSITIONS = new Set<string>([
 
 const API_POSITION_MAP: Record<string, Position> = {
   GOLEIRO: "Goleiro",
+  GK: "Goleiro",
   FIXO: "Fixo",
+  DEF: "Fixo",
   PIVO: "Pivo",
   PIVÔ: "Pivo",
   ALA: "Ala Esquerda",
   "ALA ESQUERDA": "Ala Esquerda",
+  "ALA_ESQUERDA": "Ala Esquerda",
   "ALA DIREITA": "Ala Direita",
+  "ALA_DIREITA": "Ala Direita",
   ATA: "Pivo",
   ATACANTE: "Pivo",
+  FWD: "Pivo",
   MEI: "Ala Esquerda",
   MEIO: "Ala Esquerda",
+  MID: "Ala Esquerda",
   ZAG: "Fixo",
   ZAGUEIRO: "Fixo",
 };
@@ -62,7 +95,9 @@ export function parseFutsalPosition(value: string): Position | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
 
-  const fromApi = API_POSITION_MAP[trimmed.toUpperCase()];
+  const normalized = trimmed.toUpperCase().replace(/_/g, " ");
+  const fromApi =
+    API_POSITION_MAP[trimmed.toUpperCase()] ?? API_POSITION_MAP[normalized];
   if (fromApi) return fromApi;
 
   return FUTSAL_POSITIONS.has(trimmed) ? (trimmed as Position) : null;

@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Calendar, Mail, MapPin, Trophy } from "lucide-react";
+import { formatStoredPositionLabel } from "@/components/PositionBadge";
 import { RatingBadge } from "@/components/RatingBadge";
 import { TeamCrest } from "@/components/TeamCrest";
 import { PlayerRatingEvolutionChart } from "@/modules/dashboard/player/components/player-rating-evolution-chart";
@@ -20,6 +21,10 @@ import { ProfileEntityBanner } from "@/shared/components/profile-entity-banner";
 import { EntityLink } from "@/shared/components/navigation/entity-link";
 import { entityPaths } from "@/shared/navigation/entity-paths";
 import { toOpponentShort } from "@/shared/utils";
+
+function formatPlayerPositionLabel(position: string | null | undefined): string {
+  return formatStoredPositionLabel(position) || "Posição não informada";
+}
 
 function initialsFromName(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -130,7 +135,7 @@ export function PlayerProfileView({
             <p className="text-sm text-muted-foreground">{usernameLabel}</p>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <Trophy className="h-3.5 w-3.5" /> {player.position}
+                <Trophy className="h-3.5 w-3.5" /> {formatPlayerPositionLabel(player.position)}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5" /> {locationLabel}

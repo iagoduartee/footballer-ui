@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Calendar, Target, Trophy, Star, TrendingUp } from "lucide-react";
 import { InvitationCard } from "@/components/InvitationCard";
+import { formatStoredPositionLabel } from "@/components/PositionBadge";
 import { MatchHistoryTable } from "@/components/MatchHistoryTable";
 import { RatingBadge } from "@/components/RatingBadge";
 import { normalizeApiError } from "@/core/api/errors";
@@ -162,7 +163,7 @@ export function PlayerDashboard() {
           <h1 className="font-display text-2xl font-bold sm:text-3xl">
             <span className="break-words">{currentPlayer.user.name}</span>
             <span className="mt-1 block text-sm font-medium text-muted-foreground sm:mt-0 sm:ml-2 sm:inline">
-              · {currentPlayer.position} · {currentTeam?.name ?? "Sem time"}
+              · {formatStoredPositionLabel(currentPlayer.position) || "Posição não informada"} · {currentTeam?.name ?? "Sem time"}
             </span>
           </h1>
         </div>

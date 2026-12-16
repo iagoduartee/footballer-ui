@@ -1,3 +1,4 @@
+import { formatStoredPositionLabel } from "@/components/PositionBadge";
 import { PLAYER_ACHIEVEMENT_CATALOG } from "@/shared/constants/player-achievement-catalog";
 import type { PlayerProfile } from "@/modules/profile/services/profile.service";
 import type { CareerStatsCardPayload } from "@/modules/media-studio/types/social-card.types";
@@ -16,7 +17,7 @@ export function buildCareerStatsCardPayload(profile: PlayerProfile): CareerStats
 
   return {
     playerName: profile.player.user.name,
-    position: profile.player.position,
+    position: formatStoredPositionLabel(profile.player.position),
     matchesPlayed: profile.stats.matchesPlayed,
     totalGoals: profile.stats.totalGoals,
     totalAssists: profile.stats.totalAssists,

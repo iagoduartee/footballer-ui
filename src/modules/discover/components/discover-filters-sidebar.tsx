@@ -1,4 +1,5 @@
 import { SlidersHorizontal } from "lucide-react";
+import { formatPositionLabel } from "@/components/PositionBadge";
 import { DiscoverSelectField } from "@/modules/discover/components/discover-select-field";
 import {
   BRAZILIAN_STATES,
@@ -96,7 +97,7 @@ export function DiscoverFiltersSidebar({
                     : "border-border text-muted-foreground hover:border-border/80",
                 )}
               >
-                {position}
+                {formatPositionLabel(position)}
               </button>
             );
           })}
@@ -212,7 +213,7 @@ export function DiscoverFiltersSidebar({
           checked={onlyWithAchievements}
           onCheckedChange={(checked) => onOnlyWithAchievementsChange(checked === true)}
         />
-        Apenas com achievements
+        Apenas com conquistas
       </label>
     </aside>
   );

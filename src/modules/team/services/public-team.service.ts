@@ -1,3 +1,4 @@
+import { parseFutsalPosition } from "@/components/PositionBadge";
 import { httpClient } from "@/core/api/httpClient";
 import type { Position } from "@/shared/types";
 import type { TeamPageTeam } from "@/modules/team/types/team-page.types";
@@ -51,7 +52,7 @@ export function mapPublicTeamToTeamPage(api: PublicTeamResponse): TeamPageTeam {
     },
     players: api.players.map((player) => ({
       id: player.id,
-      position: player.position,
+      position: parseFutsalPosition(player.position) ?? player.position,
       foot: player.foot,
       height: player.height,
       user: { ...player.user },

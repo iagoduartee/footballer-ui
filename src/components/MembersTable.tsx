@@ -5,7 +5,7 @@ import { PositionBadge } from "./PositionBadge";
 import { Button } from "@/shared/components/ui/button";
 import { entityPaths } from "@/shared/navigation/entity-paths";
 import type { TeamPageRosterPlayer } from "@/modules/team/types/team-page.types";
-import { cn } from "@/shared/utils";
+import { cn, formatPlayerFootLabel } from "@/shared/utils";
 
 type MembersTableProps = {
   members: TeamPageRosterPlayer[];
@@ -56,7 +56,7 @@ export function MembersTable({ members, onRemovePlayer, removingPlayerId }: Memb
               <th className="w-12 px-3 py-2.5 text-left font-medium">#</th>
               <th className="px-3 py-2.5 text-left font-medium">Jogador</th>
               <th className="px-3 py-2.5 text-left font-medium">Pos</th>
-              <th className="hidden px-3 py-2.5 text-left font-medium sm:table-cell">Pe</th>
+              <th className="hidden px-3 py-2.5 text-left font-medium sm:table-cell">Pé</th>
               <th className="hidden px-3 py-2.5 text-right font-medium md:table-cell">Altura</th>
               {showActions && (
                 <th className="w-[1%] whitespace-nowrap px-3 py-2.5 text-right font-medium">
@@ -96,8 +96,8 @@ export function MembersTable({ members, onRemovePlayer, removingPlayerId }: Memb
                 <td className="px-3 py-3">
                   <PositionBadge position={m.position} />
                 </td>
-                <td className="hidden px-3 py-3 font-mono text-xs text-muted-foreground sm:table-cell">
-                  {m.foot}
+                <td className="hidden px-3 py-3 text-xs text-muted-foreground sm:table-cell">
+                  {formatPlayerFootLabel(m.foot)}
                 </td>
                 <td className="hidden px-3 py-3 text-right font-mono text-xs tabular-nums text-muted-foreground md:table-cell">
                   {m.height} cm
