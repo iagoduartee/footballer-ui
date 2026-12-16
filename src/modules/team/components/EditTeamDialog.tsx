@@ -54,6 +54,7 @@ export function EditTeamDialog({ open, onOpenChange, initial, onSave }: EditTeam
               id="team-name"
               value={data.name}
               onChange={(event) => setData({ ...data, name: event.target.value })}
+              placeholder="Ex.: Atlético Vitória FC"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -65,6 +66,7 @@ export function EditTeamDialog({ open, onOpenChange, initial, onSave }: EditTeam
                 id="team-city"
                 value={data.city}
                 onChange={(event) => setData({ ...data, city: event.target.value })}
+                placeholder="Ex.: São Paulo"
               />
             </div>
             <div>
@@ -75,6 +77,7 @@ export function EditTeamDialog({ open, onOpenChange, initial, onSave }: EditTeam
                 id="team-state"
                 value={data.state}
                 onChange={(event) => setData({ ...data, state: event.target.value })}
+                placeholder="Ex.: SP"
               />
             </div>
           </div>

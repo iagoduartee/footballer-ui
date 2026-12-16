@@ -166,7 +166,7 @@ export function CreateTournamentDialog({
               <Input
                 value={city}
                 onChange={(event) => setCity(event.target.value)}
-                placeholder="Ex.: Charqueadas"
+                placeholder="Ex.: São Paulo"
                 disabled={isSubmitting}
               />
             </div>

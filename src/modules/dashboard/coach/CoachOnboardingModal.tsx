@@ -172,7 +172,7 @@ export function CoachOnboardingModal({
                         autoFocus
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="ex.: Atlético Vitória FC"
+                        placeholder="Ex.: Atlético Vitória FC"
                         className="h-11 text-base"
                       />
 
@@ -233,7 +233,7 @@ export function CoachOnboardingModal({
                             autoFocus
                             value={city}
                             onChange={(e) => setCity(e.target.value)}
-                            placeholder="Sao Paulo"
+                            placeholder="Ex.: São Paulo"
                             className="h-11"
                           />
                         </div>

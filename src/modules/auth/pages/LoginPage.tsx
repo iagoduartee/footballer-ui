@@ -38,7 +38,7 @@ export function LoginPage() {
           type="email"
           value={form.email}
           onChange={setField("email")}
-          placeholder="voce@clube.com"
+          placeholder="nome@exemplo.com"
           autoComplete="email"
         />
         <AuthField
@@ -47,7 +47,7 @@ export function LoginPage() {
           type="password"
           value={form.password}
           onChange={setField("password")}
-          placeholder="********"
+          placeholder="Digite sua senha"
           autoComplete="current-password"
         />
 

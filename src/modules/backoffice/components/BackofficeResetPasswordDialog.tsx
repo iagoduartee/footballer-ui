@@ -86,6 +86,7 @@ export function BackofficeResetPasswordDialog({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
+              placeholder="Mínimo de 8 caracteres"
             />
           </div>
 
@@ -99,6 +100,7 @@ export function BackofficeResetPasswordDialog({
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               autoComplete="new-password"
+              placeholder="Repita a senha"
             />
           </div>
 

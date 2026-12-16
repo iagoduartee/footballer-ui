@@ -20,7 +20,7 @@ export function CoachProfileForm({ isSubmitting, onSubmit }: CoachProfileFormPro
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <FieldLabel>Nivel da licenca</FieldLabel>
+        <FieldLabel>Nível da licença</FieldLabel>
         <select
           className={onboardingFieldClassName}
           value={licenseLevel}

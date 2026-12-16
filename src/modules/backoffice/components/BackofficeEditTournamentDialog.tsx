@@ -111,6 +111,7 @@ export function BackofficeEditTournamentDialog({
               id="edit-tournament-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              placeholder="Ex.: Copa de Inverno 2026"
             />
           </div>
 
@@ -122,6 +123,7 @@ export function BackofficeEditTournamentDialog({
               id="edit-tournament-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              placeholder="Formato, período, clubes participantes..."
             />
           </div>
 
@@ -134,6 +136,7 @@ export function BackofficeEditTournamentDialog({
                 id="edit-tournament-city"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
+                placeholder="Ex.: São Paulo"
               />
             </div>
             <div className="space-y-2">
@@ -145,6 +148,7 @@ export function BackofficeEditTournamentDialog({
                 value={state}
                 onChange={(e) => setState(e.target.value)}
                 maxLength={2}
+                placeholder="Ex.: SP"
               />
             </div>
           </div>

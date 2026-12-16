@@ -193,6 +193,7 @@ export function AddMatchEventModal({
               max={120}
               value={minute}
               onChange={(event) => setMinute(event.target.value)}
+              placeholder="Ex.: 23"
             />
           </Field>
 

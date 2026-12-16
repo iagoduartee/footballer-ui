@@ -101,7 +101,12 @@ export function BackofficeEditUserDialog({
             <label className="text-sm font-medium" htmlFor="edit-user-name">
               Nome
             </label>
-            <Input id="edit-user-name" value={name} onChange={(e) => setName(e.target.value)} />
+            <Input
+              id="edit-user-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Nome e sobrenome"
+            />
           </div>
 
           <div className="space-y-2">
@@ -113,6 +118,7 @@ export function BackofficeEditUserDialog({
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="nome@exemplo.com"
             />
           </div>
 
@@ -124,7 +130,7 @@ export function BackofficeEditUserDialog({
               id="edit-user-username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="sem @"
+              placeholder="usuario.exemplo"
             />
           </div>
 
@@ -168,6 +174,7 @@ export function BackofficeEditUserDialog({
                 value={state}
                 onChange={(e) => setState(e.target.value)}
                 maxLength={2}
+                placeholder="Ex.: SP"
               />
             </div>
           </div>
@@ -176,14 +183,24 @@ export function BackofficeEditUserDialog({
             <label className="text-sm font-medium" htmlFor="edit-user-city">
               Cidade
             </label>
-            <Input id="edit-user-city" value={city} onChange={(e) => setCity(e.target.value)} />
+            <Input
+              id="edit-user-city"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="Ex.: São Paulo"
+            />
           </div>
 
           <div className="space-y-2">
             <label className="text-sm font-medium" htmlFor="edit-user-about">
               Sobre
             </label>
-            <Textarea id="edit-user-about" value={about} onChange={(e) => setAbout(e.target.value)} />
+            <Textarea
+              id="edit-user-about"
+              value={about}
+              onChange={(e) => setAbout(e.target.value)}
+              placeholder="Breve apresentação do usuário..."
+            />
           </div>
 
           {error && <p className="text-sm text-destructive">{error}</p>}

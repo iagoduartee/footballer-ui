@@ -40,7 +40,7 @@ export function RegisterPage() {
           label="Nome completo"
           value={form.name}
           onChange={setField("name")}
-          placeholder="Greice Dias"
+          placeholder="Nome e sobrenome"
           autoComplete="name"
         />
         <AuthField
@@ -48,7 +48,7 @@ export function RegisterPage() {
           label="Nome de usuário"
           value={form.username}
           onChange={setField("username")}
-          placeholder="greice.dias"
+          placeholder="usuario.exemplo"
           autoComplete="username"
         />
         <AuthField
@@ -57,7 +57,7 @@ export function RegisterPage() {
           type="email"
           value={form.email}
           onChange={setField("email")}
-          placeholder="voce@clube.com"
+          placeholder="nome@exemplo.com"
           autoComplete="email"
         />
         <AuthField
@@ -73,7 +73,7 @@ export function RegisterPage() {
           type="password"
           value={form.password}
           onChange={setField("password")}
-          placeholder="Minimo de 6 caracteres"
+          placeholder="Mínimo de 6 caracteres"
           autoComplete="new-password"
         />
         <AuthField

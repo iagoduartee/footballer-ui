@@ -29,7 +29,7 @@ export function OrganizerProfileForm({ isSubmitting, onSubmit }: OrganizerProfil
           className={onboardingFieldClassName}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="F52 Torneios"
+          placeholder="Ex.: Liga Municipal de Futsal"
           required
         />
       </div>

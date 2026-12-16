@@ -66,7 +66,7 @@ export function PlayerProfileForm({ isSubmitting, onSubmit }: PlayerProfileFormP
           </select>
         </div>
         <div>
-          <FieldLabel>Pe preferido</FieldLabel>
+          <FieldLabel>Pé preferido</FieldLabel>
           <select
             className={onboardingFieldClassName}
             value={form.foot}
@@ -90,6 +90,7 @@ export function PlayerProfileForm({ isSubmitting, onSubmit }: PlayerProfileFormP
           max={230}
           value={form.height}
           onChange={(event) => setForm({ ...form, height: event.target.value })}
+          placeholder="Ex.: 178"
         />
       </div>
 

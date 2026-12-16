@@ -258,7 +258,7 @@ export function CreateMatchDialog({
               <Input
                 value={location}
                 onChange={(event) => setLocation(event.target.value)}
-                placeholder="Ex.: Estadio Municipal"
+                placeholder="Ex.: Estádio Municipal"
                 disabled={isSubmitting}
               />
             </div>
