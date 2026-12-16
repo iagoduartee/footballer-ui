@@ -12,7 +12,6 @@ import {
   shareCardDialogClassName,
 } from "@/shared/components/share-card-preview-frame";
 import { Button } from "@/shared/components/ui/button";
-import { getTeamBranding } from "@/modules/team/lib/team-branding";
 import {
   buildPreMatchPosterCaption,
   createPreMatchPosterImage,
@@ -59,9 +58,7 @@ export function MatchPosterModal({ open, onOpenChange, data }: MatchPosterModalP
     setStatusMessage(null);
 
     try {
-      const brandA = getTeamBranding(null);
-      const brandB = getTeamBranding(null);
-      const blob = await createPreMatchPosterImage(data, brandA, brandB, format);
+      const blob = await createPreMatchPosterImage(data, format);
       const url = URL.createObjectURL(blob);
       setImageBlob(blob);
       setPreviewUrl((previous) => {

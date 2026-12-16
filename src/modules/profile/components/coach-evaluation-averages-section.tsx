@@ -98,8 +98,8 @@ export function CoachEvaluationAveragesSection({
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             Média consolidada
-            {coachName ? ` de ${coachName}` : ""} · {averages.evaluationCount} partida
-            {averages.evaluationCount === 1 ? "" : "s"}
+            {coachName ? ` de ${coachName}` : ""} · {averages.evaluationCount}{" "}
+            {averages.evaluationCount === 1 ? "avaliação" : "avaliações"}
           </p>
         </div>
         <div className="rounded-xl border border-primary/30 bg-primary/10 px-3 py-1.5 text-right">

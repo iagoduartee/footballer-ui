@@ -29,11 +29,7 @@ export async function createSocialCardImage(
     case "last-match":
       return createMatchShareImage(payload.data, format);
     case "team-performance":
-      return createTeamPerformanceCardImage(
-        payload.data,
-        format,
-        options?.teamLayout ?? "narrative",
-      );
+      return createTeamPerformanceCardImage(payload.data, format, options?.teamLayout ?? "classic");
   }
 }
 
@@ -47,10 +43,7 @@ export function buildSocialCardCaption(
     case "last-match":
       return buildMatchShareCaption(payload.data);
     case "team-performance":
-      return buildTeamPerformanceCaption(
-        payload.data,
-        options?.teamLayout ?? "narrative",
-      );
+      return buildTeamPerformanceCaption(payload.data, options?.teamLayout ?? "classic");
   }
 }
 

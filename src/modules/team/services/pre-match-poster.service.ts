@@ -1,4 +1,8 @@
-import type { ResolvedTeamBranding } from "@/modules/team/lib/team-branding";
+import {
+  getTeamBranding,
+  type ResolvedTeamBranding,
+  type TeamBrandingColors,
+} from "@/modules/team/lib/team-branding";
 
 export type PreMatchPosterData = {
   tournamentName: string;
@@ -8,6 +12,8 @@ export type PreMatchPosterData = {
   time?: string;
   venue?: string;
   roundLabel?: string;
+  teamABranding?: TeamBrandingColors | null;
+  teamBBranding?: TeamBrandingColors | null;
 };
 
 export type PreMatchPosterFormat = "feed" | "story";
@@ -33,8 +39,6 @@ type Layout = {
   shieldH: number;
   shieldFont: number;
   teamFont: number;
-  teamSubFont: number;
-  teamLine: number;
   compFont: number;
   compSubFont: number;
   vsFont: number;
@@ -55,8 +59,6 @@ function layoutFor(format: PreMatchPosterFormat): Layout {
       shieldH: 310,
       shieldFont: 96,
       teamFont: 72,
-      teamSubFont: 42,
-      teamLine: 84,
       compFont: 50,
       compSubFont: 30,
       vsFont: 112,
@@ -75,8 +77,6 @@ function layoutFor(format: PreMatchPosterFormat): Layout {
     shieldH: 192,
     shieldFont: 56,
     teamFont: 30,
-    teamSubFont: 20,
-    teamLine: 36,
     compFont: 36,
     compSubFont: 22,
     vsFont: 68,
@@ -103,11 +103,112 @@ function shortOf(name: string): string {
   );
 }
 
-function splitTeamDisplay(name: string): { main: string; sub: string } {
-  const match = name.match(TEAM_SUFFIX_RE);
-  const sub = match ? match[0].toUpperCase() : "";
-  const main = name.replace(TEAM_SUFFIX_RE, "").trim().toUpperCase();
-  return { main: main || name.toUpperCase(), sub };
+const TEAM_NAME_FONT = "Oswald, Inter, sans-serif";
+
+function teamNameFont(size: number): string {
+  return `700 ${size}px ${TEAM_NAME_FONT}`;
+}
+
+function measureTeamName(ctx: CanvasRenderingContext2D, text: string, size: number): number {
+  ctx.font = teamNameFont(size);
+  return ctx.measureText(text).width;
+}
+
+function wrapTeamName(
+  ctx: CanvasRenderingContext2D,
+  words: readonly string[],
+  maxWidth: number,
+  size: number,
+  maxLines: number,
+): string[] | null {
+  const lines: string[] = [];
+  let current = "";
+
+  for (const word of words) {
+    if (measureTeamName(ctx, word, size) > maxWidth) {
+      return null;
+    }
+
+    const next = current ? `${current} ${word}` : word;
+    if (measureTeamName(ctx, next, size) <= maxWidth) {
+      current = next;
+      continue;
+    }
+
+    lines.push(current);
+    current = word;
+    if (lines.length >= maxLines) {
+      return null;
+    }
+  }
+
+  if (current) {
+    lines.push(current);
+  }
+
+  return lines.length > 0 && lines.length <= maxLines ? lines : null;
+}
+
+function fitTeamNameLines(
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  maxWidth: number,
+  baseSize: number,
+): { size: number; lines: string[] } {
+  const words = name.trim().toUpperCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return { size: baseSize, lines: [] };
+  }
+
+  let size = baseSize;
+  while (size > 8 && words.some((word) => measureTeamName(ctx, word, size) > maxWidth)) {
+    size -= 1;
+  }
+
+  while (size > 8) {
+    const full = words.join(" ");
+    if (measureTeamName(ctx, full, size) <= maxWidth) {
+      return { size, lines: [full] };
+    }
+
+    const wrapped = wrapTeamName(ctx, words, maxWidth, size, 2);
+    if (wrapped) {
+      return { size, lines: wrapped };
+    }
+
+    size -= 1;
+  }
+
+  const fallback = wrapTeamName(ctx, words, maxWidth, size, words.length) ?? [words.join(" ")];
+  return { size, lines: fallback };
+}
+
+function drawFittedTeamName(
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  baseSize: number,
+): number {
+  const fitted = fitTeamNameLines(ctx, name, maxWidth, baseSize);
+  if (fitted.lines.length === 0) {
+    return y;
+  }
+
+  const lineHeight = Math.round(fitted.size * 1.12);
+  ctx.fillStyle = THEME.foreground;
+  ctx.font = teamNameFont(fitted.size);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+
+  let cursor = y;
+  for (const line of fitted.lines) {
+    ctx.fillText(line, x, cursor);
+    cursor += lineHeight;
+  }
+
+  return cursor;
 }
 
 function splitTournamentTitle(name: string): { first: string; rest: string } {
@@ -159,38 +260,6 @@ function roundRect(
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
-}
-
-function wrapText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-  lineHeight: number,
-  maxLines = 2,
-): number {
-  ctx.textAlign = "center";
-  const words = text.split(/\s+/);
-  const lines: string[] = [];
-  let line = "";
-  for (const w of words) {
-    const test = line ? `${line} ${w}` : w;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = w;
-      if (lines.length === maxLines - 1) break;
-    } else {
-      line = test;
-    }
-  }
-  if (line && lines.length < maxLines) lines.push(line);
-  let yy = y;
-  for (const l of lines) {
-    ctx.fillText(l, x, yy);
-    yy += lineHeight;
-  }
-  return yy;
 }
 
 function formatPosterDate(iso: string): { day: string; monthShort: string; weekday: string } {
@@ -263,8 +332,12 @@ function drawCanvasBackground(
 
   // Center vignette
   const vignette = ctx.createRadialGradient(
-    width / 2, height * 0.42, 50,
-    width / 2, height * 0.42, width * 0.88,
+    width / 2,
+    height * 0.42,
+    50,
+    width / 2,
+    height * 0.42,
+    width * 0.88,
   );
   vignette.addColorStop(0, "rgba(0,0,0,0)");
   vignette.addColorStop(1, "rgba(0,0,0,0.65)");
@@ -279,12 +352,7 @@ function drawOuterBorder(ctx: CanvasRenderingContext2D, width: number, height: n
   ctx.stroke();
 }
 
-function drawTrophyIcon(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  size: number,
-): void {
+function drawTrophyIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number): void {
   const s = size;
   ctx.save();
 
@@ -436,7 +504,7 @@ function drawClassicShield(
   ctx.stroke();
 
   // Initials
-  ctx.fillStyle = THEME.foreground;
+  ctx.fillStyle = brand.accent;
   ctx.font = `700 ${fontSize}px Oswald, Inter, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -447,12 +515,7 @@ function drawClassicShield(
   ctx.textBaseline = "alphabetic";
 }
 
-function drawVsText(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  fontSize: number,
-): void {
+function drawVsText(ctx: CanvasRenderingContext2D, cx: number, cy: number, fontSize: number): void {
   ctx.save();
   ctx.font = `700 ${fontSize}px Oswald, Inter, sans-serif`;
   ctx.textAlign = "center";
@@ -478,39 +541,45 @@ function drawHorizontalMatchup(
   const teamAX = width * 0.265;
   const teamBX = width * 0.735;
   const shieldCY = startY + layout.shieldH / 2 + 8;
-  const nameMaxW = width * 0.32;
+  const nameMaxW = Math.max(160, 2 * (cx - 36 - teamAX));
 
-  drawClassicShield(ctx, shortOf(data.teamA), teamAX, shieldCY, layout.shieldW, layout.shieldH, layout.shieldFont, brandA);
-  drawClassicShield(ctx, shortOf(data.teamB), teamBX, shieldCY, layout.shieldW, layout.shieldH, layout.shieldFont, brandB);
+  drawClassicShield(
+    ctx,
+    shortOf(data.teamA),
+    teamAX,
+    shieldCY,
+    layout.shieldW,
+    layout.shieldH,
+    layout.shieldFont,
+    brandA,
+  );
+  drawClassicShield(
+    ctx,
+    shortOf(data.teamB),
+    teamBX,
+    shieldCY,
+    layout.shieldW,
+    layout.shieldH,
+    layout.shieldFont,
+    brandB,
+  );
 
   drawVsText(ctx, cx, shieldCY + 4, layout.vsFont);
 
-  const teamA = splitTeamDisplay(data.teamA);
-  const teamB = splitTeamDisplay(data.teamB);
-  const nameY = shieldCY + layout.shieldH / 2 + 44;
+  const nameY = shieldCY + layout.shieldH / 2 + 56;
+  const nameBottomA = drawFittedTeamName(ctx, data.teamA, teamAX, nameY, nameMaxW, layout.teamFont);
+  const nameBottomB = drawFittedTeamName(ctx, data.teamB, teamBX, nameY, nameMaxW, layout.teamFont);
 
-  ctx.fillStyle = THEME.foreground;
-  ctx.font = `700 ${layout.teamFont}px Oswald, Inter, sans-serif`;
-  wrapText(ctx, teamA.main, teamAX, nameY, nameMaxW, layout.teamLine, 2);
-  wrapText(ctx, teamB.main, teamBX, nameY, nameMaxW, layout.teamLine, 2);
-
-  const subY = nameY + layout.teamLine + 8;
-  ctx.font = `600 ${layout.teamSubFont}px Oswald, Inter, sans-serif`;
-  if (teamA.sub) {
-    ctx.fillStyle = brandA.primary;
-    ctx.textAlign = "center";
-    ctx.fillText(teamA.sub, teamAX, subY);
-  }
-  if (teamB.sub) {
-    ctx.fillStyle = brandB.primary;
-    ctx.textAlign = "center";
-    ctx.fillText(teamB.sub, teamBX, subY);
-  }
-
-  return subY + layout.teamSubFont + 28;
+  return Math.max(nameBottomA, nameBottomB) + 28;
 }
 
-function drawCalendarIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, color: string): void {
+function drawCalendarIcon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  s: number,
+  color: string,
+): void {
   ctx.strokeStyle = color;
   ctx.lineWidth = 2.5;
   // Body
@@ -534,7 +603,13 @@ function drawCalendarIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number,
   }
 }
 
-function drawClockIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, color: string): void {
+function drawClockIcon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  s: number,
+  color: string,
+): void {
   const r = s * 0.45;
   ctx.strokeStyle = color;
   ctx.lineWidth = 2.5;
@@ -549,7 +624,13 @@ function drawClockIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number, s:
   ctx.stroke();
 }
 
-function drawStadiumIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, color: string): void {
+function drawStadiumIcon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  s: number,
+  color: string,
+): void {
   ctx.strokeStyle = color;
   ctx.lineWidth = 2.5;
   // Outer structure
@@ -653,13 +734,7 @@ function drawPoster(
   drawCanvasBackground(ctx, width, height, brandA, brandB);
   drawOuterBorder(ctx, width, height);
 
-  const headerEnd = drawCompetitionHeader(
-    ctx,
-    data,
-    cx,
-    isStory ? 72 : 52,
-    layout,
-  );
+  const headerEnd = drawCompetitionHeader(ctx, data, cx, isStory ? 72 : 52, layout);
 
   const matchupEnd = drawHorizontalMatchup(
     ctx,
@@ -729,12 +804,15 @@ export function buildPreMatchPosterCaption(data: PreMatchPosterData): string {
 
 export async function createPreMatchPosterImage(
   data: PreMatchPosterData,
-  brandA: ResolvedTeamBranding,
-  brandB: ResolvedTeamBranding,
   format: PreMatchPosterFormat = "story",
 ): Promise<Blob> {
   await waitForFonts();
-  const canvas = renderPoster(data, brandA, brandB, format);
+  const canvas = renderPoster(
+    data,
+    getTeamBranding(data.teamABranding),
+    getTeamBranding(data.teamBBranding),
+    format,
+  );
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(

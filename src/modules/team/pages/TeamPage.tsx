@@ -7,7 +7,6 @@ import {
   User as UserIcon,
   MapPin,
   ShieldCheck,
-  ImageIcon,
   Pencil,
   Palette,
 } from "lucide-react";
@@ -31,16 +30,8 @@ import {
   type PreMatchPosterData,
 } from "@/modules/team/components/MatchPosterModal";
 import { EditTeamDialog, type EditableTeamInfo } from "@/modules/team/components/EditTeamDialog";
-import {
-  CoachPlayerEvaluations,
-  RecruitPlayers,
-  TeamRecentMatches,
-} from "@/modules/team/components/CoachTeamExtras";
-import {
-  MOCK_TEAM_RECENT_MATCHES,
-  resolveMockUpcomingMatches,
-} from "@/modules/team/data/team-page-mock-data";
-import { formatMatchDate } from "@/shared/utils";
+import { RecruitPlayers } from "@/modules/team/components/CoachTeamExtras";
+import { TeamFixtures } from "@/modules/team/components/TeamFixtures";
 import { cn } from "@/shared/utils";
 import { ProfileEntityBanner } from "@/shared/components/profile-entity-banner";
 
@@ -96,10 +87,6 @@ export function TeamPage() {
   }, [team, teamInfo]);
 
   const branding = displayInfo ? getTeamBranding(team) : null;
-  const upcoming = useMemo(
-    () => (displayInfo ? resolveMockUpcomingMatches(displayInfo.name) : []),
-    [displayInfo],
-  );
 
   if (isLoading) {
     return (
@@ -180,7 +167,9 @@ export function TeamPage() {
               <span className="inline-flex items-center gap-1.5">
                 <UserIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 Técnico{" "}
-                <EntityLink to={entityPaths.coach(team.coach.id)}>{team.coach.user.name}</EntityLink>
+                <EntityLink to={entityPaths.coach(team.coach.id)}>
+                  {team.coach.user.name}
+                </EntityLink>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -206,7 +195,12 @@ export function TeamPage() {
                   <Palette className="mr-1.5 h-3.5 w-3.5" aria-hidden />
                   Configurar identidade visual
                 </Button>
-                <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setEditOpen(true)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full sm:w-auto"
+                  onClick={() => setEditOpen(true)}
+                >
                   <Pencil className="mr-1.5 h-3.5 w-3.5" aria-hidden />
                   Editar time
                 </Button>
@@ -230,17 +224,22 @@ export function TeamPage() {
               <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                 Sobre o clube
               </h2>
-              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">{aboutText}</p>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                {aboutText}
+              </p>
             </div>
           ) : undefined
         }
       />
 
-      {isCoach ? (
-        <div className="mb-6 grid gap-4 lg:grid-cols-2">
-          <CoachPlayerEvaluations members={team.players} />
-          <TeamRecentMatches matches={MOCK_TEAM_RECENT_MATCHES} />
+      <TeamFixtures
+        teamId={team.id}
+        isCoach={isCoach}
+        onGeneratePoster={isCoach ? setPosterData : undefined}
+      />
 
+      {isCoach ? (
+        <div className="mb-6">
           <RecruitPlayers
             excludePlayerIds={team.players.map((player) => player.id)}
             onInvite={(player) => {
@@ -251,60 +250,6 @@ export function TeamPage() {
               });
             }}
           />
-
-          <section className="overflow-hidden rounded-xl border border-border bg-card lg:col-span-2">
-            <header className="flex items-center justify-between gap-3 border-b border-border bg-muted/30 px-4 py-2.5">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-primary" aria-hidden />
-                <h3 className="font-display text-sm font-semibold uppercase tracking-wider">
-                  Próximas partidas
-                </h3>
-              </div>
-              <span className="text-[11px] text-muted-foreground">{upcoming.length} agendadas</span>
-            </header>
-            {upcoming.length === 0 ? (
-              <p className="p-4 text-center text-xs text-muted-foreground">
-                Nenhuma partida agendada.
-              </p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {upcoming.map((match) => (
-                  <li key={match.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
-                        {match.teamA} <span className="text-muted-foreground">vs</span> {match.teamB}
-                      </p>
-                      <p className="mt-0.5 inline-flex items-center gap-2 text-[11px] text-muted-foreground">
-                        <Calendar className="h-3 w-3" aria-hidden />
-                        {formatMatchDate(match.date)}
-                        <span aria-hidden>·</span>
-                        <MapPin className="h-3 w-3" aria-hidden />
-                        {match.venue}
-                      </p>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 shrink-0 text-xs"
-                      onClick={() =>
-                        setPosterData({
-                          tournamentName: match.tournamentName,
-                          teamA: match.teamA,
-                          teamB: match.teamB,
-                          date: match.date,
-                          time: match.time,
-                          venue: match.venue,
-                        })
-                      }
-                    >
-                      <ImageIcon className="mr-1 h-3.5 w-3.5" aria-hidden />
-                      Gerar poster
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
         </div>
       ) : null}
 
@@ -314,7 +259,9 @@ export function TeamPage() {
           <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden />
             Gerenciando como{" "}
-            <span className="font-medium text-foreground">{user?.name ?? team.coach.user.name}</span>
+            <span className="font-medium text-foreground">
+              {user?.name ?? team.coach.user.name}
+            </span>
           </span>
         ) : (
           <span className="text-xs text-muted-foreground">

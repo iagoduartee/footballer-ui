@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { UserMinus } from "lucide-react";
 import { PositionBadge } from "./PositionBadge";
 import { Button } from "@/shared/components/ui/button";
+import { EntityLink } from "@/shared/components/navigation/entity-link";
 import { entityPaths } from "@/shared/navigation/entity-paths";
 import type { TeamPageRosterPlayer } from "@/modules/team/types/team-page.types";
 import { cn, formatPlayerFootLabel } from "@/shared/utils";
@@ -90,7 +91,13 @@ export function MembersTable({ members, onRemovePlayer, removingPlayerId }: Memb
                         .slice(0, 2)
                         .join("")}
                     </div>
-                    <span className="font-medium">{m.user.name}</span>
+                    <EntityLink
+                      to={entityPaths.player(m.id)}
+                      className="font-medium"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      {m.user.name}
+                    </EntityLink>
                   </div>
                 </td>
                 <td className="px-3 py-3">
