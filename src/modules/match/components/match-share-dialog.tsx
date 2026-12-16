@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Copy, Download, Instagram, Loader2, Share2, Sparkles } from "lucide-react";
+import {
+  ShareCardPreviewFrame,
+  shareCardDialogClassName,
+} from "@/shared/components/share-card-preview-frame";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -118,43 +122,48 @@ export function MatchShareDialog({ open, onOpenChange, payload }: MatchShareDial
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md gap-0 overflow-hidden p-0 sm:max-w-lg">
-        <DialogHeader className="space-y-1 border-b border-border/60 px-5 py-4 text-left">
-          <DialogTitle className="flex items-center gap-2 font-display text-lg">
-            <Sparkles className="h-5 w-5 text-primary" aria-hidden />
-            Compartilhar nos Stories
-          </DialogTitle>
-          <DialogDescription>
-            Pela web, a imagem não entra sozinha no Instagram. Salve o card e publique manualmente
-            nos Stories.
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className={shareCardDialogClassName}>
+        <div className="min-h-0 overflow-y-auto">
+          <DialogHeader className="space-y-1 border-b border-border/60 px-5 py-3 pr-10 text-left">
+            <DialogTitle className="flex items-center gap-2 font-display text-lg">
+              <Sparkles className="h-5 w-5 text-primary" aria-hidden />
+              Compartilhar nos Stories
+            </DialogTitle>
+            <DialogDescription>
+              Pela web, a imagem não entra sozinha no Instagram. Salve o card e publique manualmente
+              nos Stories.
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="bg-muted/20 px-5 py-4">
-          <div className="relative mx-auto aspect-[9/16] w-full max-w-[220px] overflow-hidden rounded-2xl border border-primary/25 bg-background shadow-lg shadow-primary/10">
-            {isGenerating ? (
-              <div className="flex h-full flex-col items-center justify-center gap-2 text-xs text-muted-foreground">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden />
-                Gerando card...
-              </div>
-            ) : null}
-            {!isGenerating && previewUrl ? (
-              <img
-                src={previewUrl}
-                alt="Visualização do card para compartilhar"
-                className="h-full w-full object-cover"
-              />
-            ) : null}
-            {!isGenerating && !previewUrl ? (
-              <div className="flex h-full items-center justify-center px-4 text-center text-xs text-muted-foreground">
-                Visualização indisponível
-              </div>
-            ) : null}
+          <div className="bg-muted/20 px-5 py-3">
+            <ShareCardPreviewFrame
+              aspectRatio="9 / 16"
+              chromeReserve="17rem"
+              className="rounded-2xl border border-primary/25 bg-background shadow-lg shadow-primary/10"
+            >
+              {isGenerating ? (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden />
+                  Gerando card...
+                </div>
+              ) : null}
+              {!isGenerating && previewUrl ? (
+                <img
+                  src={previewUrl}
+                  alt="Visualização do card para compartilhar"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : null}
+              {!isGenerating && !previewUrl ? (
+                <div className="absolute inset-0 flex items-center justify-center px-4 text-center text-xs text-muted-foreground">
+                  Visualização indisponível
+                </div>
+              ) : null}
+            </ShareCardPreviewFrame>
           </div>
         </div>
 
-        <div className="space-y-3 px-5 pb-5">
-
+        <div className="shrink-0 space-y-2 border-t border-border/60 px-5 py-3">
           <Button
             type="button"
             className="h-11 w-full gap-2 bg-gradient-to-r from-primary via-primary to-emerald-400 font-semibold text-primary-foreground shadow-md shadow-primary/25 hover:opacity-95"

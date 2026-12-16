@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Copy, Download, Instagram, Loader2, Share2, Sparkles } from "lucide-react";
+import {
+  ShareCardPreviewFrame,
+  shareCardDialogClassName,
+} from "@/shared/components/share-card-preview-frame";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -59,7 +63,7 @@ export function SocialCardPreviewModal({
   onTeamChange,
 }: SocialCardPreviewModalProps) {
   const [format, setFormat] = useState<SocialCardFormat>("story");
-  const [teamLayout, setTeamLayout] = useState<TeamCardLayout>("narrative");
+  const [teamLayout, setTeamLayout] = useState<TeamCardLayout>("classic");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageBlob, setImageBlob] = useState<Blob | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -123,7 +127,7 @@ export function SocialCardPreviewModal({
   useEffect(() => {
     if (!open) {
       setFormat("story");
-      setTeamLayout("narrative");
+      setTeamLayout("classic");
       setStatusMessage(null);
       setErrorMessage(null);
       setPreviewUrl(null);
@@ -170,111 +174,115 @@ export function SocialCardPreviewModal({
 
   const showSpinner = isLoading || isGenerating;
   const canRender = payload != null && !unavailableMessage;
+  const hasTeamPicker = Boolean(teamOptions && teamOptions.length > 1 && onTeamChange);
+  const chromeReserve =
+    payload?.type === "team-performance"
+      ? hasTeamPicker
+        ? "26rem"
+        : "22rem"
+      : "18.5rem";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md gap-0 overflow-hidden p-0 sm:max-w-xl">
-        <DialogHeader className="space-y-1 border-b border-border/60 px-5 py-4 text-left">
-          <DialogTitle className="flex items-center gap-2 font-display text-lg">
-            <Sparkles className="h-5 w-5 text-primary" aria-hidden />
-            {title}
-          </DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
+      <DialogContent className={shareCardDialogClassName}>
+        <div className="min-h-0 overflow-y-auto">
+          <DialogHeader className="space-y-1 border-b border-border/60 px-5 py-3 pr-10 text-left">
+            <DialogTitle className="flex items-center gap-2 font-display text-lg">
+              <Sparkles className="h-5 w-5 text-primary" aria-hidden />
+              {title}
+            </DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
 
-        <div className="flex justify-center gap-2 border-b border-border/60 px-5 py-3">
-          {(["story", "feed"] as const).map((item) => (
-            <Button
-              key={item}
-              type="button"
-              size="sm"
-              variant={format === item ? "default" : "outline"}
-              onClick={() => setFormat(item)}
-              disabled={!canRender || showSpinner}
-            >
-              {getSocialCardFormatLabel(item)}
-            </Button>
-          ))}
-        </div>
-
-        {payload?.type === "team-performance" ? (
-          <div className="flex justify-center gap-2 border-b border-border/60 px-5 py-3">
-            {(
-              [
-                { id: "narrative" as const, label: "Narrativo" },
-                { id: "classic" as const, label: "Clássico" },
-              ] as const
-            ).map((item) => (
+          <div className="grid grid-cols-2 gap-2 border-b border-border/60 px-5 py-2 sm:flex sm:flex-wrap sm:justify-center">
+            {(["story", "feed"] as const).map((item) => (
               <Button
-                key={item.id}
+                key={item}
                 type="button"
                 size="sm"
-                variant={teamLayout === item.id ? "default" : "outline"}
-                onClick={() => setTeamLayout(item.id)}
+                variant={format === item ? "default" : "outline"}
+                className="w-full sm:w-auto"
+                onClick={() => setFormat(item)}
                 disabled={!canRender || showSpinner}
               >
-                {item.label}
+                {getSocialCardFormatLabel(item)}
               </Button>
             ))}
+            {payload?.type === "team-performance"
+              ? ([{ id: "classic" as const, label: "Clássico" }] as const).map((item) => (
+                  <Button
+                    key={item.id}
+                    type="button"
+                    size="sm"
+                    variant={teamLayout === item.id ? "default" : "outline"}
+                    className="w-full sm:w-auto"
+                    onClick={() => setTeamLayout(item.id)}
+                    disabled={!canRender || showSpinner}
+                  >
+                    {item.label}
+                  </Button>
+                ))
+              : null}
           </div>
-        ) : null}
 
-        {teamOptions && teamOptions.length > 1 && onTeamChange ? (
-          <div className="border-b border-border/60 px-5 py-3">
-            <label
-              htmlFor="media-card-team-select"
-              className="mb-2 block text-xs font-medium text-muted-foreground"
-            >
-              Selecione o time
-            </label>
-            <select
-              id="media-card-team-select"
-              className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
-              value={selectedTeamId ?? ""}
-              onChange={(event) => onTeamChange(event.target.value)}
-              disabled={showSpinner}
-            >
-              {teamOptions.map((team) => (
-                <option key={team.id} value={team.id}>
-                  {team.name} ({team.matchesPlayed} jogos)
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
+          {hasTeamPicker && onTeamChange ? (
+            <div className="border-b border-border/60 px-5 py-2">
+              <label
+                htmlFor="media-card-team-select"
+                className="mb-1.5 block text-xs font-medium text-muted-foreground"
+              >
+                Selecione o time
+              </label>
+              <select
+                id="media-card-team-select"
+                className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm"
+                value={selectedTeamId ?? ""}
+                onChange={(event) => onTeamChange(event.target.value)}
+                disabled={showSpinner}
+              >
+                {teamOptions?.map((team) => (
+                  <option key={team.id} value={team.id}>
+                    {team.name} ({team.matchesPlayed} jogos)
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
 
-        <div className="bg-muted/20 px-5 py-4">
-          <div
-            className="relative mx-auto w-full max-w-[320px] overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl"
-            style={{ aspectRatio: getSocialCardAspect(format) }}
-          >
-            {showSpinner ? (
-              <div className="flex h-full flex-col items-center justify-center gap-2 text-xs text-muted-foreground">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden />
-                Gerando card...
-              </div>
-            ) : null}
-            {!showSpinner && previewUrl ? (
-              <img
-                src={previewUrl}
-                alt="Visualização do card para compartilhar"
-                className="h-full w-full object-cover"
-              />
-            ) : null}
-            {!showSpinner && !previewUrl ? (
-              <div className="flex h-full items-center justify-center px-4 text-center text-xs text-muted-foreground">
-                {unavailableMessage ?? "Visualização indisponível"}
-              </div>
-            ) : null}
+          <div className="bg-muted/20 px-5 py-3">
+            <ShareCardPreviewFrame
+              aspectRatio={getSocialCardAspect(format)}
+              chromeReserve={chromeReserve}
+              className="rounded-2xl border border-white/10 bg-black shadow-2xl"
+            >
+              {showSpinner ? (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden />
+                  Gerando card...
+                </div>
+              ) : null}
+              {!showSpinner && previewUrl ? (
+                <img
+                  src={previewUrl}
+                  alt="Visualização do card para compartilhar"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : null}
+              {!showSpinner && !previewUrl ? (
+                <div className="absolute inset-0 flex items-center justify-center px-4 text-center text-xs text-muted-foreground">
+                  {unavailableMessage ?? "Visualização indisponível"}
+                </div>
+              ) : null}
+            </ShareCardPreviewFrame>
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">
+              {format === "story"
+                ? "Exportado em 1080 × 1920 — ideal para Stories."
+                : "Exportado em 1080 × 1350 — ideal para Feed."}
+            </p>
           </div>
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">
-            {format === "story"
-              ? "Exportado em 1080 × 1920 — ideal para Stories."
-              : "Exportado em 1080 × 1350 — ideal para Feed."}
-          </p>
         </div>
 
-        <div className="space-y-3 px-5 pb-5">
+        <div className="shrink-0 space-y-2 border-t border-border/60 px-5 py-3">
           <Button
             type="button"
             className="h-11 w-full gap-2 bg-gradient-to-r from-primary via-primary to-emerald-400 font-semibold text-primary-foreground shadow-md shadow-primary/25 hover:opacity-95"

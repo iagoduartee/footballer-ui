@@ -7,6 +7,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
+import {
+  ShareCardPreviewFrame,
+  shareCardDialogClassName,
+} from "@/shared/components/share-card-preview-frame";
 import { Button } from "@/shared/components/ui/button";
 import { getTeamBranding } from "@/modules/team/lib/team-branding";
 import {
@@ -130,66 +134,69 @@ export function MatchPosterModal({ open, onOpenChange, data }: MatchPosterModalP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md gap-0 overflow-hidden p-0 sm:max-w-lg">
-        <DialogHeader className="space-y-1 border-b border-border/60 px-5 py-4 text-left">
-          <DialogTitle className="flex items-center gap-2 font-display text-lg">
-            <ImageIcon className="h-5 w-5 text-primary" aria-hidden />
-            Poster pré-partida
-          </DialogTitle>
-          <DialogDescription>
-            Gere um post com as cores dos times para Instagram Feed ou Stories.
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className={shareCardDialogClassName}>
+        <div className="min-h-0 overflow-y-auto">
+          <DialogHeader className="space-y-1 border-b border-border/60 px-5 py-3 pr-10 text-left">
+            <DialogTitle className="flex items-center gap-2 font-display text-lg">
+              <ImageIcon className="h-5 w-5 text-primary" aria-hidden />
+              Poster pré-partida
+            </DialogTitle>
+            <DialogDescription>
+              Gere um post com as cores dos times para Instagram Feed ou Stories.
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="flex gap-2 px-5 pt-4">
-          {(["story", "feed"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setFormat(item)}
-              className={`flex-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                format === item
-                  ? "border-primary bg-primary/15 text-primary"
-                  : "border-border text-muted-foreground hover:border-primary/40"
-              }`}
-            >
-              {getPreMatchPosterLabel(item)}
-            </button>
-          ))}
-        </div>
-
-        <div className="bg-muted/20 px-5 py-4">
-          <div
-            className="relative mx-auto w-full max-w-[240px] overflow-hidden rounded-2xl border border-primary/25 bg-background shadow-lg shadow-primary/10"
-            style={{ aspectRatio: getPreMatchPosterAspect(format) }}
-          >
-            {isGenerating ? (
-              <div className="flex h-full flex-col items-center justify-center gap-2 text-xs text-muted-foreground">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden />
-                Gerando poster...
-              </div>
-            ) : null}
-            {!isGenerating && previewUrl ? (
-              <img
-                src={previewUrl}
-                alt="Visualização do poster pré-partida"
-                className="h-full w-full object-cover"
-              />
-            ) : null}
-            {!isGenerating && !previewUrl ? (
-              <div className="flex h-full items-center justify-center px-4 text-center text-xs text-muted-foreground">
-                Visualização indisponível
-              </div>
-            ) : null}
+          <div className="flex gap-2 border-b border-border/60 px-5 py-2">
+            {(["story", "feed"] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setFormat(item)}
+                className={`flex-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  format === item
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-border text-muted-foreground hover:border-primary/40"
+                }`}
+              >
+                {getPreMatchPosterLabel(item)}
+              </button>
+            ))}
           </div>
-          <p className="mt-3 text-center text-[11px] text-muted-foreground">
-            {format === "story"
-              ? "Exportado em 1080 × 1920 — ideal para Stories."
-              : "Exportado em 1080 × 1350 — ideal para Feed."}
-          </p>
+
+          <div className="bg-muted/20 px-5 py-3">
+            <ShareCardPreviewFrame
+              aspectRatio={getPreMatchPosterAspect(format)}
+              chromeReserve="19.5rem"
+              className="rounded-2xl border border-primary/25 bg-background shadow-lg shadow-primary/10"
+            >
+              {isGenerating ? (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden />
+                  Gerando poster...
+                </div>
+              ) : null}
+              {!isGenerating && previewUrl ? (
+                <img
+                  src={previewUrl}
+                  alt="Visualização do poster pré-partida"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : null}
+              {!isGenerating && !previewUrl ? (
+                <div className="absolute inset-0 flex items-center justify-center px-4 text-center text-xs text-muted-foreground">
+                  Visualização indisponível
+                </div>
+              ) : null}
+            </ShareCardPreviewFrame>
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">
+              {format === "story"
+                ? "Exportado em 1080 × 1920 — ideal para Stories."
+                : "Exportado em 1080 × 1350 — ideal para Feed."}
+            </p>
+          </div>
         </div>
 
-        <div className="space-y-3 px-5 pb-5">
+        <div className="shrink-0 space-y-2 border-t border-border/60 px-5 py-3">
           <Button
             type="button"
             className="h-11 w-full gap-2 bg-gradient-to-r from-primary via-primary to-emerald-400 font-semibold text-primary-foreground shadow-md shadow-primary/25 hover:opacity-95"
