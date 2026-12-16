@@ -76,7 +76,7 @@ function isAuthCoachProfile(value: unknown): value is AuthCoachProfile {
 
   return (
     typeof id === "string" &&
-    typeof licenseLevel === "string" &&
+    (typeof licenseLevel === "string" || licenseLevel === null) &&
     typeof isAvailableForOffers === "boolean"
   );
 }

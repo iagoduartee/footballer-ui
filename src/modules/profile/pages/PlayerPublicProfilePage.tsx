@@ -50,6 +50,7 @@ export function PlayerPublicProfilePage() {
           targetPlayerId={data.player.id}
           targetPlayerName={data.player.user.name}
           targetTeamCoachId={data.team?.coach.id ?? null}
+          targetTeamName={data.team?.name ?? null}
         />
       }
     />

@@ -22,7 +22,7 @@ export type AuthUser = {
 
 export type AuthCoachProfile = {
   id: string;
-  licenseLevel: string;
+  licenseLevel: string | null;
   isAvailableForOffers: boolean;
 };
 

@@ -1,7 +1,11 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Check, Send, UserPlus } from "lucide-react";
+import { ApiError } from "@/core/api/errors";
 import { useAuth } from "@/core/auth/AuthContext";
 import { createCoachTeamInvitation } from "@/modules/dashboard/services/coach-team-invitations.service";
+import { teamKeys } from "@/modules/team/queries/team.keys";
+import { getCoachMyTeam } from "@/modules/team/services/coach-my-team.service";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -17,12 +21,14 @@ type PublicPlayerProfileActionsProps = {
   readonly targetPlayerId: string;
   readonly targetPlayerName: string;
   readonly targetTeamCoachId: string | null;
+  readonly targetTeamName: string | null;
 };
 
 export function PublicPlayerProfileActions({
   targetPlayerId,
   targetPlayerName,
   targetTeamCoachId,
+  targetTeamName,
 }: PublicPlayerProfileActionsProps) {
   const { role, profiles } = useAuth();
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -32,9 +38,31 @@ export function PublicPlayerProfileActions({
   const [inviteSent, setInviteSent] = useState(false);
 
   const coachProfileId = profiles?.coach?.id ?? null;
-  const canInvite =
-    role === "coach" &&
-    (coachProfileId === null || targetTeamCoachId !== coachProfileId);
+  const isCoach = role === "coach";
+  const coachTeamQuery = useQuery({
+    queryKey: [...teamKeys.all, "mine"],
+    queryFn: getCoachMyTeam,
+    enabled: isCoach,
+    staleTime: 30_000,
+    retry: (failureCount, error) => {
+      if (error instanceof ApiError && (error.status === 404 || error.status === 401)) {
+        return false;
+      }
+      return failureCount < 1;
+    },
+  });
+  const isOnCoachRoster =
+    coachTeamQuery.data?.players.some((player) => player.id === targetPlayerId) ?? false;
+  const isSameTeamCoach =
+    coachProfileId != null && targetTeamCoachId === coachProfileId;
+  const isOnCoachTeam = isCoach && (isOnCoachRoster || isSameTeamCoach);
+  const membershipKnown =
+    !isCoach || coachTeamQuery.isSuccess || coachTeamQuery.isError || isSameTeamCoach;
+  const teamName = (coachTeamQuery.data?.name ?? targetTeamName)?.trim() ?? "";
+  const alreadyOnTeamMessage = teamName
+    ? `Este jogador já atua no ${teamName}.`
+    : "Este jogador já atua no seu time.";
+  const canInvite = isCoach && membershipKnown && !isOnCoachTeam;
 
   const handleSendInvite = async () => {
     setIsSubmitting(true);
@@ -58,7 +86,13 @@ export function PublicPlayerProfileActions({
 
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {isOnCoachTeam ? (
+          <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            {alreadyOnTeamMessage}
+          </p>
+        ) : null}
         {canInvite ? (
           <Button
             type="button"
