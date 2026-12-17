@@ -1,6 +1,13 @@
 import { httpClient } from "@/core/api/httpClient";
 import { mapCoachMatchEvaluationDetailApi } from "@/modules/evaluation/services/coach-match-evaluation.mappers";
-import type { CoachMatchEvaluationDetail } from "@/modules/evaluation/types/evaluation.types";
+import {
+  mapCoachMatchEvaluationListApi,
+  type CoachMatchEvaluationListItemApi,
+} from "@/modules/evaluation/services/coach-match-evaluation-list.mappers";
+import type {
+  CoachMatchEvaluationDetail,
+  CoachMatchEvaluationListItem,
+} from "@/modules/evaluation/types/evaluation.types";
 
 export type CoachMatchEvaluationMatchPlayerStatApi = {
   readonly id: string;
@@ -70,6 +77,15 @@ export type CoachMatchEvaluationPlayerSubmitApi = {
 export type CoachMatchEvaluationSubmitApi = {
   readonly playerEvaluations: readonly CoachMatchEvaluationPlayerSubmitApi[];
 };
+
+export async function listCoachMatchEvaluations(): Promise<
+  readonly CoachMatchEvaluationListItem[]
+> {
+  const response = await httpClient.get<readonly CoachMatchEvaluationListItemApi[]>(
+    "/coaches/me/match-evaluations",
+  );
+  return mapCoachMatchEvaluationListApi(response.data);
+}
 
 export async function getCoachMatchEvaluationDetail(
   evaluationId: string,

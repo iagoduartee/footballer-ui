@@ -190,7 +190,9 @@ function MatchListCard({
                       variant={evaluation.isSubmitted ? "outline" : "default"}
                       className="h-8 text-xs"
                       onClick={() => {
-                        void navigate(`${APP_ROUTE_PATHS.evaluations}/${evaluation.id}`);
+                        void navigate(`${APP_ROUTE_PATHS.evaluations}/${evaluation.id}`, {
+                          state: { from: "team" },
+                        });
                       }}
                     >
                       {evaluation.isSubmitted ? "Ver" : "Avaliar"}

@@ -18,6 +18,7 @@ export function useSubmitCoachMatchEvaluationMutation() {
       await submitCoachMatchEvaluation(evaluationId, payload);
     },
     onSuccess: (_data, variables) => {
+      void queryClient.invalidateQueries({ queryKey: evaluationKeys.list() });
       void queryClient.invalidateQueries({
         queryKey: evaluationKeys.detail(variables.evaluationId),
       });

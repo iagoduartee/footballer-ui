@@ -19,7 +19,7 @@ Este documento alinha o repositório com a arquitetura em [`.cursor/rules/react-
 
 Composições como o dashboard do jogador precisam de dados de convites, equipa e casa. Em vez de proibir qualquer import entre módulos:
 
-- **`dashboard`** pode importar **`invitation`**, **`team`**, **`profile`**, **`organizer`**, **`evaluation`** (apenas dados mock / tipos de listagem para fallback de UI; navegação via URL, sem acoplamento inverso).
+- **`dashboard`** pode importar **`invitation`**, **`team`**, **`profile`**, **`organizer`**, **`evaluation`** (lista e ficha de avaliações do técnico, mais tipos de listagem; navegação via URL, sem acoplamento inverso).
 - **`match`** é autónomo para leitura de detalhe de partida: pode importar **`organizer`** apenas para dados mock partilhados (ex.: elencos em `match-rosters.ts`). **`dashboard`** e **`profile`** ligam-se a **`match`** apenas via URL (`/matches/:matchId`), sem import directo do módulo. Catálogo de achievements partilhado em **`shared/constants/player-achievement-catalog.ts`** e **`shared/types/player-achievement.types.ts`** (usado por `match` e `profile`).
 - **`evaluation`** é autónomo: não importa **`dashboard`** nem outros módulos de produto (usa `core/`, `shared/` e componentes globais como `PositionBadge`).
 - **`coach`** pode importar **`team`** para contextualizar ações do técnico (ex.: nome da equipa na descoberta de campeonatos).

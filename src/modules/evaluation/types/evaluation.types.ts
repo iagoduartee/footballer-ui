@@ -34,15 +34,20 @@ export type EvaluationPlayer = {
 
 export type CoachMatchEvaluationDetail = MatchEvaluationContext;
 
+export type CoachEvaluationOrigin = "list" | "dashboard" | "team";
+
 export type CoachMatchEvaluationListItem = {
   readonly id: string;
   readonly matchId: string;
   readonly teamA: string;
   readonly teamB: string;
-  readonly date: string;
-  readonly matchStatus: string;
+  readonly date: string | null;
+  readonly scoreA: number | null;
+  readonly scoreB: number | null;
+  readonly tournamentName: string;
   readonly isSubmitted: boolean;
   readonly submittedAt: string | null;
+  readonly createdAt: string;
 };
 
 export type MatchEvaluationContext = {

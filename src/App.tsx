@@ -28,6 +28,7 @@ import { OrganizerMatchDetailsPage } from "@/modules/organizer/pages/OrganizerMa
 import { TournamentDetailsPage } from "@/modules/organizer/pages/TournamentDetailsPage";
 import { TournamentsPage } from "@/modules/organizer/pages/TournamentsPage";
 import { CoachChampionshipsPage } from "@/modules/coach/pages/CoachChampionshipsPage";
+import { CoachEvaluationsPage } from "@/modules/evaluation/pages/CoachEvaluationsPage";
 import { CoachMatchEvaluationPage } from "@/modules/evaluation/pages/CoachMatchEvaluationPage";
 import { MatchDetailsPage } from "@/modules/match/pages/MatchDetailsPage";
 import { DiscoverPage } from "@/modules/discover/pages/DiscoverPage";
@@ -163,6 +164,14 @@ export function App() {
           element={
             <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.championships}>
               <CoachChampionshipsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path={APP_ROUTE_PATHS.evaluations}
+          element={
+            <RequireRole allowedRoles={ROUTE_ALLOWED_ROLES.evaluations}>
+              <CoachEvaluationsPage />
             </RequireRole>
           }
         />

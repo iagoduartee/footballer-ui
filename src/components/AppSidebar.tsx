@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   Users,
   Mail,
+  ClipboardList,
   UserCircle2,
   Trophy,
   LogOut,
@@ -28,6 +29,7 @@ import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
 import { useAuth } from "@/core/auth/AuthContext";
 import type { UserRole } from "@/core/auth/types";
 import { usePendingInvitationCountQuery } from "@/modules/invitation/queries/use-pending-invitation-count-query";
+import { useCoachMatchEvaluationsQuery } from "@/modules/evaluation/queries/useCoachMatchEvaluationsQuery";
 
 type NavItem = {
   title: string;
@@ -64,6 +66,12 @@ const items: NavItem[] = [
     roles: ["player"],
   },
   { title: "Meu Time", url: "/team", icon: Users, roles: ["player", "coach"] },
+  {
+    title: "Avaliações",
+    url: APP_ROUTE_PATHS.evaluations,
+    icon: ClipboardList,
+    roles: ["coach"],
+  },
   { title: "Convites", url: "/invitations", icon: Mail, roles: ["player", "coach"] },
   {
     title: "Perfil",
@@ -80,6 +88,10 @@ export function AppSidebar() {
   const pathname = location.pathname;
   const pendingCountQuery = usePendingInvitationCountQuery(role === "player");
   const pendingCount = pendingCountQuery.data ?? 0;
+  const evaluationsQuery = useCoachMatchEvaluationsQuery();
+  const pendingEvaluationsCount = (evaluationsQuery.data ?? []).filter(
+    (evaluation) => !evaluation.isSubmitted,
+  ).length;
   const displayName = user?.name ?? "Usuário";
   const roleLabel =
     role === "coach"
@@ -130,6 +142,13 @@ export function AppSidebar() {
                           {pendingCount}
                         </span>
                       )}
+                      {item.title === "Avaliações" &&
+                        role === "coach" &&
+                        pendingEvaluationsCount > 0 && (
+                          <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground group-data-[collapsible=icon]:hidden">
+                            {pendingEvaluationsCount}
+                          </span>
+                        )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

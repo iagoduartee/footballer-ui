@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ClipboardCheck, Loader2, Save, Send } from "lucide-react";
 import { ApiError } from "@/core/api/errors";
 import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
@@ -19,9 +19,25 @@ import { PlayerEvaluationRow } from "@/modules/evaluation/components/PlayerEvalu
 import { useCoachMatchEvaluation } from "@/modules/evaluation/hooks/useCoachMatchEvaluation";
 import { RATING_FIELDS } from "@/modules/evaluation/types/evaluation.types";
 
+function evaluationReturnTarget(state: unknown): { readonly to: string; readonly label: string } {
+  const from =
+    typeof state === "object" && state !== null && "from" in state
+      ? (state as { from?: unknown }).from
+      : null;
+  if (from === "dashboard") {
+    return { to: APP_ROUTE_PATHS.dashboard, label: "Voltar ao painel" };
+  }
+  if (from === "team") {
+    return { to: APP_ROUTE_PATHS.team, label: "Voltar ao time" };
+  }
+  return { to: APP_ROUTE_PATHS.evaluations, label: "Voltar às avaliações" };
+}
+
 export function CoachMatchEvaluationPage() {
   const { evaluationId = "" } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTarget = evaluationReturnTarget(location.state);
   const [feedback, setFeedback] = useState<{
     variant: FeedbackVariant;
     title: string;
@@ -64,7 +80,7 @@ export function CoachMatchEvaluationPage() {
         description: "As notas dos jogadores foram registradas com sucesso.",
       });
       window.setTimeout(() => {
-        navigate(APP_ROUTE_PATHS.dashboard);
+        navigate(APP_ROUTE_PATHS.evaluations);
       }, 800);
     } catch (submitError) {
       setFeedback({
@@ -91,11 +107,11 @@ export function CoachMatchEvaluationPage() {
     return (
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <Link
-          to={APP_ROUTE_PATHS.dashboard}
+          to={returnTarget.to}
           className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
-          Voltar ao dashboard
+          {returnTarget.label}
         </Link>
         <FeedbackBox
           variant="error"
@@ -109,11 +125,11 @@ export function CoachMatchEvaluationPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 pb-28 sm:px-6 lg:px-8">
       <Link
-        to={APP_ROUTE_PATHS.dashboard}
+        to={returnTarget.to}
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
-        Voltar ao dashboard
+        {returnTarget.label}
       </Link>
 
       <MatchEvaluationHeader context={context} isReadOnly={isReadOnly} />

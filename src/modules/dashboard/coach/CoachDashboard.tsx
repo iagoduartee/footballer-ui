@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { APP_ROUTE_PATHS } from "@/core/auth/role-config";
 import {
   Send,
@@ -28,17 +28,10 @@ import {
   searchPlayerProfiles,
   type PlayerProfileSearchApiItem,
 } from "@/modules/discover/services/discover-player-search.service";
-import { entityPaths } from "@/shared/navigation/entity-paths";
 import { formatMatchDate } from "@/shared/utils";
-
-function formatMatchStatusLabel(status: string): string {
-  const normalized = status.trim().toUpperCase().replace(/\s+/g, "_");
-  if (normalized === "FINISHED") return "Finalizada";
-  if (normalized === "SCHEDULED") return "Agendada";
-  if (normalized === "LIVE" || normalized === "IN_PROGRESS") return "Ao vivo";
-  if (normalized === "POSTPONED") return "Adiada";
-  return status;
-}
+import { CoachPendingEvaluationsPreview } from "@/modules/dashboard/coach/CoachPendingEvaluationsPreview";
+import { useCoachMatchEvaluationsQuery } from "@/modules/evaluation/queries/useCoachMatchEvaluationsQuery";
+import { splitCoachMatchEvaluations } from "@/modules/evaluation/services/split-coach-match-evaluations";
 
 function SectionHeader({
   icon: Icon,
@@ -68,9 +61,11 @@ function SectionHeader({
 }
 
 export function CoachDashboard() {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const { data, isLoading, error, refetch } = useCoachDashboardHome();
+  const evaluationsQuery = useCoachMatchEvaluationsQuery();
+  const pendingEvaluationsCount = splitCoachMatchEvaluations(evaluationsQuery.data ?? []).pending
+    .length;
   const createTeamMutation = useCreateCoachTeamMutation();
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [onboardingDismissed, setOnboardingDismissed] = useState(false);
@@ -117,11 +112,6 @@ export function CoachDashboard() {
       setOnboardingDismissed(true);
     }
   };
-  const matchEvaluations = useMemo(
-    () => data?.matchEvaluations ?? [],
-    [data?.matchEvaluations],
-  );
-  const pendingEvals = matchEvaluations.filter((evaluation) => !evaluation.isSubmitted);
   const pendingInvitesCount = apiPendingInvites.length;
   const recentInvites = useMemo(() => apiPendingInvites.slice(0, 3), [apiPendingInvites]);
 
@@ -356,109 +346,17 @@ export function CoachDashboard() {
             <SectionHeader
               icon={ClipboardCheck}
               title="Partidas para avaliar"
-              count={pendingEvals.length}
+              count={evaluationsQuery.isSuccess ? pendingEvaluationsCount : undefined}
+              action={
+                <Link
+                  to={APP_ROUTE_PATHS.evaluations}
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  Ver todas
+                </Link>
+              }
             />
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
-                    <tr>
-                      <th className="px-3 py-2.5 text-left font-medium">Partida</th>
-                      <th className="hidden px-3 py-2.5 text-left font-medium md:table-cell">
-                        Status
-                      </th>
-                      <th className="px-3 py-2.5 text-left font-medium">Data</th>
-                      <th className="px-3 py-2.5 text-left font-medium">Avaliação</th>
-                      <th className="px-3 py-2.5 text-right font-medium">Ação</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {matchEvaluations.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan={5}
-                          className="px-3 py-8 text-center text-sm text-muted-foreground"
-                        >
-                          Nenhuma partida para avaliar no momento.
-                        </td>
-                      </tr>
-                    ) : (
-                      matchEvaluations.map((evaluation) => {
-                        const matchHref = entityPaths.match(evaluation.matchId);
-
-                        return (
-                          <tr
-                            key={evaluation.id}
-                            className="cursor-pointer transition-colors hover:bg-accent/40"
-                            onClick={() => {
-                              void navigate(matchHref);
-                            }}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault();
-                                void navigate(matchHref);
-                              }
-                            }}
-                            tabIndex={0}
-                            role="link"
-                          >
-                            <td className="px-3 py-2.5 font-medium">
-                              {evaluation.teamA}{" "}
-                              <span className="text-muted-foreground">vs</span> {evaluation.teamB}
-                            </td>
-                            <td className="hidden px-3 py-2.5 text-xs text-muted-foreground md:table-cell">
-                              {formatMatchStatusLabel(evaluation.matchStatus)}
-                            </td>
-                            <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
-                              {formatMatchDate(evaluation.date)}
-                            </td>
-                            <td className="px-3 py-2.5">
-                              <span
-                                className={
-                                  evaluation.isSubmitted
-                                    ? "inline-flex items-center rounded-md bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary"
-                                    : "inline-flex items-center rounded-md bg-yellow-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-yellow-500"
-                                }
-                              >
-                                {evaluation.isSubmitted ? "Avaliada" : "Pendente"}
-                              </span>
-                            </td>
-                            <td className="px-3 py-2.5 text-right">
-                              {evaluation.isSubmitted ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    void navigate(
-                                      `${APP_ROUTE_PATHS.evaluations}/${evaluation.id}`,
-                                    );
-                                  }}
-                                >
-                                  Ver
-                                </Button>
-                              ) : (
-                                <Button
-                                  size="sm"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    void navigate(
-                                      `${APP_ROUTE_PATHS.evaluations}/${evaluation.id}`,
-                                    );
-                                  }}
-                                >
-                                  Avaliar
-                                </Button>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <CoachPendingEvaluationsPreview />
           </div>
         </section>
 
