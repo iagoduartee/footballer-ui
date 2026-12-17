@@ -12,6 +12,12 @@ const API_ERROR_MESSAGES: Record<string, string> = {
   "Request failed with status code 404": "Recurso não encontrado.",
   "Request failed with status code 409": "Conflito ao processar a solicitação.",
   "Request failed with status code 500": "Erro interno do servidor. Tente novamente.",
+  "Internal server error": "Erro interno do servidor. Tente novamente.",
+  "A pending invitation already exists for this player":
+    "Já existe um convite pendente para este jogador.",
+  "This player already has an invitation from this team":
+    "Este jogador já recebeu um convite deste time.",
+  "Player is already an active member of this team": "Este jogador já faz parte do time.",
 };
 
 export function translateApiErrorMessage(message: string): string {

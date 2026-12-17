@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search, Send, UserPlus } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
+import { Textarea } from "@/shared/components/ui/textarea";
 import { PlayerSearchResults } from "@/components/PlayerSearchResults";
 import {
   searchPlayerProfiles,
@@ -9,7 +18,7 @@ import {
 
 type RecruitPlayersProps = {
   readonly excludePlayerIds: readonly string[];
-  readonly onInvite: (player: PlayerProfileSearchApiItem) => void;
+  readonly onInvite: (player: PlayerProfileSearchApiItem, message: string) => Promise<void>;
 };
 
 export function RecruitPlayers({ excludePlayerIds, onInvite }: RecruitPlayersProps) {
@@ -19,6 +28,10 @@ export function RecruitPlayers({ excludePlayerIds, onInvite }: RecruitPlayersPro
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [invited, setInvited] = useState<Set<string>>(new Set());
+  const [draftPlayer, setDraftPlayer] = useState<PlayerProfileSearchApiItem | null>(null);
+  const [inviteMessage, setInviteMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const excluded = useMemo(() => new Set(excludePlayerIds), [excludePlayerIds]);
 
@@ -56,9 +69,29 @@ export function RecruitPlayers({ excludePlayerIds, onInvite }: RecruitPlayersPro
     };
   }, [query, excluded]);
 
-  const handleInvite = (player: PlayerProfileSearchApiItem) => {
-    setInvited((current) => new Set(current).add(player.player.id));
-    onInvite(player);
+  const openInvite = (player: PlayerProfileSearchApiItem) => {
+    if (invited.has(player.player.id) || isSubmitting) return;
+    setSubmitError(null);
+    setInviteMessage("");
+    setDraftPlayer(player);
+  };
+
+  const handleSendInvite = async () => {
+    if (!draftPlayer) return;
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      await onInvite(draftPlayer, inviteMessage.trim());
+      setInvited((current) => new Set(current).add(draftPlayer.player.id));
+      setDraftPlayer(null);
+      setInviteMessage("");
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : "Não foi possível enviar o convite.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const visibleResults = query.trim() ? results : [];
@@ -97,8 +130,7 @@ export function RecruitPlayers({ excludePlayerIds, onInvite }: RecruitPlayersPro
               isLoading={isLoading}
               errorMessage={errorMessage}
               onSelect={(player) => {
-                handleInvite(player);
-                setQuery("");
+                openInvite(player);
                 setFocused(false);
               }}
             />
@@ -137,7 +169,7 @@ export function RecruitPlayers({ excludePlayerIds, onInvite }: RecruitPlayersPro
                     size="sm"
                     variant={sent ? "outline" : "default"}
                     disabled={sent}
-                    onClick={() => handleInvite(player)}
+                    onClick={() => openInvite(player)}
                     className="h-8 text-xs"
                   >
                     <Send className="mr-1 h-3 w-3" aria-hidden />
@@ -149,6 +181,50 @@ export function RecruitPlayers({ excludePlayerIds, onInvite }: RecruitPlayersPro
           </ul>
         ) : null}
       </div>
+
+      <Dialog
+        open={draftPlayer !== null}
+        onOpenChange={(open) => {
+          if (isSubmitting) return;
+          if (!open) {
+            setDraftPlayer(null);
+            setSubmitError(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Convidar {draftPlayer?.player.user.name ?? "jogador"}
+            </DialogTitle>
+            <DialogDescription>
+              Envie uma mensagem personalizada para convidar este jogador ao seu clube.
+            </DialogDescription>
+          </DialogHeader>
+          <Textarea
+            value={inviteMessage}
+            onChange={(event) => setInviteMessage(event.target.value)}
+            placeholder="Escreva sua mensagem de convite..."
+            rows={4}
+            maxLength={2000}
+            disabled={isSubmitting}
+          />
+          {submitError ? <p className="text-sm text-destructive">{submitError}</p> : null}
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDraftPlayer(null)}
+              disabled={isSubmitting}
+            >
+              Cancelar
+            </Button>
+            <Button type="button" onClick={() => void handleSendInvite()} disabled={isSubmitting}>
+              {isSubmitting ? "Enviando..." : "Enviar convite"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

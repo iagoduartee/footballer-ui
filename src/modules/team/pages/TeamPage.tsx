@@ -17,8 +17,10 @@ import { MembersTable } from "@/components/MembersTable";
 import { Button } from "@/shared/components/ui/button";
 import { FeedbackBox, type FeedbackVariant } from "@/shared/components/FeedbackBox";
 import { useAuth } from "@/core/auth/AuthContext";
+import { ApiError } from "@/core/api/errors";
 import { useTeamPageData } from "@/modules/team/hooks/useTeamPageData";
 import { removeCoachTeamPlayer } from "@/modules/team/services/coach-my-team.service";
+import { createCoachTeamInvitation } from "@/modules/team/services/coach-team-invitation.service";
 import {
   getTeamBranding,
   teamAvatarStyle,
@@ -242,12 +244,33 @@ export function TeamPage() {
         <div className="mb-6">
           <RecruitPlayers
             excludePlayerIds={team.players.map((player) => player.id)}
-            onInvite={(player) => {
-              setFeedback({
-                variant: "success",
-                title: `Convite enviado para ${player.player.user.name}`,
-                description: "Mock — integração com API de convite pendente.",
-              });
+            onInvite={async (player, message) => {
+              try {
+                await createCoachTeamInvitation({
+                  playerProfileId: player.player.id,
+                  message,
+                });
+                setFeedback({
+                  variant: "success",
+                  title: `Convite enviado para ${player.player.user.name}`,
+                  description: message
+                    ? "Com mensagem personalizada."
+                    : "Sem mensagem personalizada.",
+                });
+              } catch (error) {
+                const description =
+                  error instanceof ApiError
+                    ? error.message
+                    : "Não foi possível enviar o convite. Tente novamente.";
+                setFeedback({
+                  variant: "error",
+                  title: "Falha ao enviar convite",
+                  description,
+                });
+                throw error instanceof Error
+                  ? error
+                  : new Error("Não foi possível enviar o convite.");
+              }
             }}
           />
         </div>
