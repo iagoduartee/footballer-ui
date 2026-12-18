@@ -5,16 +5,13 @@ type AppBrandProps = {
   readonly size?: "sm" | "md";
   readonly className?: string;
   readonly textClassName?: string;
+  readonly iconClassName?: string;
 };
 
-export function AppBrand({
-  size = "md",
-  className,
-  textClassName,
-}: AppBrandProps) {
+export function AppBrand({ size = "md", className, textClassName, iconClassName }: AppBrandProps) {
   return (
     <div className={cn("inline-flex items-center gap-2", className)}>
-      <AppBrandIcon className={size === "sm" ? "h-9 w-9" : "h-9 w-9"} />
+      <AppBrandIcon className={cn(size === "sm" ? "h-9 w-9" : "h-9 w-9", iconClassName)} />
       <div className={cn("flex flex-col leading-tight", textClassName)}>
         <span
           className={cn(

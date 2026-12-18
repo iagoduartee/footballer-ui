@@ -120,9 +120,13 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border">
-        <div className="px-2 py-2">
-          <AppBrand textClassName="group-data-[collapsible=icon]:hidden" />
+      <SidebarHeader className="border-b border-sidebar-border group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:p-1">
+        <div className="px-2 py-2 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-1">
+          <AppBrand
+            className="group-data-[collapsible=icon]:gap-0"
+            textClassName="group-data-[collapsible=icon]:hidden"
+            iconClassName="group-data-[collapsible=icon]:h-7 group-data-[collapsible=icon]:w-7"
+          />
         </div>
       </SidebarHeader>
 
@@ -158,9 +162,9 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border">
-        <div className="flex items-center gap-3 px-2 py-2">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold">
+      <SidebarFooter className="border-t border-sidebar-border group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:p-1">
+        <div className="flex items-center gap-3 px-2 py-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-1">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold group-data-[collapsible=icon]:h-7 group-data-[collapsible=icon]:w-7 group-data-[collapsible=icon]:text-xs">
             {avatarInitials || "U"}
           </div>
           <div className="flex min-w-0 flex-1 flex-col leading-tight group-data-[collapsible=icon]:hidden">
