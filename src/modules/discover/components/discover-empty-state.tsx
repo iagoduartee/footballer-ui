@@ -23,15 +23,15 @@ const IDLE_MESSAGES: Record<DiscoverTab, { title: string; description: string }>
   },
   coaches: {
     title: "Encontre técnicos",
-    description: "Digite um termo de busca para encontrar técnicos na rede Pitch11.",
+    description: "Digite um termo de busca para encontrar técnicos na rede Footballer+.",
   },
   teams: {
     title: "Encontre times",
-    description: "Digite um termo de busca para encontrar times na rede Pitch11.",
+    description: "Digite um termo de busca para encontrar times na rede Footballer+.",
   },
   tournaments: {
     title: "Encontre campeonatos",
-    description: "Digite um termo de busca para encontrar campeonatos na rede Pitch11.",
+    description: "Digite um termo de busca para encontrar campeonatos na rede Footballer+.",
   },
 };
 

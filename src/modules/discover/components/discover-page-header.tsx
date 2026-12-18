@@ -33,7 +33,7 @@ export function DiscoverPageHeader({
           </div>
           <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight">Descobrir</h1>
           <p className="text-sm text-muted-foreground">
-            Pesquise jogadores, técnicos, times e campeonatos da rede Pitch11.
+            Pesquise jogadores, técnicos, times e campeonatos da rede Footballer+.
           </p>
         </div>
         <div className="flex items-center gap-2">
